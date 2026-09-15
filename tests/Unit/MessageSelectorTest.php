@@ -49,6 +49,30 @@ class MessageSelectorTest extends TestCase
     }
 
     #[Test]
+    public function it_takes_a_fractional_count_without_deprecations()
+    {
+        $selector = new MessageSelector();
+        $deprecations = [];
+
+        set_error_handler(function (int $level, string $message) use (&$deprecations) {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_DEPRECATED);
+
+        try {
+            // One locale for each plural rule that takes the count modulo 10 or 100.
+            foreach (['pl-PL', 'ru-RU', 'lt-LT', 'sl-SI', 'mk-MK', 'mt-MT', 'lv-LV', 'ro-RO', 'ar-SA'] as $locale) {
+                $this->assertContains($selector->choose('a|b|c|d|e|f', 1.5, $locale), ['a', 'b', 'c', 'd', 'e', 'f'], $locale);
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $deprecations);
+    }
+
+    #[Test]
     public function every_numeric_condition_in_the_language_files_can_be_parsed()
     {
         $root = dirname(__DIR__, 2);
