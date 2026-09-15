@@ -14,8 +14,6 @@ class Taxes extends ApiController
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -28,7 +26,6 @@ class Taxes extends ApiController
      * Display the specified resource.
      *
      * @param  Tax  $tax
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Tax $tax)
     {
@@ -39,7 +36,6 @@ class Taxes extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -53,7 +49,6 @@ class Taxes extends ApiController
      *
      * @param  $tax
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Tax $tax, Request $request)
     {
@@ -70,7 +65,6 @@ class Taxes extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Tax  $tax
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Tax $tax)
     {
@@ -83,7 +77,6 @@ class Taxes extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Tax  $tax
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Tax $tax)
     {
@@ -100,7 +93,6 @@ class Taxes extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Tax  $tax
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Tax $tax)
     {

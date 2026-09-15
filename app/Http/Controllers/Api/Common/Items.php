@@ -36,8 +36,6 @@ class Items extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -50,7 +48,6 @@ class Items extends ApiController
      * Display the specified resource.
      *
      * @param  int|string  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -67,7 +64,6 @@ class Items extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -81,7 +77,6 @@ class Items extends ApiController
      *
      * @param  $item
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Item $item, Request $request)
     {
@@ -94,7 +89,6 @@ class Items extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Item  $item
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Item $item)
     {
@@ -107,7 +101,6 @@ class Items extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Item  $item
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Item $item)
     {
@@ -120,7 +113,6 @@ class Items extends ApiController
      * The item's stock ledger, newest first.
      *
      * @param  Item  $item
-     * @return \Illuminate\Http\JsonResponse
      */
     public function stockMovements(Item $item)
     {
@@ -138,7 +130,6 @@ class Items extends ApiController
      *
      * @param  Item  $item
      * @param  AdjustmentRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function adjustStock(Item $item, AdjustmentRequest $request)
     {
@@ -156,7 +147,6 @@ class Items extends ApiController
      *
      * @param  Item  $item
      * @param  BuildRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function buildStock(Item $item, BuildRequest $request)
     {
@@ -174,7 +164,6 @@ class Items extends ApiController
      *
      * @param  Item  $item
      * @param  ComponentRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function storeComponent(Item $item, ComponentRequest $request)
     {
@@ -192,7 +181,6 @@ class Items extends ApiController
      *
      * @param  Item  $item
      * @param  ItemComponent  $component
-     * @return \Illuminate\Http\Response
      */
     public function destroyComponent(Item $item, ItemComponent $component)
     {
@@ -209,7 +197,6 @@ class Items extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Item  $item
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Item $item)
     {

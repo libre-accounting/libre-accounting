@@ -186,6 +186,7 @@ return [
         /*
          * Application Service Providers...
          */
+        App\Providers\ApiDocs::class,
         App\Providers\App::class,
         App\Providers\Auth::class,
         App\Providers\Binding::class,

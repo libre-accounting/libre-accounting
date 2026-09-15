@@ -44,6 +44,7 @@
         "barryvdh/laravel-ide-helper": "^3.0",
         "bkwld/cloner": "^3.10",
         "bugsnag/bugsnag-laravel": "^2.24",
+        "dedoc/scramble": "^0.13",
         "graham-campbell/markdown": "^16.0",
         "guzzlehttp/guzzle": "^7.4",
         "intervention/image": "^3.9",

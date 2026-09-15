@@ -25,8 +25,6 @@ class Settings extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -39,7 +37,6 @@ class Settings extends ApiController
      * Display the specified resource.
      *
      * @param  int|string  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -61,7 +58,6 @@ class Settings extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -75,7 +71,6 @@ class Settings extends ApiController
      *
      * @param  $setting
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Setting $setting, Request $request)
     {
@@ -88,7 +83,6 @@ class Settings extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Setting  $setting
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Setting $setting)
     {

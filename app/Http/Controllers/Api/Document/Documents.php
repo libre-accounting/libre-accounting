@@ -26,8 +26,6 @@ class Documents extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -40,7 +38,6 @@ class Documents extends ApiController
      * Display the specified resource.
      *
      * @param  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -62,8 +59,6 @@ class Documents extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -77,8 +72,6 @@ class Documents extends ApiController
      *
      * @param  $document
      * @param  $request
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Document $document, Request $request)
     {
@@ -91,8 +84,6 @@ class Documents extends ApiController
      * Mark the bill as received.
      *
      * @param  Document $document
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function received(Document $document)
     {
@@ -110,8 +101,6 @@ class Documents extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Document $document
-     *
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Document $document)
     {

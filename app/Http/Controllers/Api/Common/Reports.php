@@ -14,8 +14,6 @@ class Reports extends ApiController
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -28,7 +26,6 @@ class Reports extends ApiController
      * Display the specified resource.
      *
      * @param  Report  $report
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Report $report)
     {
@@ -39,7 +36,6 @@ class Reports extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -53,7 +49,6 @@ class Reports extends ApiController
      *
      * @param  $report
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Report $report, Request $request)
     {
@@ -66,7 +61,6 @@ class Reports extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Report  $report
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Report $report)
     {

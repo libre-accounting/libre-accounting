@@ -14,8 +14,6 @@ class Accounts extends ApiController
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -28,7 +26,6 @@ class Accounts extends ApiController
      * Display the specified resource.
      *
      * @param  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -50,7 +47,6 @@ class Accounts extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -64,7 +60,6 @@ class Accounts extends ApiController
      *
      * @param  $account
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Account $account, Request $request)
     {
@@ -81,7 +76,6 @@ class Accounts extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Account  $account
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Account $account)
     {
@@ -94,7 +88,6 @@ class Accounts extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Account  $account
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Account $account)
     {
@@ -111,7 +104,6 @@ class Accounts extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Account  $account
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Account $account)
     {

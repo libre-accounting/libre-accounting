@@ -14,8 +14,6 @@ class Users extends ApiController
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -28,8 +26,6 @@ class Users extends ApiController
      * Display the specified resource.
      *
      * @param  int|string  $id
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -51,8 +47,6 @@ class Users extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -66,7 +60,6 @@ class Users extends ApiController
      *
      * @param  $user
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(User $user, Request $request)
     {
@@ -79,8 +72,6 @@ class Users extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  User  $user
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(User $user)
     {
@@ -93,8 +84,6 @@ class Users extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  User  $user
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(User $user)
     {
@@ -109,8 +98,6 @@ class Users extends ApiController
      * @param  User  $user
      *
      * @throws \Symfony\Component\HttpKernel\Exception\HttpException
-     *
-     * @return \Illuminate\Http\Response
      */
     public function destroy(User $user)
     {

@@ -28,7 +28,6 @@ class DocumentTransactions extends ApiController
      * Display a listing of the resource.
      *
      * @param  $document_id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index($document_id)
     {
@@ -42,7 +41,6 @@ class DocumentTransactions extends ApiController
      *
      * @param  $document_id
      * @param  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($document_id, $id)
     {
@@ -60,7 +58,6 @@ class DocumentTransactions extends ApiController
      *
      * @param  $document_id
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store($document_id, Request $request)
     {
@@ -76,7 +73,6 @@ class DocumentTransactions extends ApiController
      *
      * @param  $document_id
      * @param  $id
-     * @return \Illuminate\Http\Response
      */
     public function destroy($document_id, $id)
     {

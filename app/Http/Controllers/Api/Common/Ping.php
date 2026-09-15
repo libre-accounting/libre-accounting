@@ -17,8 +17,6 @@ class Ping extends ApiController
 
     /**
      * Responds with a status for heath check.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function pong()
     {

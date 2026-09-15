@@ -17,8 +17,6 @@ class Contacts extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -31,7 +29,6 @@ class Contacts extends ApiController
      * Display the specified resource.
      *
      * @param  int|string  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -54,7 +51,6 @@ class Contacts extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -68,7 +64,6 @@ class Contacts extends ApiController
      *
      * @param  $contact
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Contact $contact, Request $request)
     {
@@ -81,7 +76,6 @@ class Contacts extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Contact $contact
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Contact $contact)
     {
@@ -94,7 +88,6 @@ class Contacts extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Contact $contact
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Contact $contact)
     {
@@ -111,7 +104,6 @@ class Contacts extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Contact $contact
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Contact $contact)
     {

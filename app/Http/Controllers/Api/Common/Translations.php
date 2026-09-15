@@ -15,7 +15,6 @@ class Translations extends ApiController
      *
      * @param  string  $locale
      * @param  string  $file
-     * @return \Illuminate\Http\JsonResponse
      */
     public function file($locale, $file)
     {
@@ -33,7 +32,6 @@ class Translations extends ApiController
      * Display the specified resource.
      *
      * @param  string  $locale
-     * @return \Illuminate\Http\JsonResponse
      */
     public function all($locale)
     {

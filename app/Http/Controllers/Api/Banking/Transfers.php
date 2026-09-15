@@ -14,8 +14,6 @@ class Transfers extends ApiController
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -58,7 +56,6 @@ class Transfers extends ApiController
      * Display the specified resource.
      *
      * @param  Transfer  $transfer
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Transfer $transfer)
     {
@@ -69,7 +66,6 @@ class Transfers extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -83,7 +79,6 @@ class Transfers extends ApiController
      *
      * @param  $transfer
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Transfer $transfer, Request $request)
     {
@@ -96,7 +91,6 @@ class Transfers extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Transfer  $transfer
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Transfer $transfer)
     {

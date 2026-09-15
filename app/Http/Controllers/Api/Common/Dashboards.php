@@ -18,8 +18,6 @@ class Dashboards extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -32,7 +30,6 @@ class Dashboards extends ApiController
      * Display the specified resource.
      *
      * @param  int|string  $id
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show($id)
     {
@@ -56,7 +53,6 @@ class Dashboards extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -70,7 +66,6 @@ class Dashboards extends ApiController
      *
      * @param  $dashboard
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Dashboard $dashboard, Request $request)
     {
@@ -87,7 +82,6 @@ class Dashboards extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Dashboard  $dashboard
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Dashboard $dashboard)
     {
@@ -104,7 +98,6 @@ class Dashboards extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Dashboard  $dashboard
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Dashboard $dashboard)
     {
@@ -121,7 +114,6 @@ class Dashboards extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Dashboard  $dashboard
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Dashboard $dashboard)
     {
@@ -138,8 +130,6 @@ class Dashboards extends ApiController
      * Check user dashboard assignment
      *
      * @param  Dashboard  $dashboard
-     *
-     * @return \Illuminate\Http\Response
      */
     public function canAccess($dashboard)
     {

@@ -18,8 +18,6 @@ class Companies extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -32,7 +30,6 @@ class Companies extends ApiController
      * Display the specified resource.
      *
      * @param  Company  $company
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Company $company)
     {
@@ -50,7 +47,6 @@ class Companies extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -64,7 +60,6 @@ class Companies extends ApiController
      *
      * @param  $company
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Company $company, Request $request)
     {
@@ -81,7 +76,6 @@ class Companies extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Company  $company
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Company $company)
     {
@@ -98,7 +92,6 @@ class Companies extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Company  $company
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Company $company)
     {
@@ -115,7 +108,6 @@ class Companies extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Company  $company
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Company $company)
     {
@@ -132,8 +124,6 @@ class Companies extends ApiController
      * Check user company assignment
      *
      * @param  Company  $company
-     *
-     * @return \Illuminate\Http\Response
      */
     public function canAccess(Company $company)
     {

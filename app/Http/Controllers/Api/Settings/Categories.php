@@ -14,8 +14,6 @@ class Categories extends ApiController
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -28,7 +26,6 @@ class Categories extends ApiController
      * Display the specified resource.
      *
      * @param  Category  $category
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Category $category)
     {
@@ -39,7 +36,6 @@ class Categories extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -53,7 +49,6 @@ class Categories extends ApiController
      *
      * @param  $category
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Category $category, Request $request)
     {
@@ -70,7 +65,6 @@ class Categories extends ApiController
      * Enable the specified resource in storage.
      *
      * @param  Category  $category
-     * @return \Illuminate\Http\JsonResponse
      */
     public function enable(Category $category)
     {
@@ -83,7 +77,6 @@ class Categories extends ApiController
      * Disable the specified resource in storage.
      *
      * @param  Category  $category
-     * @return \Illuminate\Http\JsonResponse
      */
     public function disable(Category $category)
     {
@@ -100,7 +93,6 @@ class Categories extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Category  $category
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Category $category)
     {

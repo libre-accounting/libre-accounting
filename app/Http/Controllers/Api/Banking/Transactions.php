@@ -30,8 +30,6 @@ class Transactions extends ApiController
 
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\JsonResponse
      */
     public function index()
     {
@@ -44,7 +42,6 @@ class Transactions extends ApiController
      * Display the specified resource.
      *
      * @param  Transaction  $transaction
-     * @return \Illuminate\Http\JsonResponse
      */
     public function show(Transaction $transaction)
     {
@@ -55,7 +52,6 @@ class Transactions extends ApiController
      * Store a newly created resource in storage.
      *
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function store(Request $request)
     {
@@ -69,7 +65,6 @@ class Transactions extends ApiController
      *
      * @param  $transaction
      * @param  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function update(Transaction $transaction, Request $request)
     {
@@ -82,7 +77,6 @@ class Transactions extends ApiController
      * Remove the specified resource from storage.
      *
      * @param  Transaction  $transaction
-     * @return \Illuminate\Http\Response
      */
     public function destroy(Transaction $transaction)
     {
@@ -102,7 +96,6 @@ class Transactions extends ApiController
      *
      * @param  Transaction  $transaction
      * @param  LinkTransferRequest  $request
-     * @return \Illuminate\Http\JsonResponse
      */
     public function linkTransfer(Transaction $transaction, LinkTransferRequest $request)
     {
