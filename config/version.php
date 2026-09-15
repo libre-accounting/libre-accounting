@@ -10,15 +10,15 @@ return [
 
     'minor'     =>  '6',
 
-    'patch'     =>  '0',
+    'patch'     =>  '1',
 
     'build'     =>  '',
 
     'status'    =>  'Stable',
 
-    'date'      =>  '14-September-2026',
+    'date'      =>  '15-September-2026',
 
-    'time'      =>  '11:46',
+    'time'      =>  '11:00',
 
     'zone'      =>  'GMT +0',
 
