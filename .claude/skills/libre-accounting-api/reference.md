@@ -5,6 +5,13 @@ company comes from `?company_id=`, then the `X-Company` header, then the
 user's first enabled company. Bodies can be JSON, form-encoded or multipart.
 `Accept` is ignored; responses are always JSON.
 
+Servers after 3.6.1 also generate an OpenAPI document with the request and
+response fields of every endpoint. A user with `read-api` who is signed in to
+the web app can browse it at `/docs/api` or download it from `/docs/api.json`.
+Both need that web login; Basic auth does not open them. In a checkout with a
+migrated database, `php artisan scramble:export --path=api.json` writes the
+same document.
+
 ## Contents
 
 - [Endpoints](#endpoints)
