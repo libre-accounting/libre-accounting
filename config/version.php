@@ -8,9 +8,9 @@ return [
 
     'major'     =>  '3',
 
-    'minor'     =>  '6',
+    'minor'     =>  '7',
 
-    'patch'     =>  '1',
+    'patch'     =>  '0',
 
     'build'     =>  '',
 
@@ -18,7 +18,7 @@ return [
 
     'date'      =>  '15-September-2026',
 
-    'time'      =>  '11:00',
+    'time'      =>  '15:00',
 
     'zone'      =>  'GMT +0',
 
