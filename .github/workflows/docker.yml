@@ -142,8 +142,11 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE }}
+          # onlatest=true puts the suffix on latest too, so each variant gets its
+          # own latest-<variant> and only the main image (empty suffix) takes plain
+          # latest. Without it every variant pushed latest and the last to finish won.
           flavor: |
-            suffix=${{ steps.prep.outputs.tag_suffix }}
+            suffix=${{ steps.prep.outputs.tag_suffix }},onlatest=true
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
