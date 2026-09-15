@@ -58,18 +58,18 @@ class MessageSelector
      */
     private function extractFromString($part, $number)
     {
-        preg_match('/^[\{\[]([^\[\]\{\}]*)[\}\]](.*)/s', $part, $matches);
+        preg_match('/^\s*[\{\[]([^\[\]\{\}]*)[\}\]](.*)/s', $part, $matches);
 
         if (count($matches) !== 3) {
             return null;
         }
 
-        $condition = $matches[1];
+        $condition = trim($matches[1]);
 
         $value = $matches[2];
 
         if (str_contains($condition, ',')) {
-            [$from, $to] = explode(',', $condition, 2);
+            [$from, $to] = array_map('trim', explode(',', $condition, 2));
 
             if ($to === '*' && $number >= $from) {
                 return $value;
@@ -92,7 +92,7 @@ class MessageSelector
     private function stripConditions($segments)
     {
         return (new Collection($segments))
-            ->map(fn ($part) => preg_replace('/^[\{\[]([^\[\]\{\}]*)[\}\]]/', '', $part))
+            ->map(fn ($part) => preg_replace('/^\s*[\{\[]([^\[\]\{\}]*)[\}\]]/', '', $part))
             ->all();
     }
 
