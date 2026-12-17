@@ -8,6 +8,7 @@ use App\Traits\SearchString;
 use App\Traits\Translations;
 use App\Utilities\Reports;
 use App\Utilities\Widgets;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -496,6 +497,30 @@ trait Permissions
         $this->middleware('permission:read-' . $controller)->only('index', 'show', 'edit', 'export');
         $this->middleware('permission:update-' . $controller)->only('update', 'enable', 'disable');
         $this->middleware('permission:delete-' . $controller)->only('destroy');
+    }
+
+    /**
+     * Contacts and documents take their API permission from the type in the search string,
+     * so the record in the route must have that type too. Unlike the permission checks,
+     * this also runs in console, so tests cover it.
+     *
+     * @return void
+     */
+    public function assignTypeCheckToController()
+    {
+        $this->middleware(function ($request, $next) {
+            $table = $request->segment(2);
+
+            if (in_array($table, ['contacts', 'documents'])) {
+                $record = $request->route(Str::singular($table));
+
+                if (($record instanceof Model) && ($record->type !== $this->getSearchStringValue('type'))) {
+                    abort(404);
+                }
+            }
+
+            return $next($request);
+        });
     }
 
     public function canAccessMenuItem($title, $permissions)

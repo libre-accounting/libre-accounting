@@ -38,9 +38,14 @@ class UpdateDocument extends Job implements ShouldUpdate
                 $this->deleteMediaModel($this->model, 'attachment', $this->request);
             }
 
-            $this->deleteRelationships($this->model, ['items', 'item_taxes', 'totals'], true);
+            // Rebuild the lines and totals only from a request that sends them; without items keep them and the amount
+            if ($this->request->has('items')) {
+                $this->deleteRelationships($this->model, ['items', 'item_taxes', 'totals'], true);
 
-            $this->dispatch(new CreateDocumentItemsAndTotals($this->model, $this->request));
+                $this->dispatch(new CreateDocumentItemsAndTotals($this->model, $this->request));
+            } else {
+                $this->request['amount'] = $this->model->amount;
+            }
 
             $this->model->paid_amount = $this->model->paid;
 
