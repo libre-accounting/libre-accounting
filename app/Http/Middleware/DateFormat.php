@@ -35,6 +35,9 @@ class DateFormat
 
             $fields = $columns->fields;
 
+            // One time of day for every field, so dates on the same day keep their order
+            $now = Date::now()->format('H:i:s');
+
             foreach ($fields as $field) {
                 $date = $request->get($field);
 
@@ -43,7 +46,7 @@ class DateFormat
                 }
 
                 if (Date::parse($date)->format('H:i:s') == '00:00:00') {
-                    $new_date = Date::parse($date)->format('Y-m-d') . ' ' . Date::now()->format('H:i:s');
+                    $new_date = Date::parse($date)->format('Y-m-d') . ' ' . $now;
                 } else {
                     $new_date = Date::parse($date)->toDateTimeString();
                 }
