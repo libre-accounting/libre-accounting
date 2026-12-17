@@ -29,7 +29,8 @@ class Documents extends ApiController
      */
     public function index()
     {
-        $documents = Document::with(Resource::relations())->collect(['issued_at'=> 'desc']);
+        // Keep to the type the permission was checked for, whatever else the search string says
+        $documents = Document::with(Resource::relations())->where('type', $this->getSearchStringValue('type'))->collect(['issued_at'=> 'desc']);
 
         return Resource::collection($documents);
     }
@@ -41,11 +42,13 @@ class Documents extends ApiController
      */
     public function show($id)
     {
+        $documents = Document::where('type', $this->getSearchStringValue('type'));
+
         // Check if we're querying by id or number
         if (is_numeric($id)) {
-            $document = Document::find($id);
+            $document = $documents->find($id);
         } else {
-            $document = Document::where('document_number', $id)->first();
+            $document = $documents->where('document_number', $id)->first();
         }
 
         if (! $document instanceof Document) {

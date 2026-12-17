@@ -24,6 +24,7 @@ abstract class ApiController extends BaseController
     public function __construct()
     {
         $this->assignPermissionsToController();
+        $this->assignTypeCheckToController();
     }
 
     /**
