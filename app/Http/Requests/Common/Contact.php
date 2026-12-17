@@ -56,6 +56,7 @@ class Contact extends FormRequest
         }
 
         return [
+            /** @var 'customer'|'vendor' */
             'type'          => 'required|string',
             'name'          => 'required|string',
             'email'         => $email,

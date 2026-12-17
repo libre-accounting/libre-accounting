@@ -6,6 +6,7 @@ use App\Abstracts\Http\ApiController;
 use App\Http\Requests\Setting\Setting as Request;
 use App\Http\Resources\Setting\Setting as Resource;
 use App\Models\Setting\Setting;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Laratrust\Middleware\LaratrustMiddleware;
 
 
@@ -54,11 +55,14 @@ class Settings extends ApiController
         return new Resource($setting);
     }
 
+    // The form request only has rules for the web settings pages, so the API documentation needs the body spelled out
     /**
      * Store a newly created resource in storage.
      *
      * @param  $request
      */
+    #[BodyParameter('key', 'The setting key, such as `company.name`.', required: true, type: 'string')]
+    #[BodyParameter('value', 'The value. Lists, such as `offline-payments.methods`, are a JSON string.', type: 'string')]
     public function store(Request $request)
     {
         $setting = Setting::create($request->all());
@@ -72,6 +76,7 @@ class Settings extends ApiController
      * @param  $setting
      * @param  $request
      */
+    #[BodyParameter('value', 'The new value. Lists, such as `offline-payments.methods`, are a JSON string.', type: 'string')]
     public function update(Setting $setting, Request $request)
     {
         $setting->update($request->all());

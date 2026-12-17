@@ -20,7 +20,7 @@ Contacts and documents check permissions by type, so send `search=type:customer`
   - a space means AND; `or`, `not` and parentheses work too
   - quotes around values with spaces: `name:"Acme Ltd"`
   - a bare word searches the text columns
-  - dates by year, month or day: `issued_at:2026-03`
+  - dates by year, month or day: `due_at:2026-03`
 - An unknown key or a syntax error in `search` drops the whole search, and the list comes back unfiltered.
 - `links.next` leaves out your query string, so add `search` and `limit` to it again.
 

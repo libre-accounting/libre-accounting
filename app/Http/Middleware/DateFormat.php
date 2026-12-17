@@ -9,6 +9,20 @@ use Date;
 class DateFormat
 {
     /**
+     * The fields converted to Y-m-d H:i:s, besides those listeners add.
+     */
+    public const FIELDS = [
+        'paid_at',
+        'due_at',
+        'issued_at',
+        'started_at',
+        'ended_at',
+        'expire_at',
+        'recurring_started_at',
+        'recurring_limit_date',
+    ];
+
+    /**
      * Handle an incoming request.
      *
      * @param \Illuminate\Http\Request $request
@@ -20,16 +34,7 @@ class DateFormat
     {
         if (in_array($request->method(), ['POST', 'PATCH', 'PUT'])) {
             $columns = new \stdClass();
-            $columns->fields = [
-                'paid_at',
-                'due_at',
-                'issued_at',
-                'started_at',
-                'ended_at',
-                'expire_at',
-                'recurring_started_at',
-                'recurring_limit_date',
-            ];
+            $columns->fields = static::FIELDS;
 
             event(new DatesFormating($columns, $request));
 

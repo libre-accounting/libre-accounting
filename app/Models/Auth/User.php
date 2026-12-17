@@ -3,6 +3,8 @@
 namespace App\Models\Auth;
 
 use Akaunting\Sortable\Traits\Sortable;
+use App\Models\Common\Company;
+use App\Models\Common\Dashboard;
 use App\Notifications\Auth\Reset;
 use App\Traits\Media;
 use App\Traits\Owners;
@@ -76,7 +78,8 @@ class User extends Authenticatable implements HasLocalePreference, LaratrustUser
 
     public function companies()
     {
-        return $this->belongsToMany('App\Models\Common\Company', 'App\Models\Auth\UserCompany');
+        // A class constant, not a string, so the API documentation can tell which model the list holds
+        return $this->belongsToMany(Company::class, 'App\Models\Auth\UserCompany');
     }
 
     public function contact()
@@ -86,7 +89,7 @@ class User extends Authenticatable implements HasLocalePreference, LaratrustUser
 
     public function dashboards()
     {
-        return $this->belongsToMany('App\Models\Common\Dashboard', 'App\Models\Auth\UserDashboard');
+        return $this->belongsToMany(Dashboard::class, 'App\Models\Auth\UserDashboard');
     }
 
     public function invitation()
