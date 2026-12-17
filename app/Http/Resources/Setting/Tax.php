@@ -19,6 +19,7 @@ class Tax extends JsonResource
             'company_id' => $this->company_id,
             'name' => $this->name,
             'rate' => $this->rate,
+            'type' => $this->type,
             'enabled' => $this->enabled,
             'created_from' => $this->created_from,
             'created_by' => $this->created_by,

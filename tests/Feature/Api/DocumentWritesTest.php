@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Jobs\Document\CreateDocument;
 use App\Models\Common\Contact;
 use App\Models\Document\Document;
+use App\Models\Setting\Tax;
 use Tests\Feature\FeatureTestCase;
 
 class DocumentWritesTest extends FeatureTestCase
@@ -72,6 +73,13 @@ class DocumentWritesTest extends FeatureTestCase
         $template->refresh();
         $this->assertEquals($amount, $template->amount);
         $this->assertSame($lines, $template->items()->count());
+    }
+
+    public function testTaxShouldShowItsType()
+    {
+        $tax = Tax::factory()->compound()->create();
+
+        $this->api()->getJson('api/taxes/' . $tax->id)->assertOk()->assertJsonPath('data.type', 'compound');
     }
 
     protected function createInvoice(array $overrides = []): array
