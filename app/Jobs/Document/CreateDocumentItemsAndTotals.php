@@ -30,6 +30,11 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
     {
         $precision = config('money.currencies.' . $this->document->currency_code . '.precision');
 
+        // The lines make the total, so an amount sent with them would be counted twice
+        if (! empty($this->request['items'])) {
+            $this->request['amount'] = 0;
+        }
+
         list($sub_total, $actual_total, $discount_amount_total, $taxes) = $this->createItems();
 
         $sort_order = 1;
