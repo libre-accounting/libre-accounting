@@ -359,3 +359,12 @@ Servers released before these API fixes behave differently. If
 | Reports return `data: []`, or 500 with filters | compute figures from transactions |
 | Document items lack `quantity`, contacts lack city/zip/state/country | `la-update` on those would blank them; edit in the web UI |
 | Invoice item without a `description` key returns 500 | always send `description` |
+
+Up to 3.7.0, `GET taxes/{id}` has no `type`, and also:
+
+| Symptom | Workaround |
+|---|---|
+| A document's total is the lines plus the `amount` sent | send `amount: 0` |
+| A PATCH on a document without `items` deletes its lines | send the lines back (`la-update` does) |
+| A line `discount` without `discount_type` is applied as a fixed amount | always send `discount_type` |
+| `search=type:customer` reaches vendors by id (and invoices reach bills) | check the `type` of what comes back |

@@ -20,7 +20,8 @@ class Contacts extends ApiController
      */
     public function index()
     {
-        $contacts = Contact::collect();
+        // Keep to the type the permission was checked for, whatever else the search string says
+        $contacts = Contact::where('type', $this->getSearchStringValue('type'))->collect();
 
         return Resource::collection($contacts);
     }
@@ -32,11 +33,13 @@ class Contacts extends ApiController
      */
     public function show($id)
     {
+        $contacts = Contact::where('type', $this->getSearchStringValue('type'));
+
         // Check if we're querying by id or email
         if (is_numeric($id)) {
-            $contact = Contact::find($id);
+            $contact = $contacts->find($id);
         } else {
-            $contact = Contact::where('email', $id)->first();
+            $contact = $contacts->where('email', $id)->first();
         }
 
         if (! $contact instanceof Contact) {

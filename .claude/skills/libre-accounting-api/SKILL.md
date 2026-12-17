@@ -167,7 +167,8 @@ scripts/la-api -q search=type:invoice -j '{
   "items":[{"item_id":7,"name":"Consulting","description":"October","quantity":10,"price":120,"tax_ids":[1]}]
 }' POST documents
 ```
-- `amount` is always `0`; the server computes totals.
+- Send `amount: 0`; the server computes totals from the lines. Servers up to
+  3.7.0 add the amount sent to that total.
 - Every item needs `name`, `quantity` and `price` > 0. Always send
   `description` too (`""` is fine), because older servers return a 500
   without it.

@@ -62,22 +62,24 @@ class Document extends FormRequest
             'status'                => 'required|string',
             'issued_at'             => 'required|date_format:Y-m-d H:i:s|before_or_equal:due_at',
             'due_at'                => 'required|date_format:Y-m-d H:i:s|after_or_equal:issued_at',
+            // The lines make the amount when they are sent, and an update without lines keeps it
             /** @var float */
-            'amount'                => 'required',
+            'amount'                => empty($id) ? 'required_without:items' : 'nullable',
             /**
              * Anything but `percentage` takes the discount as an amount, spread over the lines.
              *
              * @var 'percentage'|'fixed'|null
              */
-            'discount_type'         => 'nullable',
+            'discount_type'         => 'required_with:discount',
             'items.*.name'          => 'required|string',
             'items.*.price'         => 'required|amount',
+            // Without it a line discount is applied as a fixed amount but stored as a percentage
             /**
              * Anything but `percentage` takes the discount as an amount.
              *
              * @var 'percentage'|'fixed'|null
              */
-            'items.*.discount_type' => 'nullable',
+            'items.*.discount_type' => 'required_with:items.*.discount',
             'currency_code'         => 'required|string|currency',
             'currency_rate'         => 'required|gt:0',
             'language'              => 'nullable|string|in:' . implode(',', array_keys(language()->allowed())),
