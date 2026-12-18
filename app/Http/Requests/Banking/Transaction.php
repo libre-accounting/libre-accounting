@@ -23,7 +23,8 @@ class Transaction extends FormRequest
         if (in_array($this->getMethod(), ['PATCH', 'PUT'])) {
             $model = $this->isApi() ? 'transaction' : $type;
 
-            $id = is_numeric($this->$model) ? $this->$model : $this->{$model}->getAttribute('id');
+            // The API documentation reads these rules without a route, so without the model too
+            $id = is_numeric($this->$model) ? $this->$model : $this->{$model}?->getAttribute('id');
         } else {
             $id = null;
         }
@@ -52,6 +53,9 @@ class Transaction extends FormRequest
             'document_id' => 'nullable|integer',
             'contact_id' => 'nullable|integer',
             'category_id' => 'required|integer',
+            /**
+             * A payment method code, such as `offline-payments.cash.1`. The company's codes are in the `offline-payments.methods` setting.
+             */
             'payment_method' => 'required|string',
             'attachment.*' => $attachment,
             'recurring_count' => 'gte:0',

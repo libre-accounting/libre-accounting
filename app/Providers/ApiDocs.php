@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Utilities\ApiDocs\ValidationRules;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Operation;
@@ -12,6 +13,8 @@ use Dedoc\Scramble\Support\Generator\Types\IntegerType;
 use Dedoc\Scramble\Support\Generator\Types\StringType;
 use Dedoc\Scramble\Support\Generator\Types\Type as SchemaType;
 use Dedoc\Scramble\Support\RouteInfo;
+use Dedoc\Scramble\Support\Type\Generic;
+use Dedoc\Scramble\Support\Type\ObjectType;
 use Dedoc\Scramble\Support\Type\Type;
 use Dedoc\Scramble\Support\Type\TypeWalker;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -30,6 +33,7 @@ class ApiDocs extends ServiceProvider
         Scramble::configure()
             // Update routes take PUT and PATCH alike; document them as PATCH.
             ->preferPatchMethod()
+            ->withRuleTransformers(ValidationRules::class)
             ->withDocumentTransformers(function (OpenApi $openApi) {
                 $openApi->info
                     ->setVersion(version('short'))
@@ -84,7 +88,9 @@ class ApiDocs extends ServiceProvider
             $this->parameter('header', 'X-Company', new IntegerType, 'The company to work in, unless `company_id` is in the query. Without either, the first enabled company of the user.'),
         ];
 
-        if (! $this->returnsPaginator($route)) {
+        $paginator = $this->paginator($route);
+
+        if (! $paginator) {
             return $parameters;
         }
 
@@ -93,7 +99,7 @@ class ApiDocs extends ServiceProvider
 
         // Every paginated index action lists through the collect() scope, which reads these too.
         if ($route->methodName() === 'index') {
-            $parameters[] = $this->parameter('query', 'search', new StringType, 'A search string, such as `name:"Acme Ltd" enabled:1`. The introduction has the syntax.');
+            $parameters[] = $this->parameter('query', 'search', new StringType, 'A search string, such as `name:"Acme Ltd" enabled:1`. The introduction has the syntax.' . $this->searchKeys($paginator));
             $parameters[] = $this->parameter('query', 'sort', new StringType, 'The column to sort by. Send `direction` with it.');
             $parameters[] = $this->parameter('query', 'direction', (new StringType)->enum(['asc', 'desc']), 'The sort direction.');
         }
@@ -108,11 +114,45 @@ class ApiDocs extends ServiceProvider
             ->description($description);
     }
 
-    protected function returnsPaginator(RouteInfo $route): bool
+    protected function paginator(RouteInfo $route): ?Type
     {
         $type = $route->getReturnType();
 
-        return $type && (new TypeWalker)->first($type, fn (Type $type) => $type->isInstanceOf(LengthAwarePaginator::class)) !== null;
+        return $type ? (new TypeWalker)->first($type, fn (Type $type) => $type->isInstanceOf(LengthAwarePaginator::class)) : null;
+    }
+
+    /**
+     * The keys the listed model's search string takes, as the search-string config and the model define them.
+     */
+    protected function searchKeys(Type $paginator): string
+    {
+        // CollectScope types the paginator as LengthAwarePaginator<int, Model>
+        $model = $paginator instanceof Generic ? ($paginator->templateTypes[1] ?? null) : null;
+
+        if (! $model instanceof ObjectType || ! method_exists($model->name, 'getSearchStringManager')) {
+            return '';
+        }
+
+        $rules = (new $model->name)->getSearchStringManager()->getColumnRules();
+
+        $keys = $rules->flatMap(function ($rule) {
+            // Rules hold their key as a pattern: /^name$/, or /^(invoiced_at|billed_at)$/ to take several
+            $names = explode('|', trim(stripslashes(trim($rule->key, '/^$')), '()'));
+
+            $kind = $rule->date ? ' (date)' : ($rule->boolean ? ' (boolean)' : '');
+
+            return array_map(fn ($name) => '`' . $name . '`' . $kind, $names);
+        })->unique();
+
+        $text = ' Keys: ' . $keys->implode(', ') . '.';
+
+        $searchables = $rules->filter->searchable->keys();
+
+        if ($searchables->isNotEmpty()) {
+            $text .= ' Words without a key search ' . $searchables->map(fn ($column) => '`' . $column . '`')->implode(', ') . '.';
+        }
+
+        return $text;
     }
 
     /**

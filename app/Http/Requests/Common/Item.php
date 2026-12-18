@@ -33,7 +33,9 @@ class Item extends FormRequest
         return [
             'type'              => 'required|string|in:product,service',
             'name'              => 'required|string',
+            /** @var float|null */
             'sale_price'        => $sale_price . '|regex:/^(?=.*?[0-9])[0-9.,]+$/',
+            /** @var float|null */
             'purchase_price'    => $purchase_price . '|regex:/^(?=.*?[0-9])[0-9.,]+$/',
             'tax_ids'           => 'nullable|array',
             'category_id'       => 'nullable|integer',

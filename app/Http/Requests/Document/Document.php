@@ -29,7 +29,8 @@ class Document extends FormRequest
         if (in_array($this->getMethod(), ['PATCH', 'PUT'])) {
             $model = $this->isApi() ? 'document' : $type;
 
-            $id = is_numeric($this->$model) ? $this->$model : $this->{$model}->getAttribute('id');
+            // The API documentation reads these rules without a route, so without the model too
+            $id = is_numeric($this->$model) ? $this->$model : $this->{$model}?->getAttribute('id');
         } else {
             $id = null;
         }
@@ -53,16 +54,31 @@ class Document extends FormRequest
         $rules = [
             'type'                  => 'required|string',
             'document_number'       => 'required|string|unique:documents,NULL,' . $ignore_id . ',id,type,' . $type . ',company_id,' . $company_id . ',deleted_at,NULL',
-            //'status'                => 'required|string|in:draft,paid,partial,sent,received,viewed,cancelled',
+            /**
+             * Invoices go draft, sent, viewed, partial, paid; bills draft, received, partial, paid. Either can be cancelled.
+             *
+             * @var 'draft'|'sent'|'viewed'|'received'|'partial'|'paid'|'cancelled'
+             */
             'status'                => 'required|string',
             'issued_at'             => 'required|date_format:Y-m-d H:i:s|before_or_equal:due_at',
             'due_at'                => 'required|date_format:Y-m-d H:i:s|after_or_equal:issued_at',
             // The lines make the amount when they are sent, and an update without lines keeps it
+            /** @var float */
             'amount'                => empty($id) ? 'required_without:items' : 'nullable',
+            /**
+             * Anything but `percentage` takes the discount as an amount, spread over the lines.
+             *
+             * @var 'percentage'|'fixed'|null
+             */
             'discount_type'         => 'required_with:discount',
             'items.*.name'          => 'required|string',
             'items.*.price'         => 'required|amount',
             // Without it a line discount is applied as a fixed amount but stored as a percentage
+            /**
+             * Anything but `percentage` takes the discount as an amount.
+             *
+             * @var 'percentage'|'fixed'|null
+             */
             'items.*.discount_type' => 'required_with:items.*.discount',
             'currency_code'         => 'required|string|currency',
             'currency_rate'         => 'required|gt:0',
@@ -74,6 +90,51 @@ class Document extends FormRequest
             'attachment.*'          => $attachment,
             'recurring_count'       => 'gte:0',
             'recurring_interval'    => 'exclude_unless:recurring_frequency,custom|gt:0',
+            /**
+             * At most 10 characters, 12 with a decimal mark.
+             *
+             * @var float
+             */
+            'items.*.quantity'      => 'required',
+            // The jobs read the fields below without checking them; they are here for the API documentation
+            /**
+             * The catalogue item the line sells or buys. Leave it out for a line of its own.
+             *
+             * @var int|null
+             */
+            'items.*.item_id'       => 'nullable',
+            /** @var string|null */
+            'items.*.description'   => 'nullable',
+            /**
+             * The taxes on the line.
+             *
+             * @var int[]|null
+             */
+            'items.*.tax_ids'       => 'nullable',
+            /** @var float|null */
+            'items.*.discount'      => 'nullable',
+            /**
+             * A discount on the whole document, after the line discounts.
+             *
+             * @var float|null
+             */
+            'discount'              => 'nullable',
+            /**
+             * Where the document is emailed. The `contact_*` fields are kept as sent: the contact's own record does not fill them in.
+             */
+            'contact_email'         => 'nullable',
+            'contact_tax_number'    => 'nullable',
+            'contact_phone'         => 'nullable',
+            'contact_address'       => 'nullable',
+            'contact_city'          => 'nullable',
+            'contact_zip_code'      => 'nullable',
+            'contact_state'         => 'nullable',
+            'contact_country'       => 'nullable',
+            'order_number'          => 'nullable',
+            'title'                 => 'nullable',
+            'subheading'            => 'nullable',
+            'notes'                 => 'nullable',
+            'footer'                => 'nullable',
         ];
 
         // Is Recurring
@@ -107,7 +168,8 @@ class Document extends FormRequest
                     $size = 12;
                 }
 
-                $rules['items.' . $key . '.quantity'] = 'required|max:' . $size;
+                // Added, not assigned: the API documentation cannot follow a key built here, and would lose every rule
+                $rules += ['items.' . $key . '.quantity' => 'required|max:' . $size];
 
                 $this->items_quantity_size[$key] = $size;
             }
