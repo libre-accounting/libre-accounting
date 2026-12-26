@@ -123,7 +123,7 @@ class Invoices extends Controller
 
         $payment_actions = [];
 
-        $payment_methods = Modules::getPaymentMethods();
+        $payment_methods = Modules::getPaymentMethods('customer');
 
         foreach ($payment_methods as $payment_method_key => $payment_method_value) {
             $codes = explode('.', $payment_method_key);
@@ -146,7 +146,7 @@ class Invoices extends Controller
 
         $payment_actions = [];
 
-        $payment_methods = Modules::getPaymentMethods();
+        $payment_methods = Modules::getPaymentMethods('customer');
 
         foreach ($payment_methods as $payment_method_key => $payment_method_value) {
             $codes = explode('.', $payment_method_key);

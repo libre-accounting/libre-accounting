@@ -12,20 +12,15 @@ class Modules
 {
     public static function getPaymentMethods($type = null)
     {
-        $cache_admin = static::getPaymentMethodsCacheKey('admin');
-        $cache_customer = static::getPaymentMethodsCacheKey('customer');
+        $customer = match ($type) {
+            'all' => false,
+            'customer' => true,
+            default => ! user() || user()->contact,
+        };
 
-        $payment_methods = Cache::get($cache_admin);
+        $cache_key = static::getPaymentMethodsCacheKey($customer ? 'customer' : 'admin');
 
-        $contact = true;
-
-        if ($user = user()) {
-            $contact = $user->contact;
-        }
-
-        if ($contact && ($type != 'all')) {
-            $payment_methods = Cache::get($cache_customer);
-        }
+        $payment_methods = Cache::get($cache_key);
 
         if (!empty($payment_methods)) {
             return $payment_methods;
@@ -39,19 +34,20 @@ class Modules
         // Fire the event to get the list of payment methods
         event(new PaymentMethodShowing($modules));
 
-        $installed = Module::pluck('alias');
+        // The listeners of a module also run for companies that have uninstalled or disabled it.
+        // Only customers lose the methods of a disabled one, since past payments need their names.
+        $aliases = Module::when($customer, fn ($query) => $query->enabled())->pluck('alias');
 
         foreach ((array) $modules->payment_methods as $method) {
             if (!isset($method['name']) || !isset($method['code'])) {
                 continue;
             }
 
-            // The listeners of a module also run for companies that have uninstalled it
-            if (! $installed->contains(Str::before($method['code'], '.'))) {
+            if (! $aliases->contains(Str::before($method['code'], '.'))) {
                 continue;
             }
 
-            if (($contact && empty($method['customer'])) && ($type != 'all')) {
+            if ($customer && empty($method['customer'])) {
                 continue;
             }
 
@@ -64,11 +60,7 @@ class Modules
             $payment_methods[$method['code']] = $method['name'];
         }
 
-        if ($contact) {
-            Cache::put($cache_customer, $payment_methods, Date::now()->addHour(6));
-        } else {
-            Cache::put($cache_admin, $payment_methods, Date::now()->addHour(6));
-        }
+        Cache::put($cache_key, $payment_methods, Date::now()->addHour(6));
 
         return ($payment_methods) ? $payment_methods : [];
     }
