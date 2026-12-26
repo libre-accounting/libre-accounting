@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Modules;
 use App\Abstracts\Http\Controller;
 use App\Jobs\Install\DisableModule;
 use App\Jobs\Install\EnableModule;
+use App\Jobs\Install\InstallModule;
 use App\Jobs\Install\UninstallModule;
 use App\Traits\Modules;
 
@@ -42,7 +43,10 @@ class Item extends Controller
         try {
             $name = module($alias)->getName();
 
-            $this->dispatch(new EnableModule($alias, company_id()));
+            // There is nothing to enable if the company uninstalled the module or never had it
+            $job = $this->moduleIsInstalled($alias) ? EnableModule::class : InstallModule::class;
+
+            $this->dispatch(new $job($alias, company_id()));
 
             flash(trans('modules.enabled', ['module' => $name]))->success();
         } catch (\Exception $e) {

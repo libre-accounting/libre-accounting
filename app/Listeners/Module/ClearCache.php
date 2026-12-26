@@ -36,6 +36,7 @@ class ClearCache
         $events = [
             'App\Events\Install\UpdateCacheCleared',
             'App\Events\Module\Copied',
+            'App\Events\Module\Installed',
             'App\Events\Module\Enabled',
             'App\Events\Module\Disabled',
             'App\Events\Module\Uninstalled',
