@@ -25,6 +25,7 @@ class Home extends Controller
                 'description'   => $module->get('description'),
                 'version'       => $module->get('version'),
                 'enabled'       => $this->moduleIsEnabled($alias),
+                'installed'     => $this->moduleIsInstalled($alias),
             ];
         })->sortBy('name')->values();
 

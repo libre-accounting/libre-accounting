@@ -3,8 +3,10 @@
 namespace App\Utilities;
 
 use App\Events\Module\PaymentMethodShowing;
+use App\Models\Module\Module;
 use App\Utilities\Date;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class Modules
 {
@@ -37,8 +39,15 @@ class Modules
         // Fire the event to get the list of payment methods
         event(new PaymentMethodShowing($modules));
 
+        $installed = Module::pluck('alias');
+
         foreach ((array) $modules->payment_methods as $method) {
             if (!isset($method['name']) || !isset($method['code'])) {
+                continue;
+            }
+
+            // The listeners of a module also run for companies that have uninstalled it
+            if (! $installed->contains(Str::before($method['code'], '.'))) {
                 continue;
             }
 

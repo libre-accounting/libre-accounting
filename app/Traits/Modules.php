@@ -15,6 +15,11 @@ trait Modules
         return true;
     }
 
+    public function moduleIsInstalled($alias): bool
+    {
+        return (bool) Module::alias($alias)->first();
+    }
+
     public function moduleIsEnabled($alias): bool
     {
         if (! $this->moduleExists($alias)) {

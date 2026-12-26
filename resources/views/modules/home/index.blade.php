@@ -53,9 +53,11 @@
                                 @endcan
 
                                 @can('delete-modules-item')
-                                    <x-link href="{{ route('apps.app.uninstall', $module->alias) }}" class="text-red" override="class">
-                                        {{ trans('modules.button.uninstall') }}
-                                    </x-link>
+                                    @if ($module->installed)
+                                        <x-link href="{{ route('apps.app.uninstall', $module->alias) }}" class="text-red" override="class">
+                                            {{ trans('modules.button.uninstall') }}
+                                        </x-link>
+                                    @endif
                                 @endcan
                             </x-table.td>
                         </x-table.tr>

@@ -2,6 +2,7 @@
 
 namespace App\Listeners\Module;
 
+use App\Utilities\Modules;
 use Illuminate\Support\Facades\Cache;
 
 class ClearCache
@@ -21,6 +22,8 @@ class ClearCache
         Cache::forget('apps.notifications');
         Cache::forget('apps.suggestions');
         Cache::forget('apps.installed.' . $event->company_id);
+
+        Modules::clearPaymentMethodsCache();
     }
 
     /**

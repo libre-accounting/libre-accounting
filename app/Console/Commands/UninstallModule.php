@@ -37,15 +37,12 @@ class UninstallModule extends Command
 
         $this->changeRuntime();
 
-        // Delete db
+        // Delete db, but not the files, which all companies share
         $this->model->delete();
 
         $this->createHistory('uninstalled');
 
         event(new Uninstalled($this->alias, $this->company_id));
-
-        // Delete files
-        $this->module->delete();
 
         $this->revertRuntime();
 
