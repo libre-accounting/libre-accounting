@@ -18,12 +18,15 @@ class CreateDocumentHistory extends Job implements HasOwner, HasSource, ShouldCr
 
     protected $description;
 
-    public function __construct(Document $document, $notify = 0, $description = null, $request = null)
+    protected $status;
+
+    public function __construct(Document $document, $notify = 0, $description = null, $request = null, $status = null)
     {
         $this->document = $document;
         $this->notify = $notify;
         $this->description = $description;
         $this->request = $request;
+        $this->status = $status;
 
         parent::__construct($document, $notify, $description);
     }
@@ -36,7 +39,7 @@ class CreateDocumentHistory extends Job implements HasOwner, HasSource, ShouldCr
             'company_id' => $this->document->company_id,
             'type' => $this->document->type,
             'document_id' => $this->document->id,
-            'status' => $this->document->status,
+            'status' => $this->status ?: $this->document->status,
             'notify' => $this->notify,
             'description' => $description,
             'created_from' => $this->getCustomSourceName(),

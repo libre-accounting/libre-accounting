@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Sales;
 
+use App\Events\Document\DocumentCancelled;
 use App\Events\Document\PaymentReceived;
 use App\Exports\Sales\Invoices\Invoices as Export;
 use App\Jobs\Document\CreateDocument;
 use App\Models\Document\Document;
+use App\Models\Document\DocumentHistory;
 use App\Notifications\Portal\PaymentReceived as PaymentReceivedNotification;
 use App\Notifications\Sale\Invoice as Notification;
 use Illuminate\Http\UploadedFile;
@@ -208,6 +210,69 @@ class InvoicesTest extends FeatureTestCase
         NotificationFacade::assertSentTo($invoice->contact, Notification::class, function ($notification) {
             return $notification->attach_pdf === true;
         });
+    }
+
+    public function testItShouldMarkOnlyDraftsAsSentWhenEmailed()
+    {
+        NotificationFacade::fake();
+
+        foreach (['draft' => 'sent', 'viewed' => 'viewed', 'partial' => 'partial', 'paid' => 'paid', 'cancelled' => 'cancelled'] as $before => $after) {
+            $invoice = $this->dispatch(new CreateDocument(['status' => $before] + $this->getRequest()));
+
+            $this->loginAs()
+                ->get(route('invoices.email', $invoice->id))
+                ->assertStatus(302);
+
+            $this->assertEquals($after, $invoice->fresh()->status);
+
+            // The invoice page takes its Last Sent date from this row
+            $this->assertDatabaseHas('document_histories', [
+                'document_id' => $invoice->id,
+                'status' => 'sent',
+                'description' => trans('documents.messages.email_sent', ['type' => trans_choice('general.invoices', 1)]),
+            ]);
+        }
+    }
+
+    public function testItShouldMarkOnlyDraftsAsSentInBulk()
+    {
+        $statuses = ['draft' => 'sent', 'viewed' => 'viewed', 'partial' => 'partial', 'paid' => 'paid', 'cancelled' => 'cancelled'];
+
+        $invoices = collect($statuses)->map(function ($after, $before) {
+            return $this->dispatch(new CreateDocument(['status' => $before] + $this->getRequest()));
+        });
+
+        $this->loginAs()
+            ->post(route('bulk-actions.action', ['group' => 'sales', 'type' => 'invoices']), [
+                'handle' => 'sent',
+                'selected' => $invoices->pluck('id')->all(),
+            ])
+            ->assertStatus(200);
+
+        $this->assertEquals($statuses, $invoices->map(fn ($invoice) => $invoice->fresh()->status)->all());
+
+        // The others must not get a history row that says they were sent
+        $marked = trans('documents.messages.marked_sent', ['type' => trans_choice('general.invoices', 1)]);
+        $this->assertEquals([$invoices['draft']->id], DocumentHistory::where('description', $marked)->pluck('document_id')->all());
+    }
+
+    public function testItShouldKeepTheCancelDateWhenEmailed()
+    {
+        NotificationFacade::fake();
+
+        $invoice = $this->dispatch(new CreateDocument(['status' => 'sent'] + $this->getRequest()));
+
+        event(new DocumentCancelled($invoice));
+
+        $cancelled_at = company_date(now());
+
+        $this->travel(5)->days();
+
+        $this->loginAs()->get(route('invoices.email', $invoice->id));
+
+        $this->loginAs()
+            ->get(route('invoices.show', $invoice->id))
+            ->assertSee(trans('invoices.cancel_date') . ': <span class="font-medium">' . $cancelled_at . '</span>', false);
     }
 
     public function testItShouldAttachThePdfToTheCustomersPaymentReceipt()

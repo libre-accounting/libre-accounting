@@ -15,7 +15,9 @@ class Restore extends Component
      */
     public function render()
     {
-        $last_history = $this->document->histories()->orderBy('id', 'desc')->first();
+        // The newest row can be about an email sent after the cancellation
+        $histories = $this->document->histories()->orderBy('id', 'desc')->get();
+        $last_history = $histories->firstWhere('status', 'cancelled') ?? $histories->first();
 
         $this->description = trans('invoices.cancel_date') . ': ';
         $this->description .= '<span class="font-medium">' . company_date($last_history->created_at) . '</span>';

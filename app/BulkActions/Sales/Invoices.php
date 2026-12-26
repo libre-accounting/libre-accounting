@@ -54,7 +54,7 @@ class Invoices extends BulkAction
         $invoices = $this->getSelectedRecords($request);
 
         foreach ($invoices as $invoice) {
-            if ($invoice->status == 'sent') {
+            if ($invoice->status != 'draft') {
                 continue;
             }
 

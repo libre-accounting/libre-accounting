@@ -13,13 +13,14 @@ class MarkDocumentSent
 
     public function handle(DocumentMarkedSent|DocumentSent $event): void
     {
-        if ($event->document->status != 'partial') {
+        // An invoice can be emailed again after it's paid or cancelled, and has to stay that way
+        if ($event->document->status == 'draft') {
             $event->document->status = 'sent';
 
             $event->document->save();
         }
 
-        $this->dispatch(new CreateDocumentHistory($event->document, 0, $this->getDescription($event)));
+        $this->dispatch(new CreateDocumentHistory($event->document, 0, $this->getDescription($event), status: 'sent'));
     }
 
     public function getDescription(DocumentMarkedSent|DocumentSent $event): string
