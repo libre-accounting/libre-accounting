@@ -18,7 +18,8 @@ class MarkDocumentReceived
      */
     public function handle(Event $event)
     {
-        if ($event->document->status != 'partial') {
+        // A page left open can still offer this after the bill was paid or cancelled
+        if ($event->document->status == 'draft') {
             $event->document->status = 'received';
 
             $event->document->save();
@@ -38,7 +39,8 @@ class MarkDocumentReceived
             new CreateDocumentHistory(
                 $event->document,
                 0,
-                trans('documents.messages.marked_received', ['type' => $type])
+                trans('documents.messages.marked_received', ['type' => $type]),
+                status: 'received'
             )
         );
     }

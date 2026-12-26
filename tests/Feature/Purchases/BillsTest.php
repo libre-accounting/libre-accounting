@@ -5,6 +5,7 @@ namespace Tests\Feature\Purchases;
 use App\Exports\Purchases\Bills\Bills as Export;
 use App\Jobs\Document\CreateDocument;
 use App\Models\Document\Document;
+use App\Models\Document\DocumentHistory;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
@@ -178,6 +179,42 @@ class BillsTest extends FeatureTestCase
         $this->assertSoftDeleted('documents', [
             'document_number' => $request['document_number'],
         ]);
+    }
+
+    public function testItShouldMarkOnlyDraftsAsReceived()
+    {
+        foreach (['draft' => 'received', 'partial' => 'partial', 'paid' => 'paid', 'cancelled' => 'cancelled'] as $before => $after) {
+            $bill = $this->dispatch(new CreateDocument(['status' => $before] + $this->getRequest()));
+
+            $this->loginAs()
+                ->get(route('bills.received', $bill->id))
+                ->assertStatus(302);
+
+            $this->assertEquals($after, $bill->fresh()->status);
+            $this->assertNotNull($bill->fresh()->received_at);
+        }
+    }
+
+    public function testItShouldMarkOnlyDraftsAsReceivedInBulk()
+    {
+        $statuses = ['draft' => 'received', 'partial' => 'partial', 'paid' => 'paid', 'cancelled' => 'cancelled'];
+
+        $bills = collect($statuses)->map(function ($after, $before) {
+            return $this->dispatch(new CreateDocument(['status' => $before] + $this->getRequest()));
+        });
+
+        $this->loginAs()
+            ->post(route('bulk-actions.action', ['group' => 'purchases', 'type' => 'bills']), [
+                'handle' => 'received',
+                'selected' => $bills->pluck('id')->all(),
+            ])
+            ->assertStatus(200);
+
+        $this->assertEquals($statuses, $bills->map(fn ($bill) => $bill->fresh()->status)->all());
+
+        // The others must not get a history row that says they were received
+        $marked = trans('documents.messages.marked_received', ['type' => trans_choice('general.bills', 1)]);
+        $this->assertEquals([$bills['draft']->id], DocumentHistory::where('description', $marked)->pluck('document_id')->all());
     }
 
     public function testItShouldExportBills()

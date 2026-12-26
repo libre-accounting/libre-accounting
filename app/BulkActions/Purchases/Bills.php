@@ -54,7 +54,7 @@ class Bills extends BulkAction
         $bills = $this->getSelectedRecords($request);
 
         foreach ($bills as $bill) {
-            if ($bill->status == 'received') {
+            if ($bill->status != 'draft') {
                 continue;
             }
 
