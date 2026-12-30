@@ -2,58 +2,39 @@
 
 namespace App\Listeners\Document;
 
-use App\Events\Document\DocumentCreated as Event;
+use App\Events\Document\DocumentCreated;
+use App\Events\Document\DocumentUpdated;
 use App\Models\Common\Company;
-use App\Traits\Documents;
 use App\Traits\Uploads;
 use Illuminate\Support\Arr;
 
 class SettingFieldCreated
 {
-    use Documents, Uploads;
+    use Uploads;
 
     /**
-     * Handle the event.
+     * Save the company logo of the invoice form.
      *
      * @param  $event
      * @return void
      */
-    public function handle(Event $event)
+    public function handle(DocumentCreated|DocumentUpdated $event)
     {
         $request = $event->request;
-        $document = $event->document;
 
-        if (! $request->has('setting')) {
-            return;
-        }
-
-        $type = $request->get('type');
-        $fields = $request->get('setting', []);
-
-        // remove company logo
-        if (Arr::exists($fields, 'company_logo') && ! Arr::has($fields['company_logo'], 'dropzone')) {
-            setting()->forget('company.logo');
-        }
-
-        foreach ($fields as $key => $value) {
-            if ($key == 'company_logo') {
-                continue;
-            }
-
-            $real_key = $this->getDocumentSettingKey($type, $key);
-
-            setting()->set($real_key, $value);
-        }
+        // Nothing from the address, since links come here too, such as the one that duplicates
+        $posted = $request->post();
 
         if ($file = $request->file('setting.company_logo')) {
             $media = $this->getMedia($file, 'settings');
 
-            Company::find($document->company_id)->attachMedia($media, 'company.logo');
+            Company::find($event->document->company_id)->attachMedia($media, 'company.logo');
 
-            setting()->set('company.logo', $media->id);
+            setting(['company.logo' => $media->id])->save();
+        } elseif (Arr::has($posted, 'setting.company_logo') && ! Arr::get($posted, 'setting.company_logo')) {
+            // Removed on the form. A logo that stays comes with its details
+            setting()->forget('company.logo');
+            setting()->save();
         }
-
-        // Save all settings
-        setting()->save();
     }
 }

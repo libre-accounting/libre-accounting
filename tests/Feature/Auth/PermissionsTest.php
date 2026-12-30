@@ -121,6 +121,39 @@ class PermissionsTest extends FeatureTestCase
         ];
     }
 
+    public function testDocumentsShouldNotChangeSettings(): void
+    {
+        $records = [
+            'invoices' => $this->createDocument('invoice', 'sent'),
+            'bills' => $this->createDocument('bill', 'received'),
+            'recurring-invoices' => $this->createDocument('invoice', 'draft', true),
+            'recurring-bills' => $this->createDocument('bill', 'draft', true),
+        ];
+
+        setting(['company.logo' => 1])->save();
+
+        $settings = fn () => DB::table('settings')->where('company_id', $this->company->id)->where('key', 'not like', '%.number_next')->orderBy('id')->pluck('value', 'key')->all();
+        $before = $settings();
+        $other = ['company.email' => 'other@example.com', 'paypal-standard.email' => 'other@example.com'];
+
+        $this->loginAs();
+
+        // A link that somebody else has prepared
+        foreach ($records as $type => $record) {
+            $this->get(route("$type.duplicate", [$record->id, 'setting' => ['company_logo' => ''] + $other]))->assertRedirect();
+
+            $this->assertSame($before, $settings(), $type);
+        }
+
+        // The invoice form sends the logo and no other setting
+        $request = Document::factory()->invoice()->items()->raw() + ['setting' => $other];
+
+        $id = $this->post(route('invoices.store', ['type' => '']), $request)->assertJson(['success' => true])->json('data.id');
+        $this->patch(route('invoices.update', $id), $request)->assertJson(['success' => true]);
+
+        $this->assertSame($before, $settings());
+    }
+
     public function testReadersShouldOpenWhatTheyMayRead(): void
     {
         $records = [
