@@ -52,6 +52,9 @@ class InvoicesTest extends FeatureTestCase
             ->assertHeader('content-type', 'application/pdf');
 
         $this->assertStringStartsWith('%PDF-', $response->getContent());
+
+        // The logo is embedded in the page, which dompdf has to allow
+        $this->assertStringContainsString('/Subtype /Image', $response->getContent());
     }
 
     public function testItShouldDownloadInvoicePdfWithoutRemoteRequests()
