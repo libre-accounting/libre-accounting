@@ -11,6 +11,7 @@ use App\Models\Common\Contact;
 use App\Models\Common\Item;
 use App\Models\Common\ItemComponent;
 use App\Models\Common\ItemStockMovement;
+use App\Models\Common\Media;
 use App\Models\Document\Document;
 use App\Models\Setting\Category;
 use App\Notifications\Common\ExportCompleted;
@@ -496,6 +497,73 @@ class CompanyBackupTest extends FeatureTestCase
         $this->assertCount(1, Document::withoutGlobalScopes()->where('company_id', $backup->company_id)->sole()->getMedia('attachment'));
     }
 
+    public function testItShouldDeleteBackupsAndExportsAfterThirtyDays(): void
+    {
+        Storage::fake('uploads');
+
+        $files = [
+            'receipt'           => $this->uploadDaysAgo(90, 'invoices'),
+            'old backup'        => $this->uploadDaysAgo(60, 'exports', backup: true),
+            'newest backup'     => $this->uploadDaysAgo(40, 'exports', backup: true),
+            'unreachable'       => $this->uploadDaysAgo(35, 'exports'),
+            'old export'        => $this->uploadDaysAgo(31, 'exports'),
+            'recent export'     => $this->uploadDaysAgo(29, 'exports'),
+        ];
+
+        Media::whereKey($files['unreachable']->id)->update(['disk' => 'missing']);
+
+        $company = $this->company;
+        $this->company = Company::create(['domain' => '', 'enabled' => 1, 'created_by' => $this->user->id]);
+        $files['only backup of another company'] = $this->uploadDaysAgo(60, 'exports', backup: true);
+
+        // As company:export leaves it, which saves the file elsewhere
+        CompanyBackup::factory()->export()->completed()->create(['company_id' => Company::max('id') + 1]);
+
+        $this->company = $company;
+
+        $this->artisan('company-backups:prune')->assertSuccessful();
+
+        $deleted = ['old backup', 'old export'];
+
+        foreach ($files as $name => $media) {
+            $kept = ! in_array($name, $deleted);
+
+            $this->assertSame($kept, Media::withoutGlobalScopes()->whereKey($media->id)->exists(), $name);
+            $this->assertSame($kept, Storage::disk('uploads')->exists($media->getDiskPath()), $name);
+        }
+
+        $this->assertEqualsCanonicalizing(
+            [$files['newest backup']->id, $files['only backup of another company']->id],
+            CompanyBackup::exports()->whereNotNull('media_id')->pluck('media_id')->all()
+        );
+
+        $this->loginAs(null, $this->company)->get(route('uploads.download', $files['newest backup']->id))->assertOk();
+
+        config(['app.debug' => false]);
+
+        $this->withExceptionHandling()->get(route('uploads.download', $files['old backup']->id))->assertNotFound();
+    }
+
+    public function testItShouldKeepAllBackupsWhenTheCleanUpIsOff(): void
+    {
+        config(['company_backups.retention_days' => 0]);
+
+        Storage::fake('uploads');
+
+        $this->uploadDaysAgo(60, 'exports', backup: true);
+        $this->uploadDaysAgo(40, 'exports', backup: true);
+
+        $this->artisan('company-backups:prune')->assertSuccessful();
+
+        $this->assertDatabaseCount('media', 2);
+        $this->assertCount(2, Storage::disk('uploads')->allFiles());
+    }
+
+    public function testItShouldDeleteOldBackupsEveryDay(): void
+    {
+        $this->artisan('schedule:list')->expectsOutputToContain('company-backups:prune')->assertSuccessful();
+    }
+
     #[DataProvider('getConnections')]
     public function testAFailedBackupShouldTellWhyOnce(string $connection)
     {
@@ -614,6 +682,23 @@ class CompanyBackupTest extends FeatureTestCase
         $archive = $this->user->fresh()->getMedia('company-backup')->sole();
 
         return new UploadedFile(Storage::disk($archive->disk)->path($archive->getDiskPath()), 'backup.zip', null, null, true);
+    }
+
+    protected function uploadDaysAgo(int $days, string $folder, bool $backup = false): Media
+    {
+        $this->company->makeCurrent();
+
+        $this->travelTo(now()->subDays($days));
+
+        $media = $this->getMedia(UploadedFile::fake()->create('file.zip', 1), $folder);
+
+        if ($backup) {
+            CompanyBackup::factory()->export()->completed()->create(['company_id' => $this->company->id, 'media_id' => $media->id]);
+        }
+
+        $this->travelBack();
+
+        return $media;
     }
 
     protected function restore(UploadedFile $archive, int $failures = 0): CompanyBackup

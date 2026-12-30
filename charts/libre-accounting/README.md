@@ -232,7 +232,7 @@ Delete them explicitly if you really want everything gone.
 | redis.secretKeys.password | string | `"redis-password"` | Key inside `redis.existingSecret` that holds the password. |
 | replicaCount | int | `1` | Web replicas. `> 1` requires ReadWriteMany persistence and non-file session/cache drivers (enforced at render time). |
 | scheduler.affinity | object | co-scheduled with the web pod when the volume is RWO | Affinity for scheduler pods. |
-| scheduler.enabled | bool | `true` | Run the scheduler Deployment (`php artisan schedule:work` — reminders, recurring invoices, temp cleanup). Always a single replica. |
+| scheduler.enabled | bool | `true` | Run the scheduler Deployment (`php artisan schedule:work` — reminders, recurring invoices, cleanup of temp files and of backups and exports older than `COMPANY_BACKUPS_RETENTION_DAYS`, 30 by default). Always a single replica. |
 | scheduler.nodeSelector | object | `{}` | Node selector for scheduler pods. |
 | scheduler.podAnnotations | object | `{}` | Extra annotations for scheduler pods. |
 | scheduler.podLabels | object | `{}` | Extra labels for scheduler pods. |

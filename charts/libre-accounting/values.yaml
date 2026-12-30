@@ -268,7 +268,9 @@ worker:
 
 scheduler:
   # -- Run the scheduler Deployment (`php artisan schedule:work` — reminders,
-  # recurring invoices, temp cleanup). Always a single replica.
+  # recurring invoices, cleanup of temp files and of backups and exports older
+  # than `COMPANY_BACKUPS_RETENTION_DAYS`, 30 by default). Always a single
+  # replica.
   enabled: true
   # -- Resources for the scheduler container.
   resources:

@@ -58,8 +58,9 @@ return [
     | Retention
     |--------------------------------------------------------------------------
     |
-    | Days a completed backup (row + produced download media) is kept before
-    | company-backups:prune removes it. Only runs where the scheduler is wired.
+    | Days a backup or a spreadsheet export is kept before company-backups:prune
+    | deletes it and its download link stops working. The newest backup of each
+    | company always stays. Use 0 to keep all of them.
     |
     */
 

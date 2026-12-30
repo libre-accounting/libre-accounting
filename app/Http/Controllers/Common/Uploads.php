@@ -117,15 +117,11 @@ class Uploads extends Controller
      */
     public function download($id)
     {
-        try {
-            $media = Media::find($id);
-        } catch (\Exception $e) {
-            return false;
-        }
+        $media = Media::findOrFail($id);
 
         // Get file path
         if (!$this->getMediaPathOnStorage($media)) {
-            return false;
+            abort(404);
         }
 
         return $this->streamMedia($media);
