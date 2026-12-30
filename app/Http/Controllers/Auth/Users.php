@@ -183,7 +183,9 @@ class Users extends Controller
 
         $route = (request()->route()->getName() == 'profile.edit') ? 'profile.update' : 'users.update';
 
-        return view('auth.users.edit', compact('user', 'companies', 'roles', 'landing_pages', 'roles_url', 'route'));
+        $can_assign_role = $this->canAssignRole();
+
+        return view('auth.users.edit', compact('user', 'companies', 'roles', 'landing_pages', 'roles_url', 'route', 'can_assign_role'));
     }
 
     /**
@@ -197,6 +199,11 @@ class Users extends Controller
     public function update(User $user, Request $request)
     {
         if (user()->cannot('update-auth-users') && ($user->id != user()->id)) {
+            abort(403);
+        }
+
+        // Everybody may edit their own profile, but not make themselves an admin
+        if ($request->has('roles') && ! $this->canAssignRole()) {
             abort(403);
         }
 
@@ -416,5 +423,19 @@ class Users extends Controller
             'data' => $landing_pages,
             'message' => 'Get role by landing pages..',
         ]);
+    }
+
+    /**
+     * Determine if the user is offered the role of somebody, their own included.
+     *
+     * @return bool
+     */
+    protected function canAssignRole()
+    {
+        if (module_is_enabled('roles')) {
+            return user()->can('read-roles-roles');
+        }
+
+        return user()->hasRole('admin|manager');
     }
 }

@@ -46,14 +46,8 @@
                     <x-slot name="body">
                         <x-form.group.select multiple remote name="companies" label="{{ trans_choice('general.companies', 2) }}" :options="$companies" selected-key="company_ids" :remote_action="route('companies.index')" form-group-class="sm:col-span-6" />
 
-                        @if (module_is_enabled('roles'))
-                            @can('read-roles-roles')
-                                <x-form.group.select name="roles" label="{{ trans_choice('general.roles', 1) }}" :options="$roles" change="onChangeRole" selected-key="roles.id" />
-                            @endcan
-                        @else
-                            @role('admin|manager')
-                                <x-form.group.select name="roles" label="{{ trans_choice('general.roles', 1) }}" :options="$roles" change="onChangeRole" selected-key="roles.id" />
-                            @endrole
+                        @if ($can_assign_role)
+                            <x-form.group.select name="roles" label="{{ trans_choice('general.roles', 1) }}" :options="$roles" change="onChangeRole" selected-key="roles.id" />
                         @endif
                     </x-slot>
                 </x-form.section>

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Jobs\Auth\CreateUser;
+use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Notifications\Auth\Invitation;
 use Illuminate\Support\Facades\Notification;
@@ -98,6 +99,40 @@ class UsersTest extends FeatureTestCase
         $this->assertFlashLevel('success');
 
         $this->assertDatabaseHas('users', $this->getAssertRequest($request));
+    }
+
+    public function testItShouldNotLetUsersGiveThemselvesARole()
+    {
+        $user = $this->createColleague('accountant');
+
+        $request = [
+            'name' => 'Colleague',
+            'email' => $this->faker->freeEmail,
+            'landing_page' => 'dashboard',
+        ];
+
+        $role = ['roles' => (string) Role::where('name', 'admin')->value('id')];
+
+        $this->checkPermissions();
+        $this->loginAs($user);
+
+        foreach (['profile.update', 'users.update'] as $route) {
+            $this->get(route(str_replace('update', 'edit', $route), $user->id))->assertOk()->assertDontSee('name="roles"', false);
+            $this->patchJson(route($route, $user->id), $request)->assertJson(['success' => true]);
+
+            $this->patchJson(route($route, $user->id), $request + $role)->assertForbidden();
+            $this->patchJson(route($route, [$user->id] + $role), $request)->assertForbidden();
+        }
+
+        $this->assertSame(['accountant'], $user->roles()->pluck('name')->all());
+
+        // Those who see the field still can
+        $this->loginAs();
+
+        $this->get(route('users.edit', $user->id))->assertOk()->assertSee('name="roles"', false);
+        $this->patchJson(route('users.update', $user->id), $request + $role)->assertJson(['success' => true]);
+
+        $this->assertSame(['admin'], $user->roles()->pluck('name')->all());
     }
 
     public function testItShouldDeleteUser()
