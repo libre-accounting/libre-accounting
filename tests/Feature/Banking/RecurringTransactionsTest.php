@@ -118,6 +118,17 @@ class RecurringTransactionsTest extends FeatureTestCase
     }
 
     #[DataProvider('types')]
+    public function testTheEditFormShouldKeepTheAutomaticEmails(string $type)
+    {
+        $transaction = $this->createRecurringTransaction($type, ['recurring_send_email' => 1]);
+
+        $this->loginAs()
+            ->get(route('recurring-transactions.edit', $transaction->id))
+            ->assertOk()
+            ->assertSee('send-email-value="1"', false);
+    }
+
+    #[DataProvider('types')]
     public function testACopyShouldTakeTheNextRecurringNumber(string $type)
     {
         $this->loginAs();

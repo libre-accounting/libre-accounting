@@ -176,6 +176,16 @@ class InvoicesTest extends FeatureTestCase
         ]);
     }
 
+    public function testTheRecurringEditFormShouldKeepTheAutomaticEmails()
+    {
+        $invoice = $this->dispatch(new CreateDocument($this->getRequest(true)));
+
+        $this->loginAs()
+            ->get(route('recurring-invoices.edit', $invoice->id))
+            ->assertOk()
+            ->assertSee('send-email-value="1"', false);
+    }
+
     public function testItShouldSendInvoiceEmail()
     {
         NotificationFacade::fake();
