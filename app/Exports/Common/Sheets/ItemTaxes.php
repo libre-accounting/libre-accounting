@@ -21,6 +21,7 @@ class ItemTaxes extends Export
         }
 
         $model->item_name = $model->item->name;
+        $model->item_type = $model->item->type;
         $model->tax_name = $model->tax->name;
         $model->tax_rate = $model->tax->rate;
 
@@ -33,6 +34,7 @@ class ItemTaxes extends Export
             'item_name',
             'tax_name',
             'tax_rate',
+            'item_type',
         ];
     }
 }

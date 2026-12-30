@@ -246,16 +246,43 @@ class DocumentReimportTest extends FeatureTestCase
 
         [, $exempt] = Tax::factory()->normal()->enabled()->forEachSequence(['name' => 'Reverse charge'], ['name' => 'Exempt'])->create(['rate' => 0]);
 
-        $item = Item::factory()->enabled()->create(['type' => 'product']);
-        $item->taxes()->create(['company_id' => $this->company->id, 'tax_id' => $exempt->id]);
+        foreach (['product', 'service'] as $type) {
+            $item = Item::factory()->enabled()->create(['type' => $type, 'name' => 'A ' . $type]);
+            $item->taxes()->create(['company_id' => $this->company->id, 'tax_id' => $exempt->id]);
 
-        Excel::store(new ItemsExport([$item->id]), 'items.xlsx');
+            // One of the other type can have the same name
+            $other = Item::factory()->enabled()->create(['type' => ($type == 'product') ? 'service' : 'product', 'name' => $item->name]);
 
-        $this->dispatch(new DeleteItem($item));
+            Excel::store(new ItemsExport([$item->id]), $type . '.xlsx');
 
-        (new ItemsImport())->import('items.xlsx');
+            $this->dispatch(new DeleteItem($item));
 
-        $this->assertEquals([$exempt->id], Item::name($item->name)->sole()->taxes->pluck('tax_id')->all());
+            (new ItemsImport())->import($type . '.xlsx');
+
+            $this->assertEquals([$exempt->id], Item::name($item->name)->whereKeyNot($other->id)->sole()->taxes->pluck('tax_id')->all(), $type);
+            $this->assertCount(0, $other->taxes()->get(), $type);
+        }
+    }
+
+    public function testFilesWithoutTheTypeOfTheItemShouldGoByItsName()
+    {
+        $this->loginAs();
+
+        $import = new InvoiceItems();
+
+        $service = Item::factory()->enabled()->create(['type' => 'service', 'name' => 'Consulting']);
+
+        $this->assertSame($service->id, $import->getItemId(['item_name' => 'Consulting']));
+        $this->assertSame($service->id, $import->getItemIdFromName(['item_name' => 'Consulting', 'item_type' => null]));
+
+        // As before, the product where there are both
+        $product = Item::factory()->enabled()->create(['type' => 'product', 'name' => 'Consulting']);
+
+        $this->assertSame($product->id, $import->getItemId(['item_name' => 'Consulting']));
+        $this->assertSame($service->id, $import->getItemId(['item_name' => 'Consulting', 'item_type' => 'service']));
+
+        $this->assertSame('product', Item::find($import->getItemId(['item_name' => 'New']))->type);
+        $this->assertSame('service', Item::find($import->getItemId(['item_name' => 'New service', 'item_type' => 'service']))->type);
     }
 
     public function testOnlyTextsShouldBeQuotedAndTheImportShouldTakeTheQuoteOff()

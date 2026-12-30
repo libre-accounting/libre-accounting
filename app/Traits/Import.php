@@ -175,8 +175,6 @@ trait Import
     {
         $id = isset($row['item_id']) ? $row['item_id'] : null;
 
-        $type = !empty($type) ? $type : (!empty($row['item_type']) ? $row['item_type'] : 'product');
-
         if (empty($id) && !empty($row['item_name'])) {
             $id = $this->getItemIdFromName($row, $type);
         }
@@ -405,9 +403,10 @@ trait Import
 
     public function getItemIdFromName($row, $type = null)
     {
-        $type = !empty($type) ? $type : (!empty($row['item_type']) ? $row['item_type'] : 'product');
+        $type = !empty($type) ? $type : ($row['item_type'] ?? null);
 
-        $item_id = Item::type($type)->where('name', $row['item_name'])->pluck('id')->first();
+        // Files without the type can mean a service too, products come first
+        $item_id = Item::type($type)->where('name', $row['item_name'])->orderBy('type')->pluck('id')->first();
 
         if (!empty($item_id)) {
             return $item_id;
@@ -415,7 +414,7 @@ trait Import
 
         $data = [
             'company_id'        => company_id(),
-            'type'              => $type,
+            'type'              => $type ?: 'product',
             'name'              => $row['item_name'],
             'description'       => !empty($row['item_description']) ? $row['item_description'] : null,
             'sale_price'        => !empty($row['sale_price']) ? $row['sale_price'] : (!empty($row['price']) ? $row['price'] : 0),
