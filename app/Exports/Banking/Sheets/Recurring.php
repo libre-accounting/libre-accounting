@@ -9,7 +9,9 @@ class Recurring extends Export
 {
     public function collection()
     {
-        return Model::transaction()->cursor();
+        return Model::transaction()
+            ->when(! is_null($this->ids), fn ($query) => $query->whereIn('recurable_id', (array) $this->ids))
+            ->cursor();
     }
 
     public function map($model): array
@@ -30,6 +32,7 @@ class Recurring extends Export
             'status',
             'limit_by',
             'limit_count',
+            'limit_date',
             'auto_send',
         ];
     }

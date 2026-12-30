@@ -11,7 +11,10 @@ class RecurringTransactions extends Export implements WithColumnFormatting
 {
     public function collection()
     {
-        return Model::with('account', 'category', 'contact', 'document')->isRecurring()->cursor();
+        return Model::with('account', 'category', 'contact', 'document')
+            ->isRecurring()
+            ->when(! is_null($this->ids), fn ($query) => $query->whereIn('id', (array) $this->ids))
+            ->cursor();
     }
 
     public function map($model): array
