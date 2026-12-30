@@ -129,7 +129,24 @@ class CompanyExporter
             return DB::table($table)->whereIn('dashboard_id', $dashboardIds);
         }
 
-        return DB::table($table)->where('company_id', $this->companyId);
+        $query = DB::table($table)->where('company_id', $this->companyId);
+
+        return match ($table) {
+            'media'     => $query->whereNotIn('id', $this->exports()),
+            'mediables' => $query->whereNotIn('media_id', $this->exports()),
+            default     => $query,
+        };
+    }
+
+    /**
+     * Earlier backups and exports. With them, every backup would carry all those before it.
+     */
+    protected function exports()
+    {
+        return DB::table('media')
+            ->select('id')
+            ->where('company_id', $this->companyId)
+            ->where('directory', 'like', '%/exports');
     }
 
     protected function keyColumn(array $spec): string
@@ -162,6 +179,7 @@ class CompanyExporter
     {
         Media::withoutGlobalScopes()
             ->where('company_id', $this->companyId)
+            ->whereNotIn('id', $this->exports())
             ->withTrashed()
             ->cursor()
             ->each(function (Media $media) use (&$processed) {

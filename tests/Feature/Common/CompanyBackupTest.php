@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
+use ZipArchive;
 
 /**
  * End-to-end round-trip of the export/import utilities: build a company with
@@ -426,6 +427,73 @@ class CompanyBackupTest extends FeatureTestCase
             ['ExportCompany' => 0, 'CreateMediableForCompanyBackup' => 0, 'ImportCompany' => 0],
             Arr::only($timeouts, ['ExportCompany', 'CreateMediableForCompanyBackup', 'ImportCompany'])
         );
+    }
+
+    public function testItShouldLeaveOutEarlierBackupsAndExports(): void
+    {
+        config(['queue.default' => 'database']);
+
+        Storage::fake('uploads');
+
+        $this->seedSourceData();
+
+        $this->backUp();
+
+        $this->get(route('invoices.export'));
+        $this->work();
+
+        $this->loginAs(null, $this->company)->get(route('companies.export', $this->company->id));
+        $this->work();
+
+        $this->company->makeCurrent();
+
+        $this->assertCount(1, $this->user->fresh()->getMedia('export'));
+
+        [$first, $second] = $this->user->fresh()->getMedia('company-backup')->map(function ($archive) {
+            $zip = new ZipArchive();
+            $zip->open(Storage::disk('uploads')->path($archive->getDiskPath()));
+
+            return ['files' => $zip->numFiles] + json_decode($zip->getFromName('manifest.json'), true)['tables'];
+        })->all();
+
+        $this->assertSame($first, $second);
+        $this->assertSame(1, $second['media']);
+
+        $writer = new ArchiveWriter();
+        $writer->open($path = $this->archivePath());
+        $exporter = new CompanyExporter($this->company->id, $writer);
+
+        $this->assertSame($exporter->total(), $exporter->run()['processed']);
+
+        $writer->close();
+        File::delete($path);
+    }
+
+    public function testItShouldRestoreAnArchiveWithEarlierBackups(): void
+    {
+        Storage::fake('uploads');
+
+        $this->seedSourceData();
+        $this->backUp();
+
+        // Backups had the earlier ones in them up to 3.7.1
+        $writer = new ArchiveWriter();
+        $writer->open($path = $this->archivePath());
+        $exporter = new class($this->company->id, $writer) extends CompanyExporter {
+            protected function exports()
+            {
+                return parent::exports()->whereNull('id');
+            }
+        };
+        $writer->writeManifest(CompanyExporter::buildManifest($this->company->id, $result = $exporter->run()));
+        $writer->close();
+
+        $this->assertSame(2, $result['counts']['media']);
+
+        $backup = $this->restore(new UploadedFile($path, 'backup.zip', null, null, true));
+
+        $this->assertSame(CompanyBackup::STATUS_COMPLETED, $backup->status);
+        $this->assertCount(1, Document::withoutGlobalScopes()->where('company_id', $backup->company_id)->sole()->getMedia('attachment'));
     }
 
     #[DataProvider('getConnections')]
