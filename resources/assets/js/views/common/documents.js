@@ -86,7 +86,7 @@ const app = new Vue({
     },
 
     mounted() {
-        this.form.discount_type = 'percentage';
+        this.form.discount_type = this.form.discount_type || 'percentage';
 
         if ((document.getElementById('items') != null) && (document.getElementById('items').rows)) {
             this.colspan = document.getElementById("items").rows[0].cells.length - 1;

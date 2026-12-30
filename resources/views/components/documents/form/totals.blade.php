@@ -40,39 +40,37 @@
 
                     @stack('sub_total_td_end')
 
-                    @if (in_array(setting('localisation.discount_location', 'total'), ['item', 'both']))
-                        @stack('item_discount_td_start')
+                    @stack('item_discount_td_start')
 
-                        <tr id="tr-line-discount" v-if="totals.item_discount">
-                            <td class="border-t-0 py-0"></td>
+                    <tr id="tr-line-discount" v-if="totals.item_discount">
+                        <td class="border-t-0 py-0"></td>
 
-                            <td class="ltr:text-right rtl:text-left border-t-0 border-r-0 border-b-0 align-middle py-0 pr-0">
-                                <span class="font-medium">{{ trans('invoices.item_discount') }}</span>
-                            </td>
+                        <td class="ltr:text-right rtl:text-left border-t-0 border-r-0 border-b-0 align-middle py-0 pr-0">
+                            <span class="font-medium">{{ trans('invoices.item_discount') }}</span>
+                        </td>
 
-                            <td class="ltr:text-right rtl:text-left border-t-0 border-b-0 long-texts py-0 pr-0">
-                                <div>
-                                    <x-form.input.money
-                                        name="item_discount"
-                                        value="0"
-                                        disabled
-                                        row-input
-                                        v-model="totals.item_discount"
-                                        :currency="$currency"
-                                        dynamicCurrency="currency"
-                                        money-class="ltr:text-right rtl:text-left disabled-money px-0"
-                                        form-group-class="ltr:text-right rtl:text-left disabled-money"
-                                    />
-                                </div>
-                            </td>
+                        <td class="ltr:text-right rtl:text-left border-t-0 border-b-0 long-texts py-0 pr-0">
+                            <div>
+                                <x-form.input.money
+                                    name="item_discount"
+                                    value="0"
+                                    disabled
+                                    row-input
+                                    v-model="totals.item_discount"
+                                    :currency="$currency"
+                                    dynamicCurrency="currency"
+                                    money-class="ltr:text-right rtl:text-left disabled-money px-0"
+                                    form-group-class="ltr:text-right rtl:text-left disabled-money"
+                                />
+                            </div>
+                        </td>
 
-                            <td class="border-t-0 py-0" style="max-width: 24px"></td>
-                        </tr>
+                        <td class="border-t-0 py-0" style="max-width: 24px"></td>
+                    </tr>
 
-                        @stack('item_discount_td_end')
-                    @endif
+                    @stack('item_discount_td_end')
 
-                    @if (in_array(setting('localisation.discount_location', 'total'), ['total', 'both']))
+                    @if (in_array(setting('localisation.discount_location', 'total'), ['total', 'both']) || ! empty($document->discount))
                         @stack('add_discount_td_start')
 
                         <tr id="tr-discount">
@@ -126,6 +124,7 @@
                                 </div>
 
                                 <x-form.input.hidden name="discount" v-model="form.discount" />
+                                <x-form.input.hidden name="discount_type" v-model="form.discount_type" />
 
                                 <span v-if="delete_discount" @click="onRemoveDiscountArea()" class="material-icons-outlined absolute w-6 h-7 flex justify-center ltr:-right-10 rtl:-left-10 top-2 text-lg text-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 hover:text-gray-500">delete</span>
                             </td>

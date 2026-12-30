@@ -70,7 +70,7 @@ class DocumentTotal extends Model
         switch ($this->code) {
             case 'discount':
                 $title = trans($title);
-                $percent = $this->document->discount;
+                $percent = ($this->document->discount_type === 'percentage') ? $this->document->discount : 0;
 
                 break;
             case 'tax':

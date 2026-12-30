@@ -50,6 +50,7 @@ class DocumentItem extends Model
         'price'         => 'double',
         'total'         => 'double',
         'tax'           => 'double',
+        'discount_rate' => 'double',
         'deleted_at'    => 'datetime',
     ];
 
@@ -123,31 +124,15 @@ class DocumentItem extends Model
 
     public function getDiscountAttribute(): string
     {
-        if (setting('localisation.percent_position', 'after') === 'after') {
-            $text = ($this->discount_type === 'normal') ? $this->discount_rate . '%' : $this->discount_rate;
-        } else {
-            $text = ($this->discount_type === 'normal') ? '%' . $this->discount_rate : $this->discount_rate;
-        }
-
-        return $text;
+        return (string) $this->discount_rate;
     }
 
-    public function getDiscountRateAttribute(int $value = 0)
+    /**
+     * Akaunting 2 stored the percentages as 'normal'.
+     */
+    public function getDiscountTypeAttribute($value)
     {
-        $discount_rate = 0;
-
-        switch (setting('localisation.discount_location', 'total')) {
-            case 'no':
-            case 'total':
-                $discount_rate = 0;
-                break;
-            case 'both':
-            case 'item':
-                $discount_rate = $value;
-                break;
-        }
-
-        return $discount_rate;
+        return ($value === 'normal') ? 'percentage' : $value;
     }
 
     /**

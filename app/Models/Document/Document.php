@@ -75,6 +75,7 @@ class Document extends Model implements MediableInterface
         'due_at'        => 'datetime',
         'amount'        => 'double',
         'currency_rate' => 'double',
+        'discount_rate' => 'double',
         'deleted_at'    => 'datetime',
     ];
 
@@ -305,24 +306,61 @@ class Document extends Model implements MediableInterface
     }
 
     /**
-     * Get the discount percentage.
+     * Get the discount on the whole document as it was entered: a percentage or an amount, see the discount type.
      *
-     * @return string
+     * @return float
      */
     public function getDiscountAttribute()
     {
-        $percent = 0;
+        return $this->getEnteredDiscount()[1];
+    }
 
-        $discount = $this->totals->where('code', 'discount')->makeHidden('title')->pluck('amount')->first();
+    /**
+     * Get the type of the discount on the whole document.
+     *
+     * @return string|null
+     */
+    public function getDiscountTypeAttribute()
+    {
+        return $this->getEnteredDiscount()[0];
+    }
 
-        if ($discount) {
-            $sub_total = $this->totals->where('code', 'sub_total')->makeHidden('title')->pluck('amount')->first();
+    /**
+     * Get the type and the value of the discount on the whole document.
+     *
+     * Imported documents and those from before the discount was stored only have the amount it came to. For them
+     * it is the percentage with at most one decimal that gives this amount, or the amount itself without one.
+     */
+    protected function getEnteredDiscount(): array
+    {
+        // The title of this total reads the discount back, so serializing it with the document would never end
+        $this->totals->where('code', 'discount')->makeHidden('title');
 
-            // The subtotal is zero when the lines cancel each other out
-            $percent = ($sub_total != 0) ? number_format((($discount * 100) / $sub_total), 0) : 0;
+        if (! empty($this->attributes['discount_type'])) {
+            return [$this->attributes['discount_type'], $this->discount_rate];
         }
 
-        return $percent;
+        $amounts = $this->totals->pluck('amount', 'code');
+
+        if (empty($amounts['discount'])) {
+            return [null, 0];
+        }
+
+        $sub_total = $amounts['sub_total'] ?? 0;
+        $base = $sub_total - ($amounts['item_discount'] ?? 0);
+        $precision = config('money.currencies.' . $this->currency_code . '.precision');
+
+        foreach ([0, 1] as $decimals) {
+            // The base is zero when the lines cancel each other out
+            $percent = ($base != 0) ? round($amounts['discount'] * 100 / $base, $decimals) : 0;
+
+            if ($percent > 0 && round($base * $percent / 100, $precision) == $amounts['discount']) {
+                return ['percentage', $percent];
+            }
+        }
+
+        // The amount is stored with the sign of the subtotal
+        return ['fixed', ($sub_total < 0) ? -$amounts['discount'] : $amounts['discount']];
     }
 
     /**

@@ -29,8 +29,7 @@ class DocumentItem extends JsonResource
             'price_formatted' => money($this->price, $this->document->currency_code)->format(),
             'total' => $this->total,
             'total_formatted' => money($this->total, $this->document->currency_code)->format(),
-            // Raw value: the model accessor reports 0 unless line discounts are enabled
-            'discount_rate' => (float) $this->getRawOriginal('discount_rate'),
+            'discount_rate' => $this->discount_rate,
             'discount_type' => $this->discount_type,
             'created_from' => $this->created_from,
             'created_by' => $this->created_by,

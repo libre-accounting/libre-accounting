@@ -73,7 +73,14 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
             $sort_order++;
         }
 
+        // Saved with the document by the job that called this one
+        $this->document->discount_type = null;
+        $this->document->discount_rate = null;
+
         if (! empty($this->request['discount'])) {
+            $this->document->discount_type = ($this->request['discount_type'] === 'percentage') ? 'percentage' : 'fixed';
+            $this->document->discount_rate = $this->request['discount'];
+
             if ($this->request['discount_type'] === 'percentage') {
                 $discount_total = ($sub_total - $discount_amount_total) * ($this->request['discount'] / 100);
             } else {
