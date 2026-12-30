@@ -6,6 +6,7 @@ use App\Jobs\Auth\CreateUser;
 use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Notifications\Auth\Invitation;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\Feature\FeatureTestCase;
 
@@ -133,6 +134,54 @@ class UsersTest extends FeatureTestCase
         $this->patchJson(route('users.update', $user->id), $request + $role)->assertJson(['success' => true]);
 
         $this->assertSame(['admin'], $user->roles()->pluck('name')->all());
+    }
+
+    public function testANewPasswordShouldNeedTheCurrentOne()
+    {
+        $user = $this->createColleague();
+        $user->update(['password' => 'current']);
+
+        $this->checkPermissions();
+        $this->loginAs($user);
+
+        $profile = [
+            'name' => 'Colleague',
+            'email' => $this->faker->freeEmail,
+            'landing_page' => 'dashboard',
+            'companies' => [(string) $this->company->id],
+        ];
+
+        $new = ['password' => 'new', 'password_confirmation' => 'new'];
+
+        foreach (['profile.update', 'users.update'] as $route) {
+            $save = fn (array $fields, array $query = []) => $this->patchJson(route($route, [$user->id] + $query), $fields + $profile);
+
+            // The form keeps what was typed when the box is unticked
+            foreach ([[], ['change_password' => ''], ['change_password' => 'false']] as $box) {
+                $save($new + $box)->assertJson(['success' => true]);
+                $save($box, $new)->assertJson(['success' => true]);
+                $this->assertPassword('current', $user);
+            }
+
+            foreach (['true', '1'] as $ticked) {
+                foreach ([[], ['current_password' => ''], ['current_password' => 'wrong']] as $current) {
+                    $save($new + $current + ['change_password' => $ticked])->assertJsonValidationErrorFor('current_password');
+                }
+            }
+
+            $box = ['change_password' => 'true', 'current_password' => 'current'];
+
+            foreach ([[], ['password' => 'new'], ['password' => 'new', 'password_confirmation' => 'other']] as $typed) {
+                $save($typed + $box)->assertJsonValidationErrorFor('password');
+            }
+
+            $this->assertPassword('current', $user);
+
+            $save($new + $box)->assertJson(['success' => true]);
+            $this->assertPassword('new', $user);
+
+            $user->update(['password' => 'current']);
+        }
     }
 
     public function testItShouldDeleteUser()
@@ -288,6 +337,11 @@ class UsersTest extends FeatureTestCase
             ->assertForbidden();
 
         $this->assertGuest();
+    }
+
+    protected function assertPassword(string $password, User $user)
+    {
+        $this->assertTrue(Hash::check($password, $user->fresh()->password));
     }
 
     public function getRequest()

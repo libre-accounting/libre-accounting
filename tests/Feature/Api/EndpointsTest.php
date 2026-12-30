@@ -10,6 +10,7 @@ use App\Models\Common\ItemComponent;
 use App\Models\Common\ItemStockMovement;
 use App\Models\Setting\Category;
 use App\Models\Setting\Tax;
+use Illuminate\Support\Facades\Hash;
 use Tests\Feature\FeatureTestCase;
 
 class EndpointsTest extends FeatureTestCase
@@ -79,6 +80,20 @@ class EndpointsTest extends FeatureTestCase
             ->assertOk()
             ->assertJsonPath('data.number', $transaction->number)
             ->assertJsonPath('data.amount', 99.5);
+    }
+
+    public function testItShouldChangeAPasswordWithoutTheCurrentOne()
+    {
+        $user = $this->createColleague('accountant');
+
+        $this->api()->patchJson('api/users/' . $user->id, [
+            'name' => $user->name,
+            'email' => $this->faker->freeEmail,
+            'landing_page' => $user->landing_page,
+            'password' => 'new',
+        ])->assertOk();
+
+        $this->assertTrue(Hash::check('new', $user->fresh()->password));
     }
 
     public function testMissingRecordsShouldReturn404()

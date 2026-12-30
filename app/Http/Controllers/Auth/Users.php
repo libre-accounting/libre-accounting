@@ -207,6 +207,12 @@ class Users extends Controller
             abort(403);
         }
 
+        // The form keeps what was typed when the box is unticked, and the job reads the address too
+        if (! $request->boolean('change_password')) {
+            $request->query->remove('password');
+            $request->offsetUnset('password');
+        }
+
         $response = $this->ajaxDispatch(new UpdateUser($user, $request));
 
         if ($response['success']) {
