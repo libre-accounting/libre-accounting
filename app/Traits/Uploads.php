@@ -54,6 +54,11 @@ trait Uploads
 
     public function deleteMediaModel($model, $parameter, $request = null)
     {
+        // A form sends the field empty when its file was removed. A request without the field keeps the file
+        if ($request && ! $request->hasAny([$parameter, 'uploaded_' . $parameter])) {
+            return;
+        }
+
         $medias = $model->$parameter;
 
         if (! $medias) {

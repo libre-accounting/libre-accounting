@@ -183,7 +183,8 @@ export default {
                             self.files.splice(index, 1);
                         }
 
-                        self.$emit('change', self.files);
+                        // An empty list isn't sent at all, and the record would keep its file
+                        self.$emit('change', self.files.length ? self.files : '');
 
                         if (self.multiple) {
                             this.enable();
