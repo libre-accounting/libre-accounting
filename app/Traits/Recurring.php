@@ -165,25 +165,22 @@ trait Recurring
         return $this->interval;
     }
 
+    /**
+     * How many dates to work out: the ones so far and those of about two more years. With a fixed
+     * number the dates run out, and the template stops before it should.
+     */
     public function getRecurringVirtualLimit()
     {
-        switch ($this->frequency) {
-            case 'yearly':
-                $limit = '2';
-                break;
-            case 'monthly':
-                $limit = '24';
-                break;
-            case 'weekly':
-                $limit = '104';
-                break;
-            case 'daily':
-            default;
-                $limit = '732';
-                break;
-        }
+        [$unit, $ahead] = match ($this->frequency) {
+            'yearly'    => ['year', 2],
+            'monthly'   => ['month', 24],
+            'weekly'    => ['week', 104],
+            default     => ['day', 732],
+        };
 
-        return $limit;
+        $so_far = 1 + (int) Date::parse($this->started_at)->diffInUnit($unit);
+
+        return $ahead + max(0, $so_far);
     }
 
     public function getNextRecurring()

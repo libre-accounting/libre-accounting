@@ -9,6 +9,7 @@ use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
 use App\Models\Auth\User;
 use App\Models\Banking\Transaction;
+use App\Models\Common\Recurring;
 use App\Models\Document\Document;
 use App\Notifications\Sale\Invoice as InvoiceNotification;
 use App\Utilities\Date;
@@ -196,11 +197,66 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertDatabaseCount($template->getTable(), $this->recurring_count + 1);
     }
 
-    protected function createTemplate(string $type): Document|Transaction
+    #[DataProvider('limitsPastTwoYears')]
+    public function testItShouldNotStopAfterTwoYears(array $limit, int $created, string $status): void
     {
+        $template = $this->createTemplate('expense', $limit + [
+            'recurring_frequency' => 'yearly',
+            'recurring_started_at' => Date::today()->subYears(4),
+        ]);
+
+        // The first run creates what's missing, the second one looks if anything is left
+        $this->check();
+        $this->check();
+
+        $this->assertDatabaseCount('transactions', $created + 1);
+        $this->assertSame($status, $template->recurring()->value('status'));
+    }
+
+    public static function limitsPastTwoYears(): array
+    {
+        return [
+            'never' => [['recurring_limit' => 'count', 'recurring_limit_count' => 0], 5, Recurring::ACTIVE_STATUS],
+            'after 6 times' => [['recurring_limit' => 'count', 'recurring_limit_count' => 6], 5, Recurring::ACTIVE_STATUS],
+            'after 4 times' => [['recurring_limit' => 'count', 'recurring_limit_count' => 4], 4, Recurring::COMPLETE_STATUS],
+            'on a date' => [['recurring_limit' => 'date', 'recurring_limit_date' => Date::today()->addYears(5)->toDateString()], 5, Recurring::ACTIVE_STATUS],
+        ];
+    }
+
+    #[DataProvider('frequencies')]
+    public function testAnEndlessTemplateShouldAlwaysHaveANextDate(string $frequency): void
+    {
+        $recurring = new Recurring([
+            'frequency' => $frequency,
+            'interval' => 1,
+            'started_at' => Date::now()->subYears(5),
+            'limit_by' => 'count',
+            'limit_count' => 0,
+        ]);
+
+        $this->assertNotFalse($recurring->getNextRecurring());
+    }
+
+    public static function frequencies(): array
+    {
+        return ['daily' => ['daily'], 'weekly' => ['weekly'], 'monthly' => ['monthly'], 'yearly' => ['yearly']];
+    }
+
+    protected function check(): void
+    {
+        $this->artisan('recurring:check');
+
+        // The command forgets it
+        $this->company->makeCurrent();
+    }
+
+    protected function createTemplate(string $type, array $recurring = []): Document|Transaction
+    {
+        $recurring += $this->getRecurringData('count');
+
         return in_array($type, ['invoice', 'bill'])
-            ? $this->dispatch(new CreateDocument(array_merge(Document::factory()->$type()->items()->recurring()->raw(), $this->getRecurringData('count'))))
-            : $this->dispatch(new CreateTransaction(array_merge(Transaction::factory()->$type()->recurring()->raw(), $this->getRecurringData('count'))));
+            ? $this->dispatch(new CreateDocument(array_merge(Document::factory()->$type()->items()->recurring()->raw(), $recurring)))
+            : $this->dispatch(new CreateTransaction(array_merge(Transaction::factory()->$type()->recurring()->raw(), $recurring)));
     }
 
     public static function templateTypes(): array
