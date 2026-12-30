@@ -57,7 +57,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
         $sort_order++;
 
         // Add discount
-        if ($discount_amount_total > 0) {
+        if ($discount_amount_total != 0) {
             DocumentTotal::create([
                 'company_id' => $this->document->company_id,
                 'type' => $this->document->type,
@@ -77,7 +77,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
             if ($this->request['discount_type'] === 'percentage') {
                 $discount_total = ($sub_total - $discount_amount_total) * ($this->request['discount'] / 100);
             } else {
-                $discount_total = $this->request['discount'];
+                $discount_total = (round($sub_total, $precision) < 0) ? -$this->request['discount'] : $this->request['discount'];
             }
 
             DocumentTotal::create([
@@ -104,7 +104,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
                     'document_id' => $this->document->id,
                     'code' => 'tax',
                     'name' => Str::ucfirst($tax['name']),
-                    'amount' => round(abs($tax['amount']), $precision),
+                    'amount' => round($tax['withholding'] ? -$tax['amount'] : $tax['amount'], $precision) + 0, // Turns -0 into 0
                     'sort_order' => $sort_order,
                     'created_from' => $this->request['created_from'],
                     'created_by' => $this->request['created_by'],
@@ -172,7 +172,17 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
         }
 
         if (! empty($this->request['discount']) && $this->request['discount_type'] !== 'percentage') {
+            $precision = config('money.currencies.' . $this->document->currency_code . '.precision');
+
             $for_fixed_discount = $this->fixedDiscountCalculate();
+
+            // The discount has the sign of the subtotal, so that it brings a negative one closer to zero too
+            $fixed_discount = (round($for_fixed_discount['sub_total'], $precision) < 0) ? -$this->request['discount'] : $this->request['discount'];
+
+            // Lines that cancel each other out leave nothing to discount
+            if (round($for_fixed_discount['total'], $precision) == 0) {
+                $this->request['discount'] = 0;
+            }
         }
 
         foreach ((array) $this->request['items'] as $key => $item) {
@@ -180,7 +190,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
 
             if (! empty($this->request['discount'])) {
                 if (isset($for_fixed_discount)) {
-                    $item['global_discount'] = ($for_fixed_discount[$key] / ($for_fixed_discount['total'] / 100)) * ($this->request['discount'] / 100);
+                    $item['global_discount'] = ($for_fixed_discount[$key] / ($for_fixed_discount['total'] / 100)) * ($fixed_discount / 100);
                     $item['global_discount_type'] = '';
                 } else {
                     $item['global_discount'] = $this->request['discount'];
@@ -222,7 +232,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
                 if ($item['discount_type'] === 'percentage') {
                     $discount_amount = ($item_amount * ($item['discount'] / 100));
                 } else {
-                    $discount_amount = $item['discount'];
+                    $discount_amount = ($item_amount < 0) ? -$item['discount'] : $item['discount'];
                 }
             }
 
@@ -244,6 +254,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
                     $taxes[$item_tax['tax_id']] = [
                         'name' => $item_tax['name'],
                         'amount' => $item_tax['amount'],
+                        'withholding' => ! empty($item_tax['withholding']),
                     ];
                 }
             }
@@ -254,17 +265,19 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
 
     public function fixedDiscountCalculate()
     {
-        $total = 0;
+        $sub_total = $total = 0;
 
         foreach ((array) $this->request['items'] as $item) {
             $sub = (double) $item['price'] * (double) $item['quantity'];
+
+            $sub_total += $sub;
 
             if (! empty($this->request['discount'])) {
                 if (isset($item['discount']) && isset($item['discount_type'])) {
                     if ($item['discount_type'] === 'percentage') {
                         $sub -= ($sub * ($item['discount'] / 100));
                     } else {
-                        $sub -= $item['discount'];
+                        $sub -= ($sub < 0) ? -$item['discount'] : $item['discount'];
                     }
                 }
             }
@@ -273,6 +286,7 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
             $item_total[] = $sub;
         }
 
+        $item_total['sub_total'] = $sub_total;
         $item_total['total'] = $total;
 
         return $item_total;

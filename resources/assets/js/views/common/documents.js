@@ -146,6 +146,16 @@ const app = new Vue({
             let grand_total = 0;
             let items_amount = this.calculateTotalBeforeDiscountAndTax();
 
+            if (global_discount && this.form.discount_type !== 'percentage') {
+                if (Number(items_amount['total'].toFixed(2)) === 0) {
+                    // Lines that cancel each other out leave nothing to discount
+                    global_discount = 0;
+                } else if (Number(items_amount['sub_total'].toFixed(2)) < 0) {
+                    // The discount has the sign of the subtotal, so that it brings a negative one closer to zero too
+                    global_discount = -global_discount;
+                }
+            }
+
             // items calculate
             this.items.forEach(function(item, index) {
                 item.total = item.grand_total = item.price * item.quantity;
@@ -361,6 +371,7 @@ const app = new Vue({
 
         calculateTotalBeforeDiscountAndTax() {
             let amount_before_discount_and_tax = [];
+            let sub_total = 0;
             let total = 0;
 
             this.items.forEach(function(item, index) {
@@ -377,20 +388,23 @@ const app = new Vue({
 
                         item.discount_amount = item_total * (item.discount / 100);
                     } else {
-                        if (parseInt(item.discount) > item_total) {
+                        if (parseInt(item.discount) > Math.abs(item_total)) {
                             item.discount_amount = item_total;
                         } else {
-                            item.discount_amount = parseFloat(item.discount);
+                            // The discount has the sign of the line, so that it brings a negative one closer to zero too
+                            item.discount_amount = (item_total < 0) ? -parseFloat(item.discount) : parseFloat(item.discount);
                         }
                     }
                 } else {
                     item.discount_amount = 0;
                 }
 
+                sub_total += item_total;
                 total += item_total - item.discount_amount;
                 amount_before_discount_and_tax[index] = item_total - item.discount_amount;
             });
 
+            amount_before_discount_and_tax['sub_total'] = sub_total;
             amount_before_discount_and_tax['total'] = total;
 
             return amount_before_discount_and_tax;
@@ -554,8 +568,8 @@ const app = new Vue({
             } else {
                 if (discount < 0) {
                     discount = 0;
-                } else if (discount > this.totals.sub) {
-                    discount = this.totals.sub;
+                } else if (discount > Math.abs(this.totals.sub)) {
+                    discount = Math.abs(this.totals.sub);
                 }
             }
 

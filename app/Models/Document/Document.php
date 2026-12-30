@@ -318,7 +318,8 @@ class Document extends Model implements MediableInterface
         if ($discount) {
             $sub_total = $this->totals->where('code', 'sub_total')->makeHidden('title')->pluck('amount')->first();
 
-            $percent = number_format((($discount * 100) / $sub_total), 0);
+            // The subtotal is zero when the lines cancel each other out
+            $percent = ($sub_total != 0) ? number_format((($discount * 100) / $sub_total), 0) : 0;
         }
 
         return $percent;

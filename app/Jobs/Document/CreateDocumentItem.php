@@ -40,7 +40,8 @@ class CreateDocumentItem extends Job implements HasOwner, HasSource, ShouldCreat
             if ($this->request['discount_type'] === 'percentage') {
                 $item_discounted_amount -= ($item_amount * ($this->request['discount'] / 100));
             } else {
-                $item_discounted_amount -= $this->request['discount'];
+                // The discount has the sign of the line, so that it brings a negative one closer to zero too
+                $item_discounted_amount -= ($item_amount < 0) ? -$this->request['discount'] : $this->request['discount'];
             }
         }
 
@@ -131,6 +132,7 @@ class CreateDocumentItem extends Job implements HasOwner, HasSource, ShouldCreat
                         'tax_id' => $tax->id,
                         'name' => $tax->name,
                         'amount' => $tax_amount,
+                        'withholding' => true,
                     ];
 
                     $item_tax_total += $tax_amount;
@@ -181,7 +183,8 @@ class CreateDocumentItem extends Job implements HasOwner, HasSource, ShouldCreat
 
             foreach ($item_taxes as $item_tax) {
                 $item_tax['document_item_id'] = $document_item->id;
-                $item_tax['amount'] = round(abs($item_tax['amount']), $precision);
+                // Withholding lowers the total, but what is withheld is stored as positive. Adding 0 turns -0 into 0
+                $item_tax['amount'] = round(empty($item_tax['withholding']) ? $item_tax['amount'] : -$item_tax['amount'], $precision) + 0;
                 $item_tax['created_from'] = $this->request['created_from'];
                 $item_tax['created_by'] = $this->request['created_by'];
 
