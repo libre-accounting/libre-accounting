@@ -74,6 +74,7 @@ COPY --from=node /app/public/js /var/www/html/public/js
 
 COPY docker/files/libre-accounting-php-fpm.sh docker/files/libre-accounting-settings.sh /usr/local/bin/
 COPY docker/files/php-fpm-tuning.conf /usr/local/etc/php-fpm.d/zz-tuning.conf
+COPY docker/files/php.ini /usr/local/etc/php/php.ini
 COPY docker/files/html /var/www/html
 
 # Set ownership/permissions once at build time (cached layer) instead of on
