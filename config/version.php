@@ -10,7 +10,7 @@ return [
 
     'minor'     =>  '7',
 
-    'patch'     =>  '2',
+    'patch'     =>  '3',
 
     'build'     =>  '',
 
@@ -18,7 +18,7 @@ return [
 
     'date'      =>  '30-December-2026',
 
-    'time'      =>  '13:26',
+    'time'      =>  '14:35',
 
     'zone'      =>  'GMT +0',
 
