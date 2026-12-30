@@ -170,7 +170,7 @@ class Accounts extends Controller
      */
     public function enable(Account $account)
     {
-        $response = $this->ajaxDispatch(new UpdateAccount($account, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateAccount($account, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $account->name]);
@@ -188,7 +188,7 @@ class Accounts extends Controller
      */
     public function disable(Account $account)
     {
-        $response = $this->ajaxDispatch(new UpdateAccount($account, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateAccount($account, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $account->name]);

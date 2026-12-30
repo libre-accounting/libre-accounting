@@ -173,7 +173,7 @@ class Currencies extends Controller
      */
     public function enable(Currency $currency)
     {
-        $response = $this->ajaxDispatch(new UpdateCurrency($currency, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateCurrency($currency, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $currency->name]);
@@ -191,7 +191,7 @@ class Currencies extends Controller
      */
     public function disable(Currency $currency)
     {
-        $response = $this->ajaxDispatch(new UpdateCurrency($currency, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateCurrency($currency, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $currency->name]);

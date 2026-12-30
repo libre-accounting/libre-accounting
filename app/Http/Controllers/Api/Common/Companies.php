@@ -80,7 +80,7 @@ class Companies extends ApiController
     public function enable(Company $company)
     {
         try {
-            $company = $this->dispatch(new UpdateCompany($company, request()->merge(['enabled' => 1])));
+            $company = $this->dispatch(new UpdateCompany($company, ['enabled' => 1]));
 
             return new Resource($company->fresh());
         } catch (\Exception $e) {
@@ -96,7 +96,7 @@ class Companies extends ApiController
     public function disable(Company $company)
     {
         try {
-            $company = $this->dispatch(new UpdateCompany($company, request()->merge(['enabled' => 0])));
+            $company = $this->dispatch(new UpdateCompany($company, ['enabled' => 0]));
 
             return new Resource($company->fresh());
         } catch (\Exception $e) {

@@ -45,7 +45,7 @@ class Currencies extends BulkAction
 
         foreach ($currencies as $currency) {
             try {
-                $this->dispatch(new UpdateCurrency($currency, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateCurrency($currency, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

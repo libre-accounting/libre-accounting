@@ -185,7 +185,7 @@ class Dashboards extends Controller
      */
     public function enable(Dashboard $dashboard)
     {
-        $response = $this->ajaxDispatch(new UpdateDashboard($dashboard, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateDashboard($dashboard, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => trans_choice('general.dashboards', 1)]);
@@ -203,7 +203,7 @@ class Dashboards extends Controller
      */
     public function disable(Dashboard $dashboard)
     {
-        $response = $this->ajaxDispatch(new UpdateDashboard($dashboard, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateDashboard($dashboard, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => trans_choice('general.dashboards', 1)]);

@@ -169,7 +169,7 @@ abstract class BulkAction
 
         foreach ($contacts as $contact) {
             try {
-                $this->dispatch(new UpdateContact($contact, request()->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateContact($contact, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

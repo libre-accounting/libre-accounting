@@ -45,7 +45,7 @@ class Taxes extends BulkAction
 
         foreach ($taxes as $tax) {
             try {
-                $this->dispatch(new UpdateTax($tax, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateTax($tax, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

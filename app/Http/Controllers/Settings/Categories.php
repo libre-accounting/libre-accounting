@@ -216,7 +216,7 @@ class Categories extends Controller
      */
     public function enable(Category $category)
     {
-        $response = $this->ajaxDispatch(new UpdateCategory($category, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateCategory($category, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $category->name]);
@@ -234,7 +234,7 @@ class Categories extends Controller
      */
     public function disable(Category $category)
     {
-        $response = $this->ajaxDispatch(new UpdateCategory($category, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateCategory($category, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $category->name]);

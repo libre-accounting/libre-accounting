@@ -177,7 +177,7 @@ class Vendors extends Controller
      */
     public function enable(Contact $vendor)
     {
-        $response = $this->ajaxDispatch(new UpdateContact($vendor, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateContact($vendor, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $vendor->name]);
@@ -195,7 +195,7 @@ class Vendors extends Controller
      */
     public function disable(Contact $vendor)
     {
-        $response = $this->ajaxDispatch(new UpdateContact($vendor, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateContact($vendor, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $vendor->name]);

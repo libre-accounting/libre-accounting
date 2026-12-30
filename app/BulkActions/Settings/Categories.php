@@ -58,7 +58,7 @@ class Categories extends BulkAction
 
         foreach ($categories as $category) {
             try {
-                $this->dispatch(new UpdateCategory($category, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateCategory($category, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

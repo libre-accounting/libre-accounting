@@ -45,7 +45,7 @@ class Dashboards extends BulkAction
 
         foreach ($dashboards as $dashboard) {
             try {
-                $this->dispatch(new UpdateDashboard($dashboard, $request->merge(['enabled' => 1])));
+                $this->dispatch(new UpdateDashboard($dashboard, ['enabled' => 1]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }
@@ -58,7 +58,7 @@ class Dashboards extends BulkAction
 
         foreach ($dashboards as $dashboard) {
             try {
-                $this->dispatch(new UpdateDashboard($dashboard, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateDashboard($dashboard, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

@@ -82,7 +82,7 @@ class Contacts extends ApiController
      */
     public function enable(Contact $contact)
     {
-        $contact = $this->dispatch(new UpdateContact($contact, request()->merge(['enabled' => 1])));
+        $contact = $this->dispatch(new UpdateContact($contact, ['enabled' => 1]));
 
         return new Resource($contact->fresh());
     }
@@ -95,7 +95,7 @@ class Contacts extends ApiController
     public function disable(Contact $contact)
     {
         try {
-            $contact = $this->dispatch(new UpdateContact($contact, request()->merge(['enabled' => 0])));
+            $contact = $this->dispatch(new UpdateContact($contact, ['enabled' => 0]));
 
             return new Resource($contact->fresh());
         } catch(\Exception $e) {

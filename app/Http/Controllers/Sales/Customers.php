@@ -177,7 +177,7 @@ class Customers extends Controller
      */
     public function enable(Contact $customer)
     {
-        $response = $this->ajaxDispatch(new UpdateContact($customer, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateContact($customer, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $customer->name]);
@@ -195,7 +195,7 @@ class Customers extends Controller
      */
     public function disable(Contact $customer)
     {
-        $response = $this->ajaxDispatch(new UpdateContact($customer, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateContact($customer, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $customer->name]);

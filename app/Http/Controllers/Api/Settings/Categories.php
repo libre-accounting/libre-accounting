@@ -68,7 +68,7 @@ class Categories extends ApiController
      */
     public function enable(Category $category)
     {
-        $category = $this->dispatch(new UpdateCategory($category, request()->merge(['enabled' => 1])));
+        $category = $this->dispatch(new UpdateCategory($category, ['enabled' => 1]));
 
         return new Resource($category->fresh());
     }
@@ -81,7 +81,7 @@ class Categories extends ApiController
     public function disable(Category $category)
     {
         try {
-            $category = $this->dispatch(new UpdateCategory($category, request()->merge(['enabled' => 0])));
+            $category = $this->dispatch(new UpdateCategory($category, ['enabled' => 0]));
 
             return new Resource($category->fresh());
         } catch(\Exception $e) {

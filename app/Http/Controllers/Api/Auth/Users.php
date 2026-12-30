@@ -75,7 +75,7 @@ class Users extends ApiController
      */
     public function enable(User $user)
     {
-        $user = $this->dispatch(new UpdateUser($user, request()->merge(['enabled' => 1])));
+        $user = $this->dispatch(new UpdateUser($user, ['enabled' => 1]));
 
         return new Resource($user->fresh());
     }
@@ -87,7 +87,7 @@ class Users extends ApiController
      */
     public function disable(User $user)
     {
-        $user = $this->dispatch(new UpdateUser($user, request()->merge(['enabled' => 0])));
+        $user = $this->dispatch(new UpdateUser($user, ['enabled' => 0]));
 
         return new Resource($user->fresh());
     }

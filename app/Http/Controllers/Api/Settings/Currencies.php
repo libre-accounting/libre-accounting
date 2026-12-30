@@ -79,7 +79,7 @@ class Currencies extends ApiController
      */
     public function enable(Currency $currency)
     {
-        $currency = $this->dispatch(new UpdateCurrency($currency, request()->merge(['enabled' => 1])));
+        $currency = $this->dispatch(new UpdateCurrency($currency, ['enabled' => 1]));
 
         return new Resource($currency->fresh());
     }
@@ -92,7 +92,7 @@ class Currencies extends ApiController
     public function disable(Currency $currency)
     {
         try {
-            $currency = $this->dispatch(new UpdateCurrency($currency, request()->merge(['enabled' => 0])));
+            $currency = $this->dispatch(new UpdateCurrency($currency, ['enabled' => 0]));
 
             return new Resource($currency->fresh());
         } catch(\Exception $e) {

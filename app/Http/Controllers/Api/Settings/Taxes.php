@@ -68,7 +68,7 @@ class Taxes extends ApiController
      */
     public function enable(Tax $tax)
     {
-        $tax = $this->dispatch(new UpdateTax($tax, request()->merge(['enabled' => 1])));
+        $tax = $this->dispatch(new UpdateTax($tax, ['enabled' => 1]));
 
         return new Resource($tax->fresh());
     }
@@ -81,7 +81,7 @@ class Taxes extends ApiController
     public function disable(Tax $tax)
     {
         try {
-            $tax = $this->dispatch(new UpdateTax($tax, request()->merge(['enabled' => 0])));
+            $tax = $this->dispatch(new UpdateTax($tax, ['enabled' => 0]));
 
             return new Resource($tax->fresh());
         } catch(\Exception $e) {

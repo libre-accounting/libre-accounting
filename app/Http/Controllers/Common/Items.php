@@ -187,7 +187,7 @@ class Items extends Controller
      */
     public function enable(Item $item)
     {
-        $response = $this->ajaxDispatch(new UpdateItem($item, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateItem($item, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $item->name]);
@@ -205,7 +205,7 @@ class Items extends Controller
      */
     public function disable(Item $item)
     {
-        $response = $this->ajaxDispatch(new UpdateItem($item, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateItem($item, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $item->name]);

@@ -79,7 +79,7 @@ class Accounts extends ApiController
      */
     public function enable(Account $account)
     {
-        $account = $this->dispatch(new UpdateAccount($account, request()->merge(['enabled' => 1])));
+        $account = $this->dispatch(new UpdateAccount($account, ['enabled' => 1]));
 
         return new Resource($account->fresh());
     }
@@ -92,7 +92,7 @@ class Accounts extends ApiController
     public function disable(Account $account)
     {
         try {
-            $account = $this->dispatch(new UpdateAccount($account, request()->merge(['enabled' => 0])));
+            $account = $this->dispatch(new UpdateAccount($account, ['enabled' => 0]));
 
             return new Resource($account->fresh());
         } catch(\Exception $e) {

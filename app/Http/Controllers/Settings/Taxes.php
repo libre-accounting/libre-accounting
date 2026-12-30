@@ -184,7 +184,7 @@ class Taxes extends Controller
      */
     public function enable(Tax $tax)
     {
-        $response = $this->ajaxDispatch(new UpdateTax($tax, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateTax($tax, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $tax->name]);
@@ -202,7 +202,7 @@ class Taxes extends Controller
      */
     public function disable(Tax $tax)
     {
-        $response = $this->ajaxDispatch(new UpdateTax($tax, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateTax($tax, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $tax->name]);

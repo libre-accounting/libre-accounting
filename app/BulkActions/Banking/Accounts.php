@@ -45,7 +45,7 @@ class Accounts extends BulkAction
 
         foreach ($accounts as $account) {
             try {
-                $this->dispatch(new UpdateAccount($account, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateAccount($account, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

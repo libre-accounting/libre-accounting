@@ -39,7 +39,7 @@ class Companies extends BulkAction
 
         foreach ($companies as $company) {
             try {
-                $this->dispatch(new UpdateCompany($company, $request->merge(['enabled' => 1])));
+                $this->dispatch(new UpdateCompany($company, ['enabled' => 1]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }
@@ -52,7 +52,7 @@ class Companies extends BulkAction
 
         foreach ($companies as $company) {
             try {
-                $this->dispatch(new UpdateCompany($company, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateCompany($company, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

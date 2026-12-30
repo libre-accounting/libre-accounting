@@ -86,7 +86,7 @@ class Dashboards extends ApiController
     public function enable(Dashboard $dashboard)
     {
         try {
-            $dashboard = $this->dispatch(new UpdateDashboard($dashboard, request()->merge(['enabled' => 1])));
+            $dashboard = $this->dispatch(new UpdateDashboard($dashboard, ['enabled' => 1]));
 
             return new Resource($dashboard->fresh());
         } catch(\Exception $e) {
@@ -102,7 +102,7 @@ class Dashboards extends ApiController
     public function disable(Dashboard $dashboard)
     {
         try {
-            $dashboard = $this->dispatch(new UpdateDashboard($dashboard, request()->merge(['enabled' => 0])));
+            $dashboard = $this->dispatch(new UpdateDashboard($dashboard, ['enabled' => 0]));
 
             return new Resource($dashboard->fresh());
         } catch(\Exception $e) {
