@@ -199,27 +199,11 @@ class RecurringBills extends Controller
      */
     public function end(Document $recurring_bill)
     {
-        $response = $this->ajaxDispatch(new UpdateDocument($recurring_bill, [
-            'recurring_frequency' => $recurring_bill->recurring->frequency,
-            'recurring_interval' => $recurring_bill->recurring->interval,
-            'recurring_started_at' => $recurring_bill->recurring->started_at,
-            'recurring_limit' => $recurring_bill->recurring->limit,
-            'recurring_limit_count' => $recurring_bill->recurring->limit_count,
-            'recurring_limit_date' => $recurring_bill->recurring->limit_date,
-            'created_from' => $recurring_bill->created_from,
-            'created_by' => $recurring_bill->created_by,
-            'recurring_status' => Recurring::END_STATUS,
-        ]));
+        $recurring_bill->recurring->update(['status' => Recurring::END_STATUS]);
 
-        if ($response['success']) {
-            $message = trans('messages.success.ended', ['type' => trans_choice('general.recurring_bills', 1)]);
+        $message = trans('messages.success.ended', ['type' => trans_choice('general.recurring_bills', 1)]);
 
-            flash($message)->success();
-        } else {
-            $message = $response['message'];
-
-            flash($message)->error()->important();
-        }
+        flash($message)->success();
 
         return redirect()->route('recurring-bills.index');
     }

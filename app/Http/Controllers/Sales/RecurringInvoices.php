@@ -199,27 +199,11 @@ class RecurringInvoices extends Controller
      */
     public function end(Document $recurring_invoice)
     {
-        $response = $this->ajaxDispatch(new UpdateDocument($recurring_invoice, [
-            'recurring_frequency' => $recurring_invoice->recurring->frequency,
-            'recurring_interval' => $recurring_invoice->recurring->interval,
-            'recurring_started_at' => $recurring_invoice->recurring->started_at,
-            'recurring_limit' => $recurring_invoice->recurring->limit,
-            'recurring_limit_count' => $recurring_invoice->recurring->limit_count,
-            'recurring_limit_date' => $recurring_invoice->recurring->limit_date,
-            'created_from' => $recurring_invoice->created_from,
-            'created_by' => $recurring_invoice->created_by,
-            'recurring_status' => Recurring::END_STATUS,
-        ]));
+        $recurring_invoice->recurring->update(['status' => Recurring::END_STATUS]);
 
-        if ($response['success']) {
-            $message = trans('messages.success.ended', ['type' => trans_choice('general.recurring_invoices', 1)]);
+        $message = trans('messages.success.ended', ['type' => trans_choice('general.recurring_invoices', 1)]);
 
-            flash($message)->success();
-        } else {
-            $message = $response['message'];
-
-            flash($message)->error()->important();
-        }
+        flash($message)->success();
 
         return redirect()->route('recurring-invoices.index');
     }

@@ -12,7 +12,9 @@ use App\Models\Banking\Transaction;
 use App\Models\Common\Recurring;
 use App\Models\Document\Document;
 use App\Notifications\Sale\Invoice as InvoiceNotification;
+use App\Traits\Uploads;
 use App\Utilities\Date;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
@@ -21,6 +23,8 @@ use Tests\Feature\FeatureTestCase;
 
 class RecurringCheckTest extends FeatureTestCase
 {
+    use Uploads;
+
     public $recurring_count;
 
     protected function setUp(): void
@@ -240,6 +244,26 @@ class RecurringCheckTest extends FeatureTestCase
     public static function frequencies(): array
     {
         return ['daily' => ['daily'], 'weekly' => ['weekly'], 'monthly' => ['monthly'], 'yearly' => ['yearly']];
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testEndingATemplateShouldOnlyChangeItsStatus(string $type): void
+    {
+        Storage::fake('uploads');
+
+        $template = $this->createTemplate($type, ['recurring_send_email' => 1] + $this->getRecurringData('date'));
+        $template->attachMedia($this->getMedia(UploadedFile::fake()->create('contract.pdf'), 'contracts'), 'attachment');
+
+        $schedule = $template->recurring->only(['started_at', 'limit_by', 'limit_date', 'auto_send']);
+        $route = 'recurring-' . ($template instanceof Transaction ? 'transactions' : $type . 's');
+
+        $this->loginAs()->get(route($route . '.end', $template->id))->assertRedirect(route($route . '.index'));
+
+        $template->refresh();
+
+        $this->assertSame(Recurring::END_STATUS, $template->recurring->status);
+        $this->assertSame($schedule, $template->recurring->only(array_keys($schedule)));
+        $this->assertCount(1, $template->attachment);
     }
 
     protected function check(): void

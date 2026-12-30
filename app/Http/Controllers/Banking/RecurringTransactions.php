@@ -232,27 +232,11 @@ class RecurringTransactions extends Controller
      */
     public function end(Transaction $recurring_transaction)
     {
-        $response = $this->ajaxDispatch(new UpdateTransaction($recurring_transaction, [
-            'recurring_frequency' => $recurring_transaction->recurring->frequency,
-            'recurring_interval' => $recurring_transaction->recurring->interval,
-            'recurring_started_at' => $recurring_transaction->recurring->started_at,
-            'recurring_limit' => $recurring_transaction->recurring->limit,
-            'recurring_limit_count' => $recurring_transaction->recurring->limit_count,
-            'recurring_limit_date' => $recurring_transaction->recurring->limit_date,
-            'created_from' => $recurring_transaction->created_from,
-            'created_by' => $recurring_transaction->created_by,
-            'recurring_status' => Recurring::END_STATUS,
-        ]));
+        $recurring_transaction->recurring->update(['status' => Recurring::END_STATUS]);
 
-        if ($response['success']) {
-            $message = trans('messages.success.ended', ['type' => trans_choice('general.recurring_transactions', 1)]);
+        $message = trans('messages.success.ended', ['type' => trans_choice('general.recurring_transactions', 1)]);
 
-            flash($message)->success();
-        } else {
-            $message = $response['message'];
-
-            flash($message)->error()->important();
-        }
+        flash($message)->success();
 
         return redirect()->route('recurring-transactions.index');
     }
