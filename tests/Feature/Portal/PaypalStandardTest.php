@@ -3,8 +3,10 @@
 namespace Tests\Feature\Portal;
 
 use App\Events\Banking\DocumentTransactionCreating;
+use App\Jobs\Banking\CreateBankingDocumentTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Models\Document\Document;
+use App\Models\Setting\Tax;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -141,6 +143,29 @@ class PaypalStandardTest extends FeatureTestCase
 
         $this->notify($form, $invoice)->assertOk();
         $this->assertRecorded($invoice);
+    }
+
+    public function testPaypalShouldBeAskedForWhatIsDue(): void
+    {
+        $tax = Tax::factory()->enabled()->create(['type' => 'normal', 'rate' => 21]);
+
+        $invoice = $this->createInvoice(['tax_ids' => [$tax->id]], ['discount' => 10, 'discount_type' => 'percentage']);
+        $this->assertEquals(108.9, $invoice->amount);
+
+        $form = $this->getForm('portal', $invoice);
+        $this->assertSame(['108.9', '1'], [$form['amount_1'], $form['quantity_1']]);
+        $this->assertStringContainsString($invoice->document_number, $form['item_name_1']);
+        $this->assertArrayNotHasKey('amount_2', $form);
+
+        $this->dispatch(new CreateBankingDocumentTransaction($invoice, ['type' => 'income', 'number' => 'TRA-1', 'amount' => 8.9]));
+
+        $form = $this->getForm('portal', $invoice);
+        $this->assertSame('100', $form['amount_1']);
+
+        $this->notify($form, $invoice, ['mc_gross' => '100.00'])->assertOk();
+
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->assertEquals([8.9, 100], $invoice->transactions()->orderBy('id')->pluck('amount')->all());
     }
 
     protected function createInvoice(array $item = [], array $invoice = []): Document

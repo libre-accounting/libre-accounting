@@ -20,13 +20,10 @@
                 <input type="hidden" name="cmd" value="_cart" />
                 <input type="hidden" name="upload" value="1" />
                 <input type="hidden" name="business" value="{{ $setting['email'] }}" />
-                <?php $i = 1; ?>
-                @foreach ($invoice->items as $item)
-                    <input type="hidden" name="item_name_{{ $i }}" value="{{ $item->name }}" />
-                    <input type="hidden" name="amount_{{ $i }}" value="{{ $item->price }}" />
-                    <input type="hidden" name="quantity_{{ $i }}" value="{{ $item->quantity }}" />
-                    <?php $i++; ?>
-                @endforeach
+                {{-- What is due, since the items leave out taxes, discounts and earlier payments --}}
+                <input type="hidden" name="item_name_1" value="{{ trans_choice('general.invoices', 1) . ' ' . $invoice->document_number }}" />
+                <input type="hidden" name="amount_1" value="{{ $invoice->amount_due }}" />
+                <input type="hidden" name="quantity_1" value="1" />
                 <input type="hidden" name="currency_code" value="{{ $invoice->currency_code}}" />
                 <input type="hidden" name="first_name" value="{{ $invoice->first_name }}" />
                 <input type="hidden" name="last_name" value="{{ $invoice->last_name }}" />
