@@ -73,6 +73,7 @@ class Document extends Model implements MediableInterface
     protected $casts = [
         'issued_at'     => 'datetime',
         'due_at'        => 'datetime',
+        'scheduled_at'  => 'datetime',
         'amount'        => 'double',
         'currency_rate' => 'double',
         'discount_rate' => 'double',
@@ -88,6 +89,13 @@ class Document extends Model implements MediableInterface
      * @var array
      */
     public $cloneable_relations = ['items', 'recurring', 'totals'];
+
+    /**
+     * A copy made by hand isn't what the template planned for that day.
+     *
+     * @var array
+     */
+    protected $clone_exempt_attributes = ['parent_id', 'scheduled_at'];
 
     /**
      * The "booted" method of the model.

@@ -179,6 +179,7 @@ class RecurringCheck extends Command
 
         $model->type = $this->getRealType($template->type);
         $model->parent_id = $template->id;
+        $model->scheduled_at = $schedule_date->format('Y-m-d');
         $model->issued_at = $schedule_date->format('Y-m-d');
         $model->due_at = $schedule_date->copy()->addDays($template->payment_term)->format('Y-m-d');
         $model->created_from = 'core::recurring';
@@ -195,6 +196,7 @@ class RecurringCheck extends Command
 
         $model->type = $this->getRealType($template->type);
         $model->parent_id = $template->id;
+        $model->scheduled_at = $schedule_date->format('Y-m-d');
         $model->paid_at = $schedule_date->format('Y-m-d');
         $model->created_from = 'core::recurring';
         $model->save();

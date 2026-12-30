@@ -23,6 +23,11 @@ class SplitTransaction extends Job implements ShouldUpdate
                 $transaction->number    = $this->getNextTransactionNumber();
                 $transaction->split_id  = $this->model->id;
                 $transaction->amount    = $item['amount'];
+
+                // The parts take the place of what the template created
+                $transaction->parent_id     = $this->model->parent_id;
+                $transaction->scheduled_at  = $this->model->scheduled_at;
+
                 $transaction->save();
 
                 $item['split'] = $transaction;

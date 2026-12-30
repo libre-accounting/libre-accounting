@@ -64,6 +64,7 @@ class Transaction extends Model implements MediableInterface
      */
     protected $casts = [
         'paid_at'           => 'datetime',
+        'scheduled_at'      => 'datetime',
         'amount'            => 'double',
         'currency_rate'     => 'double',
         'deleted_at'        => 'datetime',
@@ -82,6 +83,13 @@ class Transaction extends Model implements MediableInterface
      * @var array
      */
     public $cloneable_relations = ['recurring'];
+
+    /**
+     * A copy made by hand isn't what the template planned for that day.
+     *
+     * @var array
+     */
+    protected $clone_exempt_attributes = ['parent_id', 'scheduled_at'];
 
     /**
      * The "booted" method of the model.

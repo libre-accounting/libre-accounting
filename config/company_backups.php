@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'schema_version' => 4, // 2: items.track_stock, item_components, item_stock_movements; 3: contacts.language, documents.language; 4: documents.discount_type, documents.discount_rate, recurring.resumed_at
+    'schema_version' => 4, // 2: items.track_stock, item_components, item_stock_movements; 3: contacts.language, documents.language; 4: documents.discount_type, documents.discount_rate, documents.scheduled_at, transactions.scheduled_at, recurring.resumed_at
 
     /*
     |--------------------------------------------------------------------------

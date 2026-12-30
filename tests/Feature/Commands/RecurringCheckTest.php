@@ -5,6 +5,7 @@ namespace Tests\Feature\Commands;
 use App\Exports\Sales\RecurringInvoices\RecurringInvoices as Export;
 use App\Imports\Sales\RecurringInvoices\RecurringInvoices as Import;
 use App\Jobs\Banking\CreateTransaction;
+use App\Jobs\Banking\SplitTransaction;
 use App\Jobs\Banking\UpdateTransaction;
 use App\Jobs\Common\UpdateCompany;
 use App\Jobs\Document\CreateDocument;
@@ -422,6 +423,77 @@ class RecurringCheckTest extends FeatureTestCase
         $this->check();
 
         $this->assertSame([-6, -5, 0], $this->getCreatedDays($template));
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testItShouldNotCreateAgainWhatWasMoved(string $type): void
+    {
+        $template = $this->createTemplate($type);
+
+        $this->check();
+
+        // To the day of the next one
+        $this->move($template->children()->latest('id')->first(), 1);
+
+        $this->check();
+
+        $this->assertSame([-6, -5, -4, -3, -2, -1, 1], $this->getCreatedDays($template));
+
+        $this->travelTo($this->today->copy()->addDay());
+        $this->check();
+
+        $this->assertSame([-6, -5, -4, -3, -2, -1, 1, 1], $this->getCreatedDays($template));
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testACopyMadeByHandShouldNotReplaceTheNextOne(string $type): void
+    {
+        $template = $this->createTemplate($type);
+
+        $this->check();
+
+        $created = $template->children()->latest('id')->first();
+
+        $this->loginAs()->get(route(Str::after($this->getTemplateRoute($template), 'recurring-') . '.duplicate', $created->id))->assertRedirect();
+
+        $copy = $created->newQuery()->latest('id')->first();
+
+        $this->move($copy, 1);
+
+        $this->travelTo($this->today->copy()->addDay());
+        $this->check();
+
+        $this->assertSame([-6, -5, -4, -3, -2, -1, 0, 1], $this->getCreatedDays($template));
+        $this->assertNotContains($copy->id, $template->children()->pluck('id')->all());
+    }
+
+    public function testThePartsOfASplitOneShouldNotReplaceTheNextOne(): void
+    {
+        $template = $this->createTemplate('income', ['amount' => 3]);
+
+        $this->check();
+
+        $income = $template->children()->latest('id')->first();
+
+        $this->dispatch(new SplitTransaction($income, ['items' => array_map(fn ($amount) => [
+            'amount' => $amount,
+            'document_id' => $this->dispatch(new CreateDocument(Document::factory()->invoice()->sent()->items()->raw()))->id,
+        ], [1, 2])]));
+
+        $this->move($income->splits()->first(), 1);
+
+        $this->travelTo($this->today->copy()->addDay());
+        $this->check();
+
+        // Today: the one that was split and a part of it, tomorrow: the other part and the next one
+        $this->assertSame([-6, -5, -4, -3, -2, -1, 0, 0, 1, 1], $this->getCreatedDays($template));
+    }
+
+    protected function move(Document|Transaction $model, int $days): void
+    {
+        [$job, $date_field] = $model instanceof Transaction ? [UpdateTransaction::class, 'paid_at'] : [UpdateDocument::class, 'issued_at'];
+
+        $this->dispatch(new $job($model, [$date_field => $this->today->copy()->addDays($days)->toDateTimeString()]));
     }
 
     /**

@@ -179,14 +179,17 @@ class Recurring extends Model
     }
 
     /**
-     * Get the days something was created for, even if it was deleted later.
+     * Get the days something was created for, even if it was moved or deleted later.
      */
     public function getCreatedDates(): array
     {
+        $date_field = $this->isTransaction() ? 'paid_at' : 'issued_at';
+
+        // What isn't from the daily check has no planned day
         return $this->recurable_type::withTrashed()
             ->where('parent_id', $this->recurable_id)
-            ->pluck($this->isTransaction() ? 'paid_at' : 'issued_at')
-            ->map(fn ($date) => $date->toDateString())
+            ->get(['scheduled_at', $date_field])
+            ->map(fn ($created) => ($created->scheduled_at ?? $created->$date_field)->toDateString())
             ->unique()
             ->all();
     }
