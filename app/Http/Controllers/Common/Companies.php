@@ -374,7 +374,7 @@ class Companies extends Controller
     {
         $query = request('query');
 
-        $autocomplete = Company::autocomplete([
+        $autocomplete = user()->companies()->autocomplete([
             'name' => $query
         ]);
 

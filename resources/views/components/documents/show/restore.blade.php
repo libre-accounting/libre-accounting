@@ -15,8 +15,10 @@
             };
         @endphp
 
-        <a href="{{ $route }}" class="inline-flex items-center px-3 py-1.5 mb-3 sm:mb-0 rounded-xl text-sm font-medium leading-6 bg-green hover:bg-green-700 text-white disabled:bg-green-100">
-            {{ trans('general.restore') }}
-        </a>
+        @can($permissionUpdate)
+            <a href="{{ $route }}" class="inline-flex items-center px-3 py-1.5 mb-3 sm:mb-0 rounded-xl text-sm font-medium leading-6 bg-green hover:bg-green-700 text-white disabled:bg-green-100">
+                {{ trans('general.restore') }}
+            </a>
+        @endcan
     </x-slot>
 </x-show.accordion>

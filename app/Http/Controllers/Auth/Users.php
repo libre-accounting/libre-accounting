@@ -22,11 +22,14 @@ class Users extends Controller
     {
         $this->middleware('permission:create-auth-users')->only('create', 'store', 'duplicate', 'import');
         $this->middleware('permission:read-auth-users')->only('index', 'show', 'export');
-        $this->middleware('permission:update-auth-users')->only('enable', 'disable');
+        $this->middleware('permission:update-auth-users')->only('enable', 'disable', 'invite');
         $this->middleware('permission:delete-auth-users')->only('destroy');
 
         $this->middleware('permission:read-auth-users|read-auth-profile')->only('edit');
         $this->middleware('permission:update-auth-users|update-auth-profile')->only('update');
+
+        // The customer form looks up whether an email has a login already
+        $this->middleware('permission:create-sales-customers|update-sales-customers')->only('autocomplete');
     }
 
     /**
@@ -287,6 +290,10 @@ class Users extends Controller
      */
     public function readUpcomingBills(User $user)
     {
+        if (user()->cannot('update-auth-users') && ($user->id != user()->id)) {
+            abort(403);
+        }
+
         // Mark bill notifications as read
         foreach ($user->unreadNotifications as $notification) {
             // Not a bill notification
@@ -309,6 +316,10 @@ class Users extends Controller
      */
     public function readOverdueInvoices(User $user)
     {
+        if (user()->cannot('update-auth-users') && ($user->id != user()->id)) {
+            abort(403);
+        }
+
         // Mark invoice notifications as read
         foreach ($user->unreadNotifications as $notification) {
             // Not an invoice notification
@@ -341,8 +352,6 @@ class Users extends Controller
                 default:
                     $user = User::where($column, $value)->first();
             }
-
-            $data = $user;
         } elseif (! empty($column) && empty($value)) {
             $data = trans('validation.required', ['attribute' => $column]);
         }

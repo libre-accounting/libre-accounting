@@ -99,9 +99,11 @@
         @stack('end_button_start')
 
         @if (! $hideEnd && $document->recurring && $document->recurring->status != 'ended')
-            <x-dropdown.link href="{{ route($endRoute, $document->id) }}" id="show-more-actions-end-{{ $document->type }}">
-                {{ trans('recurring.end') }}
-            </x-dropdown.link>
+            @can($permissionUpdate)
+                <x-dropdown.link href="{{ route($endRoute, $document->id) }}" id="show-more-actions-end-{{ $document->type }}">
+                    {{ trans('recurring.end') }}
+                </x-dropdown.link>
+            @endcan
         @endif
 
         @stack('end_button_end')

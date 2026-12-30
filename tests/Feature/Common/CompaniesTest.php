@@ -45,6 +45,18 @@ class CompaniesTest extends FeatureTestCase
         $this->assertHasCompany($response->baseResponse->original['data']->id, $request);
     }
 
+    public function testItShouldFindOnlyTheUsersOwnCompanies()
+    {
+        $company = $this->createCompany($request = $this->getRequest());
+
+        $colleague = $this->createColleague('accountant');
+
+        $url = route('companies.autocomplete', ['query' => $request['name'], 'company_id' => $this->company->id]);
+
+        $this->loginAs()->getJson($url)->assertJson(['count' => 1, 'data' => [$company->id => $request['name']]]);
+        $this->loginAs($colleague)->getJson($url)->assertJson(['count' => 0]);
+    }
+
     public function testItShouldSwitchCompany()
     {
         $request = $this->getRequest();

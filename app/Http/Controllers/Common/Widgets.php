@@ -171,6 +171,10 @@ class Widgets extends Controller
             $widget = app('App\Widgets\\' .  ucfirst($request->get('widget')));
         }
 
+        if (Utility::cannotShow(get_class($widget))) {
+            abort(403);
+        }
+
         $response = $widget->{$request->get('method')}($request);
 
         return response()->json($response);

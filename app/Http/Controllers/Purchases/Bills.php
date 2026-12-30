@@ -24,6 +24,18 @@ class Bills extends Controller
     public $type = Document::BILL_TYPE;
 
     /**
+     * Instantiate a new controller instance.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Methods outside the resource names get no permission check of their own
+        $this->middleware('permission:read-purchases-bills')->only('printBill', 'pdfBill');
+        $this->middleware('permission:update-purchases-bills')->only('markReceived', 'markCancelled', 'markRestored');
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return Response

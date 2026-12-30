@@ -25,6 +25,19 @@ class Invoices extends Controller
     public $type = Document::INVOICE_TYPE;
 
     /**
+     * Instantiate a new controller instance.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Methods outside the resource names get no permission check of their own
+        $this->middleware('permission:create-sales-invoices')->only('emailInvoice');
+        $this->middleware('permission:read-sales-invoices')->only('printInvoice', 'pdfInvoice');
+        $this->middleware('permission:update-sales-invoices')->only('markSent', 'markCancelled', 'markRestored');
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return Response

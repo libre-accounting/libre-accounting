@@ -16,6 +16,18 @@ use Illuminate\Support\Facades\Cache;
 class Updates extends Controller
 {
     /**
+     * Instantiate a new controller instance.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Methods outside the resource names get no permission check of their own
+        $this->middleware('permission:read-install-updates')->only('changelog', 'check');
+        $this->middleware('permission:update-install-updates')->only('run', 'steps', 'finish', 'redirect');
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return Response

@@ -13,6 +13,17 @@ class Uploads extends Controller
     use Helper;
 
     /**
+     * Instantiate a new controller instance.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Methods outside the resource names get no permission check of their own
+        $this->middleware('permission:read-common-uploads')->only('inline');
+    }
+
+    /**
      * Get the specified resource.
      *
      * @param  $id

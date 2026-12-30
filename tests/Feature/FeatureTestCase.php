@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Models\Common\Company;
 use Faker\Factory as Faker;
@@ -67,16 +69,27 @@ abstract class FeatureTestCase extends TestCase
         $this->assertEquals($excepted, $flash['level'], json_encode($flash));
     }
 
-    protected function createColleague(): User
+    protected function createColleague(string $role = 'admin'): User
     {
         $colleague = $this->user->replicate();
-        $colleague->email = 'colleague@example.com';
+        $colleague->email = $role . '@example.com';
         $colleague->save();
 
         $colleague->companies()->attach($this->company->id);
-        $colleague->roles()->attach($this->user->roles);
+        $colleague->roles()->attach(Role::where('name', $role)->value('id'));
 
         return $colleague;
+    }
+
+    /**
+     * Send requests as a browser does. Controllers register no permission checks in the console.
+     */
+    protected function checkPermissions(): void
+    {
+        (new \ReflectionProperty($this->app, 'isRunningInConsole'))->setValue($this->app, false);
+
+        $this->withExceptionHandling();
+        $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
     /**

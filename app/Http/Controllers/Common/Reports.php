@@ -19,9 +19,11 @@ class Reports extends Controller
     {
         // Add CRUD permission check
         $this->middleware('permission:create-common-reports')->only('create', 'store', 'duplicate', 'import');
-        $this->middleware('permission:read-common-reports')->only('index', 'show', 'export');
+        $this->middleware('permission:read-common-reports')->only('index', 'show', 'export', 'print');
         $this->middleware('permission:update-common-reports')->only('edit', 'update', 'enable', 'disable');
         $this->middleware('permission:delete-common-reports')->only('destroy');
+
+        $this->middleware('permission:create-common-reports|update-common-reports')->only('fields');
     }
 
     /**

@@ -18,6 +18,17 @@ use Illuminate\Support\Str;
 class Transfers extends Controller
 {
     /**
+     * Instantiate a new controller instance.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Methods outside the resource names get no permission check of their own
+        $this->middleware('permission:read-banking-transfers')->only('printTransfer', 'pdfTransfer');
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return Response

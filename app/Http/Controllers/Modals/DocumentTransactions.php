@@ -24,11 +24,19 @@ class DocumentTransactions extends Controller
      */
     public function __construct()
     {
-        // Add CRUD permission check
-        //$this->middleware('permission:create-sales-invoices')->only('create', 'store', 'duplicate', 'import');
-        //$this->middleware('permission:read-sales-invoices')->only('index', 'show', 'edit', 'export');
-        //$this->middleware('permission:update-sales-invoices')->only('update', 'enable', 'disable');
-        //$this->middleware('permission:delete-sales-invoices')->only('destroy');
+        // The pages offer the payments of a document to everybody who may read it
+        $this->middleware(function ($request, $next) {
+            $document = $request->route('document');
+            $transaction = $request->route('transaction');
+
+            $type = config('type.document.' . $document->type);
+            $permission = implode('-', array_filter(['read', $type['alias'], $type['group'], $type['permission']['prefix']]));
+
+            abort_if(user()->cannot($permission), 403);
+            abort_if($transaction && ($transaction->document_id != $document->id), 404);
+
+            return $next($request);
+        });
     }
 
     /**

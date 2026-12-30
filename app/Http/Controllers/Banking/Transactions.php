@@ -32,6 +32,18 @@ class Transactions extends Controller
     use Currencies, DateTime, TransactionsTrait;
 
     /**
+     * Instantiate a new controller instance.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Methods outside the resource names get no permission check of their own
+        $this->middleware('permission:create-banking-transactions')->only('emailTransaction', 'dial', 'connect', 'transferDial', 'linkTransfer');
+        $this->middleware('permission:read-banking-transactions')->only('printTransaction', 'pdfTransaction');
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return Response
