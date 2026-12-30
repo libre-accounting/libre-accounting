@@ -51,7 +51,6 @@ class Contact extends Model implements MediableInterface
         'type',
         'name',
         'email',
-        'user_id',
         'tax_number',
         'phone',
         'address',

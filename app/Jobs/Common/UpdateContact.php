@@ -19,9 +19,9 @@ class UpdateContact extends Job implements ShouldUpdate
 
         \DB::transaction(function () {
             if ($this->request->get('create_user', 'false') === 'true') {
-                $this->createUser();
-            } elseif ($this->model->user) {
-                $this->model->user->update($this->request->all());
+                $this->model->user_id = $this->createUser()->id;
+            } elseif ($this->model->user?->isPortalOnly()) {
+                $this->model->user->update($this->request->only(['name', 'email', 'enabled']));
             }
 
             // Upload logo
@@ -53,7 +53,7 @@ class UpdateContact extends Job implements ShouldUpdate
         }
     }
 
-    public function createUser(): void
+    public function createUser(): User
     {
         // Check if user exist
         if ($user = User::where('email', $this->request['email'])->first()) {
@@ -66,16 +66,14 @@ class UpdateContact extends Job implements ShouldUpdate
             return $role->hasPermission('read-client-portal');
         })->pluck('id')->first();
 
-        $this->request->merge([
+        // Not the whole request, which could set a password or give more rights
+        return $this->dispatch(new CreateUser($this->request->only(['name', 'email', 'enabled']) + [
             // The portal login starts in the customer's invoice language, if set
-            'locale' => $this->request->get('language') ?: setting('default.locale', 'en-GB'),
+            'locale' => $this->request['language'] ?: setting('default.locale', 'en-GB'),
             'roles' => $customer_role_id,
-            'companies' => [$this->request->get('company_id')],
-        ]);
-
-        $user = $this->dispatch(new CreateUser($this->request));
-
-        $this->request['user_id'] = $user->id;
+            'companies' => [$this->request['company_id']],
+            'created_from' => $this->getSourceName($this->request),
+        ]));
     }
 
     public function updateRecurringDocument(): void

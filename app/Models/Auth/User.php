@@ -313,6 +313,16 @@ class User extends Authenticatable implements HasLocalePreference, LaratrustUser
     }
 
     /**
+     * Determine if user can open the client portal only. A contact may change or delete such a login, never one of the staff.
+     *
+     * @return bool
+     */
+    public function isPortalOnly()
+    {
+        return $this->isCustomer() && ! $this->isNotCustomer();
+    }
+
+    /**
      * Determine if user is a employee.
      *
      * @return bool

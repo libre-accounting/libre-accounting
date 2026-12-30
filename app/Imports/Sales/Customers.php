@@ -3,7 +3,6 @@
 namespace App\Imports\Sales;
 
 use App\Abstracts\Import;
-use App\Models\Auth\User;
 use App\Http\Requests\Common\Contact as Request;
 use App\Models\Common\Contact as Model;
 
@@ -13,7 +12,7 @@ class Customers extends Import
 
     public function model(array $row)
     {
-        return new Model($row);
+        return (new Model($row))->forceFill(['user_id' => $row['user_id']]);
     }
 
     public function map($row): array
@@ -28,7 +27,10 @@ class Customers extends Import
         $row['user_id'] = null;
 
         if (isset($row['can_login']) && isset($row['email'])) {
-            $row['user_id'] = User::where('email', $row['email'])->first()?->id ?? null;
+            // Only a login for the portal of this company that no other customer has
+            $user = company()->users()->where('email', $row['email'])->whereDoesntHave('contact')->first();
+
+            $row['user_id'] = $user?->isPortalOnly() ? $user->id : null;
         }
 
         return $row;

@@ -17,11 +17,13 @@ class CreateContact extends Job implements HasOwner, HasSource, ShouldCreate
     public function handle(): Contact
     {
         \DB::transaction(function () {
+            $this->model = new Contact($this->request->all());
+
             if ($this->request->get('create_user', 'false') === 'true') {
-                $this->createUser();
+                $this->model->user_id = $this->createUser()->id;
             }
 
-            $this->model = Contact::create($this->request->all());
+            $this->model->save();
 
             // Upload logo
             if ($this->request->file('logo')) {
@@ -34,7 +36,7 @@ class CreateContact extends Job implements HasOwner, HasSource, ShouldCreate
         return $this->model;
     }
 
-    public function createUser(): void
+    public function createUser(): User
     {
         // Check if user exist
         if ($user = User::where('email', $this->request['email'])->first()) {
@@ -47,15 +49,12 @@ class CreateContact extends Job implements HasOwner, HasSource, ShouldCreate
             return $role->hasPermission('read-client-portal');
         })->pluck('id')->first();
 
-        $this->request->merge([
+        // Not the whole request, which could set a password or give more rights
+        return $this->dispatch(new CreateUser($this->request->only(['name', 'email', 'enabled', 'created_from', 'created_by']) + [
             // The portal login starts in the customer's invoice language, if set
-            'locale' => $this->request->get('language') ?: setting('default.locale', 'en-GB'),
+            'locale' => $this->request['language'] ?: setting('default.locale', 'en-GB'),
             'roles' => $customer_role_id,
-            'companies' => [$this->request->get('company_id')],
-        ]);
-
-        $user = $this->dispatch(new CreateUser($this->request));
-
-        $this->request['user_id'] = $user->id;
+            'companies' => [$this->request['company_id']],
+        ]));
     }
 }

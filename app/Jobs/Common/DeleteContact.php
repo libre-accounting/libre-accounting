@@ -16,8 +16,8 @@ class DeleteContact extends Job implements ShouldDelete
         $this->authorize();
 
         \DB::transaction(function () {
-            if ($user = $this->model->user) {
-                $this->dispatch(new DeleteUser($user));
+            if ($this->model->user?->isPortalOnly()) {
+                $this->dispatch(new DeleteUser($this->model->user));
             }
 
             $this->model->delete();

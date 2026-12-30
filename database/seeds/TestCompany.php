@@ -86,17 +86,18 @@ class TestCompany extends Seeder
 
     private function createCustomer()
     {
-        $this->dispatch(new CreateContact([
+        $customer = $this->dispatch(new CreateContact([
             'type' => 'customer',
             'name' => 'Test Customer',
             'email' => 'customer@company.com',
             'currency_code' => default_currency(),
-            'password' => '123456',
-            'password_confirmation' => '123456',
             'company_id' => company_id(),
             'enabled' => '1',
             'create_user' => 'true',
         ]));
+
+        // Customers choose their password when they are invited
+        $customer->user->update(['password' => '123456']);
 
         $this->command->info('Test customer created.');
     }

@@ -60,7 +60,6 @@ class Contact extends FormRequest
             'type'          => 'required|string',
             'name'          => 'required|string',
             'email'         => $email,
-            'user_id'       => 'integer|nullable',
             'currency_code' => 'required|string|currency',
             'language'      => 'nullable|string|in:' . implode(',', array_keys(language()->allowed())),
             'enabled'       => 'integer|boolean',
