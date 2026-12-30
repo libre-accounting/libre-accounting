@@ -6,6 +6,7 @@ use App\Exports\Sales\RecurringInvoices\RecurringInvoices as Export;
 use App\Imports\Sales\RecurringInvoices\RecurringInvoices as Import;
 use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Banking\UpdateTransaction;
+use App\Jobs\Common\UpdateCompany;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Document\UpdateDocument;
@@ -399,6 +400,28 @@ class RecurringCheckTest extends FeatureTestCase
         $this->check();
 
         $this->assertCount($this->recurring_count, $this->getCreatedDates($template));
+    }
+
+    public function testACompanyShouldGoOnFromTheDayItIsEnabledAgain(): void
+    {
+        $template = $this->createTemplate('invoice');
+
+        $this->travelTo(Date::today()->subDays(5));
+        $this->check();
+        $this->company->update(['enabled' => 0]);
+        $this->travelBack();
+
+        $elsewhere = $template->recurring->replicate()->fill(['company_id' => $this->company->id + 1]);
+        $elsewhere->save();
+
+        $this->loginAs();
+        $this->dispatch(new UpdateCompany($this->company, ['enabled' => 1]));
+
+        $this->assertNull($elsewhere->fresh()->resumed_at);
+
+        $this->check();
+
+        $this->assertSame([-6, -5, 0], $this->getCreatedDays($template));
     }
 
     /**

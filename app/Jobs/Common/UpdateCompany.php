@@ -7,8 +7,10 @@ use App\Events\Common\CompanyUpdated;
 use App\Events\Common\CompanyUpdating;
 use App\Interfaces\Job\ShouldUpdate;
 use App\Models\Common\Company;
+use App\Models\Common\Recurring;
 use App\Models\Setting\Currency;
 use App\Traits\Users;
+use App\Utilities\Date;
 use Akaunting\Money\Currency as MoneyCurrency;
 use OutOfBoundsException;
 
@@ -33,6 +35,11 @@ class UpdateCompany extends Job implements ShouldUpdate
             $this->model->update($this->request->all());
 
             $this->model->makeCurrent();
+
+            // From today, or the daily check would create everything since the company was disabled at once
+            if ($this->model->wasChanged('enabled') && $this->model->enabled) {
+                Recurring::active()->update(['resumed_at' => Date::now()]);
+            }
 
             if ($this->request->has('name')) {
                 setting()->set('company.name', $this->request->get('name'));
