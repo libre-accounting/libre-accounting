@@ -1,3 +1,5 @@
+import Vue from 'vue';
+
 import Errors from './error';
 
 export default class Form {
@@ -500,8 +502,23 @@ export default class Form {
             }
         }
 
+        // Nothing has answered if the connection failed
+        let data = (error.response && error.response.data) || {};
+
         if (typeof this.errors != "undefined") {
-            this.errors.record(error.response.data.errors);
+            this.errors.record(data.errors);
+        }
+
+        // Only validation errors have a place in the form. The login page has none for the others.
+        if (! data.errors && Vue.prototype.$notify) {
+            Vue.prototype.$notify({
+                verticalAlign: 'bottom',
+                horizontalAlign: 'left',
+                message: data.error || data.message || error.message,
+                timeout: 0,
+                icon: 'error_outline',
+                type: 'danger'
+            });
         }
 
         this.loading = false;

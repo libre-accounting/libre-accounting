@@ -302,7 +302,7 @@ class Route extends Provider
         });
 
         RateLimiter::for('import', function (Request $request) {
-            return Limit::perMinute(config('app.throttles.import'));
+            return Limit::perMinute(config('app.throttles.import'))->by(user_id());
         });
 
         RateLimiter::for('email', function (Request $request) {

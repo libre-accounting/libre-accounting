@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Xəta: :message Sütun adı: :column. Sətir nömrəsi: :line.',
         'import_sheet'      => 'Xəta: Səyfə adı qüvvədə deyil. Zəhmət olmazsa, nümunə sənədinə baxın.',
         'import_rows'       => 'Xəta: ":sheet" səyfəsində :rows sətir var, bir dəfəyə isə ən çoxu :limit sətir idxal edilə bilər. Zəhmət olmazsa, sənədi bölün.',
+        'throttle'          => 'Xəta: Həddən çox cəhd. Zəhmət olmasa, :seconds saniyə sonra yenidən sınayın.',
     ],
 
     'warning' => [

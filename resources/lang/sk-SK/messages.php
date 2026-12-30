@@ -21,6 +21,7 @@ return [
         'import_column'     => 'Error: :message Názov stĺpca: :column. Číslo riadku: :line.',
         'import_sheet'      => 'Chyba: Názov hárka nie je platný. Prosím, skontrolujte podľa vzorového súboru.',
         'import_rows'       => 'Chyba: Hárok ":sheet" má :rows riadkov, ale naraz ich možno importovať najviac :limit. Prosím, rozdeľte súbor.',
+        'throttle'          => 'Chyba: Príliš veľa pokusov. Prosím, skúste to znova o :seconds sekúnd.',
     ],
     'warning' => [
         'deleted'           => 'Upozornenie: Nemôžete odstrániť <b>:name</b>, pretože má :text súvisiaci.',

@@ -26,6 +26,7 @@ Hiba: Nem lehet megváltoztatni a típust, mert: szöveggel kapcsolatos!',
         'import_column'     => 'Hiba: :message Oszlop neve: :column. Sorszám: :line.',
         'import_sheet'      => 'Hiba: Oldal neve érvénytelen. Kérjük ellenőrizze a mintafájlt.',
         'import_rows'       => 'Hiba: A(z) ":sheet" oldalon :rows sor van, de egyszerre legfeljebb :limit importálható. Kérjük, ossza fel a fájlt.',
+        'throttle'          => 'Hiba: Túl sok próbálkozás. Kérjük, próbálja újra :seconds másodperc múlva.',
     ],
 
     'warning' => [

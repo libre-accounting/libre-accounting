@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Eroare :message nume coloană: :column. Număr linie: :line.',
         'import_sheet'      => 'Eroare: Numele foii nu este valid. Te rog verifică fișierul exemplu.',
         'import_rows'       => 'Eroare: Foaia ":sheet" are :rows rânduri, dar se pot importa cel mult :limit odată. Te rog împarte fișierul.',
+        'throttle'          => 'Eroare: Prea multe încercări. Te rog încearcă din nou peste :seconds secunde.',
         'same_amount'       => 'Eroare: Suma totală a împărțirii trebuie să fie exact aceeași cu :transaction total: :amount',
         'over_match'        => 'Eroare: :type nu este conectat! Suma introdusă nu poate depăși totalul plății: :amount',
     ],

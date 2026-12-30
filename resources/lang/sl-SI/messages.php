@@ -28,6 +28,7 @@ return [
         'import_column'     => 'Napaka: :message Ime stolpca: :column. Številka vrstice: :line.',
         'import_sheet'      => 'Napaka: Ime lista ni veljaven. Prosimo preverite vzorčno datoteko.',
         'import_rows'       => 'Napaka: List ":sheet" ima :rows vrstic, naenkrat pa jih je mogoče uvoziti največ :limit. Prosimo, razdelite datoteko.',
+        'throttle'          => 'Napaka: Preveč poskusov. Prosimo, poskusite znova čez :seconds sekund.',
     ],
 
     'warning' => [

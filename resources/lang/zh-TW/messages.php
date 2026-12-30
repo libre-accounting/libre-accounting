@@ -24,6 +24,7 @@ return [
         'import_column'     => '錯誤：:message欄位名稱：:column，第 :line 列',
         'import_sheet'      => '錯誤：工作表名稱不正確，請檢查範例檔案。',
         'import_rows'       => '錯誤：工作表「:sheet」有 :rows 列，但一次最多只能匯入 :limit 列，請分割檔案。',
+        'throttle'          => '錯誤：嘗試次數過多，請在 :seconds 秒後再試。',
     ],
 
     'warning' => [

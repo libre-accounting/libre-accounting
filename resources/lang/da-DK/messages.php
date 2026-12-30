@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Error: :message Kolonnens navn: :column. Linje nummer: :line.',
         'import_sheet'      => 'Error: Ark navn er ikke valid. Kontroller venligst eksempel filen.',
         'import_rows'       => 'Error: Ark ":sheet" har :rows rækker, men der kan højst importeres :limit ad gangen. Opdel venligst filen.',
+        'throttle'          => 'Error: For mange forsøg. Prøv venligst igen om :seconds sekunder.',
         'same_amount'       => 'Fejl: Det samlede opdelingsbeløb skal være nøjagtigt det samme som :transaktion total: :amount',
         'over_match'        => 'Fejl: :type ikke tilsluttet! Det angivne beløb kan ikke overstige det samlede beløb: :amount',
     ],

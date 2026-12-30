@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Pogreška: :message Naziv stupca: :column. Broj retka: :line.',
         'import_sheet'      => 'Pogreška: naziv liste nije važeći. Provjerite oglednu datoteku.',
         'import_rows'       => 'Pogreška: List ":sheet" ima :rows redaka, a odjednom se može uvesti najviše :limit. Podijelite datoteku.',
+        'throttle'          => 'Pogreška: Previše pokušaja. Molimo pokušajte ponovno za :seconds sekundi.',
     ],
 
     'warning' => [

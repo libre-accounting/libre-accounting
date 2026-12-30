@@ -32,6 +32,7 @@ return [
         'import_column'     => 'Fout: :message Kolomnaam: :column. Lijnnummer: :line.',
         'import_sheet'      => 'Fout: Bladnaam is niet geldig. Vergelijk het met het voorbeeldbestand.',
         'import_rows'       => 'Fout: Blad ":sheet" heeft :rows rijen, maar er kunnen maximaal :limit tegelijk worden geïmporteerd. Splits het bestand op.',
+        'throttle'          => 'Fout: Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
         'same_amount'       => 'Fout: Het totale bedrag van de splitsing moet precies hetzelfde zijn als het :transaction total: :bedrag',
         'over_match'        => 'Fout: :type niet verbonden! Het door u ingevoerde bedrag kan niet hoger zijn dan het betalingstotaal: :amount',
     ],

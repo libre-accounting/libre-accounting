@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Erro: :message Nome da coluna: :column. Linha número: :line.',
         'import_sheet'      => 'Erro: O nome da folha não é válido. Por favor, verifique o ficheiro de exemplo.',
         'import_rows'       => 'Erro: A folha ":sheet" tem :rows linhas, mas só é possível importar :limit de cada vez. Por favor, divida o ficheiro.',
+        'throttle'          => 'Erro: Demasiadas tentativas. Por favor, tente novamente dentro de :seconds segundos.',
     ],
 
     'warning' => [

@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'Грешка: Листот ":sheet" има :rows редови, а одеднаш може да се увезат најмногу :limit. Ве молиме, поделете ја датотеката.',
+        'throttle'          => 'Грешка: Премногу обиди. Ве молиме, обидете се повторно за :seconds секунди.',
         'same_amount'       => 'Error: Вкупниот износ на поделба мора да биде потполно ист како :transaction total: :amount',
         'over_match'        => 'Error: :type не е поврзан! Износот што го внесовте не може да го надмине вкупниот износ на уплатата: :amount',
     ],

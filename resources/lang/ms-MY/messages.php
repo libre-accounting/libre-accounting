@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Ralat: :message Nama lajur: :column. Baris bernombor: :line.',
         'import_sheet'      => 'Ralat: Nama helaian tidak sah. Sila periksa fail contoh.',
         'import_rows'       => 'Ralat: Helaian ":sheet" mempunyai :rows baris, tetapi hanya :limit boleh diimport pada satu masa. Sila bahagikan fail.',
+        'throttle'          => 'Ralat: Terlalu banyak percubaan. Sila cuba lagi dalam :seconds saat.',
     ],
 
     'warning' => [

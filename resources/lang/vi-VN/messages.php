@@ -21,6 +21,7 @@ return [
         'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'Lỗi: Trang tính ":sheet" có :rows dòng, nhưng mỗi lần chỉ nhập được tối đa :limit dòng. Vui lòng chia nhỏ tệp.',
+        'throttle'          => 'Lỗi: Thử quá nhiều lần. Vui lòng thử lại sau :seconds giây.',
     ],
     'warning' => [
         'deleted'           => 'Chú ý: Bạn không được phép xoá <b>:name</b> này bởi vì nó có :text liên quan.',

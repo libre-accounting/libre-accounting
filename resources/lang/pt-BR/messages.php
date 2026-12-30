@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Erro: :message Coluna: :column. Número da linha: :line.',
         'import_sheet'      => 'Erro: Planilha não é válida. Por favor, verifique o arquivo de exemplo.',
         'import_rows'       => 'Erro: A planilha ":sheet" tem :rows linhas, mas só é possível importar :limit por vez. Por favor, divida o arquivo.',
+        'throttle'          => 'Erro: Muitas tentativas. Por favor, tente novamente em :seconds segundos.',
         'same_amount'       => 'Erro: O valor total da divisão deve ser exatamente o mesmo que o :transaction total: :amount',
         'over_match'        => 'Erro: :type não conectado! O valor inserido não pode exceder o total do pagamento: :valor',
     ],

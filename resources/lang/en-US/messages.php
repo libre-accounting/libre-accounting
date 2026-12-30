@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'Error: Sheet ":sheet" has :rows rows, but only :limit can be imported at a time. Please, split the file.',
+        'throttle'          => 'Error: Too many attempts. Please, try again in :seconds seconds.',
     ],
 
     'warning' => [

@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Villa: :message Heiti dálks: :column. Línunúmer: :line.',
         'import_sheet'      => 'Villa: Nafn skjals er ógilt. Vinsamlegast skoðaðu sýnishorn skjal.',
         'import_rows'       => 'Villa: Skjalið ":sheet" er með :rows raðir en aðeins er hægt að flytja inn :limit í einu. Vinsamlegast skiptu skránni.',
+        'throttle'          => 'Villa: Of margar tilraunir. Vinsamlegast reyndu aftur eftir :seconds sekúndur.',
     ],
 
     'warning' => [

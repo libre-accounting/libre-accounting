@@ -252,18 +252,6 @@ class ExcelQueueTest extends FeatureTestCase
     {
         return $this->dispatchSync(new CreateDocument(Document::factory()->invoice()->items()->raw($attributes)));
     }
-
-    protected function createColleague(): User
-    {
-        $colleague = $this->user->replicate();
-        $colleague->email = 'colleague@example.com';
-        $colleague->save();
-
-        $colleague->companies()->attach($this->company->id);
-        $colleague->roles()->attach($this->user->roles);
-
-        return $colleague;
-    }
 }
 
 class FailingExport extends CustomersExport

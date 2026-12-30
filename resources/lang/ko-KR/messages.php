@@ -22,6 +22,7 @@ return [
         'import_column'     => '오류: :message 열 이름: :column. 줄 번호: :line.',
         'import_sheet'      => '오류: 시트명이 유효하지 않습니다. 샘플 파일을 확인하세요.',
         'import_rows'       => '오류: ":sheet" 시트에 :rows개의 행이 있지만 한 번에 :limit개까지만 가져올 수 있습니다. 파일을 나누어 주세요.',
+        'throttle'          => '오류: 시도 횟수가 너무 많습니다. :seconds초 후에 다시 시도해 주세요.',
     ],
 
     'warning' => [

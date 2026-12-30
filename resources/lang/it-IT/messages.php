@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Errore: :message Nome della colonna: :column. Riga numero: :line.',
         'import_sheet'      => 'Errore: Il nome del foglio non è valido. Vi preghiamo di controllare il file di esempio.',
         'import_rows'       => 'Errore: Il foglio ":sheet" contiene :rows righe, ma se ne possono importare solo :limit alla volta. Vi preghiamo di dividere il file.',
+        'throttle'          => 'Errore: Troppi tentativi. Vi preghiamo di riprovare tra :seconds secondi.',
     ],
 
     'warning' => [

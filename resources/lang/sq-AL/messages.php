@@ -26,6 +26,7 @@ return [
         'import_column'     => 'Gabim: :message Emri i kolonës: :column. Numri i rreshtit: :line.',
         'import_sheet'      => 'Gabim: Emri i fletës nuk është i vlefshëm. Ju lutem, kontrolloni skedarin e mostrës.',
         'import_rows'       => 'Gabim: Fleta ":sheet" ka :rows rreshta, por mund të importohen vetëm :limit njëherësh. Ju lutem, ndani skedarin.',
+        'throttle'          => 'Gabim: Shumë përpjekje. Ju lutem, provoni sërish pas :seconds sekondash.',
     ],
 
     'warning' => [

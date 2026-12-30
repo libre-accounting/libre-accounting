@@ -24,6 +24,7 @@ return [
         'import_column'     => '错误: :message 列名: :column. 行号: :line.',
         'import_sheet'      => '错误: Sheet name 无效. 请检查示例文件.',
         'import_rows'       => '错误: 工作表 ":sheet" 有 :rows 行, 但每次最多只能导入 :limit 行. 请拆分文件.',
+        'throttle'          => '错误: 尝试次数过多. 请在 :seconds 秒后重试.',
     ],
 
     'warning' => [

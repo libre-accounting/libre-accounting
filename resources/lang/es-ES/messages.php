@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Error: :message Nombre de la columna: :column. Número de línea: :line.',
         'import_sheet'      => 'Error: El nombre de la hoja no es válido. Por favor, verifique el archivo de ejemplo.',
         'import_rows'       => 'Error: La hoja ":sheet" tiene :rows filas, pero solo se pueden importar :limit a la vez. Por favor, divida el archivo.',
+        'throttle'          => 'Error: Demasiados intentos. Por favor, vuelva a intentarlo en :seconds segundos.',
         'same_amount'       => 'Error: La cantidad total de división debe ser exactamente la misma que el :transaction total: :amount',
         'over_match'        => 'Error: :type no conectado! La cantidad introducida no puede exceder el total del pago: :amount',
     ],

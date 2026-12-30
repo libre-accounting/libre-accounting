@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Klaida: :message Stulpelis: :column. Eilutė: :line.',
         'import_sheet'      => 'Klaida: Lapo pavadinimas neteisingas Peržiūrėkite pavyzdį.',
         'import_rows'       => 'Klaida: Lape ":sheet" yra :rows eilučių, o vienu metu galima importuoti ne daugiau kaip :limit. Padalinkite failą.',
+        'throttle'          => 'Klaida: Per daug bandymų. Bandykite dar kartą po :seconds sek.',
     ],
 
     'warning' => [

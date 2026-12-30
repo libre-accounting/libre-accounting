@@ -22,6 +22,7 @@ return [
         'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'ข้อผิดพลาด: ชีต ":sheet" มี :rows แถว แต่นำเข้าได้ครั้งละไม่เกิน :limit แถว กรุณาแบ่งไฟล์',
+        'throttle'          => 'ข้อผิดพลาด: พยายามหลายครั้งเกินไป กรุณาลองใหม่ใน :seconds วินาที',
     ],
 
     'warning' => [

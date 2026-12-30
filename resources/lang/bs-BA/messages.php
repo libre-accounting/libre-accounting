@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Pogreška: :message Naziv kolone: :column. Broj reda: :line.',
         'import_sheet'      => 'Pogreška: naziv liste nije važeći. Provjerite oglednu datoteku.',
         'import_rows'       => 'Pogreška: List ":sheet" ima :rows redova, a odjednom se može uvesti najviše :limit. Podijelite datoteku.',
+        'throttle'          => 'Pogreška: Previše pokušaja. Molimo pokušajte ponovo za :seconds sekundi.',
         'same_amount'       => 'Greška: Ukupan iznos podjele mora biti potpuno isti kao :ukupni iznos transakcije: :iznos',
         'over_match'        => 'Greška: :tip nije povezan! Iznos koji ste unijeli ne može premašiti ukupan iznos uplate: :amount',
     ],

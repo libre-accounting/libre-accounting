@@ -24,6 +24,7 @@ return [
         'import_column'     => 'エラー: :message 列名: :column. 行番号: :line.',
         'import_sheet'      => 'エラー: シート名が無効です。サンプル ファイルを下さい。',
         'import_rows'       => 'エラー: シート「:sheet」には :rows 行ありますが、一度にインポートできるのは :limit 行までです。ファイルを分割してください。',
+        'throttle'          => 'エラー: 試行回数が多すぎます。:seconds 秒後にもう一度お試しください。',
     ],
 
     'warning' => [

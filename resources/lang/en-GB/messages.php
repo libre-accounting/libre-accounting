@@ -32,6 +32,7 @@ return [
         'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'Error: Sheet ":sheet" has :rows rows, but only :limit can be imported at a time. Please, split the file.',
+        'throttle'          => 'Error: Too many attempts. Please, try again in :seconds seconds.',
         'same_amount'       => 'Error: The total amount of split must be exactly the same as the :transaction total: :amount',
         'over_match'        => 'Error: :type not connected! The amount you entered can not exceed the payment total: :amount',
     ],

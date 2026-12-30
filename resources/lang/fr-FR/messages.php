@@ -32,6 +32,7 @@ return [
         'import_column'     => 'Erreur : :message Nom de la colonne : :column. Numéro de ligne : :line.',
         'import_sheet'      => 'Erreur : Le nom de la feuille n\'est pas valide. Veuillez télécharger le modèle de fichier.',
         'import_rows'       => 'Erreur : La feuille ":sheet" contient :rows lignes, mais seules :limit peuvent être importées à la fois. Veuillez diviser le fichier.',
+        'throttle'          => 'Erreur : Trop de tentatives. Veuillez réessayer dans :seconds secondes.',
         'same_amount'       => 'Erreur : Le montant total de la scission doit être exactement le même que le montant total de :transaction : :amount',
         'over_match'        => 'Erreur : :type non connecté ! Le montant que vous avez entré ne peut pas dépasser le montant total du paiement : :amount',
     ],

@@ -26,6 +26,7 @@ return [
         'import_column'     => 'Hata: :message Sütun ismi: :column. Satır numarası: :line.',
         'import_sheet'      => 'Hata: Sayfa ismi geçersiz. Lütfen, örnek dosyaya bakın.',
         'import_rows'       => 'Hata: ":sheet" sayfasında :rows satır var, ancak tek seferde en fazla :limit satır içe aktarılabilir. Lütfen, dosyayı bölün.',
+        'throttle'          => 'Hata: Çok fazla deneme yapıldı. Lütfen, :seconds saniye sonra tekrar deneyin.',
     ],
 
     'warning' => [

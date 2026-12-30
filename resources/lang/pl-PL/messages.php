@@ -28,6 +28,7 @@ return [
         'import_column'     => 'Błąd: :message Nazwa kolumny: :column. Numer linii: :line.',
         'import_sheet'      => 'Błąd: Nazwa arkusza jest nieprawidłowa. Proszę sprawdzić plik próbny.',
         'import_rows'       => 'Błąd: Arkusz ":sheet" ma :rows wierszy, a jednorazowo można zaimportować najwyżej :limit. Proszę podzielić plik.',
+        'throttle'          => 'Błąd: Zbyt wiele prób. Proszę spróbować ponownie za :seconds sekund.',
     ],
 
     'warning' => [

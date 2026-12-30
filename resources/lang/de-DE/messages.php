@@ -31,6 +31,7 @@ return [
         'import_column'     => 'Fehler: :message Spaltenname: :column. Zeilennummer: :line.',
         'import_sheet'      => 'Fehler: Name des Blattes ist nicht gültig. Bitte die Beispieldatei überprüfen.',
         'import_rows'       => 'Fehler: Das Blatt ":sheet" hat :rows Zeilen, es können aber höchstens :limit auf einmal importiert werden. Bitte die Datei aufteilen.',
+        'throttle'          => 'Fehler: Zu viele Versuche. Bitte in :seconds Sekunden erneut versuchen.',
         'same_amount'       => 'Fehler: Der Gesamtbetrag der Aufteilung muss genau der gleiche sein wie :transaction total: :amount',
         'over_match'        => 'Fehler: :type nicht verbunden! Der eingegebene Betrag darf die Summe der Zahlung nicht überschreiten: :amount',
     ],

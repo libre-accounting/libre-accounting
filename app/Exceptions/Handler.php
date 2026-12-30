@@ -180,12 +180,18 @@ class Handler extends ExceptionHandler
         }
 
         if ($exception instanceof ThrottleRequestsException) {
-            // ajax 500 json feedback
+            $message = trans('messages.error.throttle', ['seconds' => $exception->getHeaders()['Retry-After']]);
+
+            // ajax 429 json feedback
             if ($request->ajax()) {
                 return response()->json([
-                    'error' => $exception->getMessage(),
+                    'error' => $message,
                 ], 429);
             }
+
+            flash($message)->error()->important();
+
+            return redirect()->back();
         }
 
         if ($exception instanceof ViewException) {

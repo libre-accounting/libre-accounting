@@ -32,6 +32,7 @@ return [
         'import_column'     => 'Chyba: :message Sloupec: :column. Řádek: :line.',
         'import_sheet'      => 'Chyba: Tabulka je neplatná. Prosím, zkontrolujte vzorový soubor.',
         'import_rows'       => 'Chyba: Tabulka ":sheet" má :rows řádků, ale najednou jich lze importovat nejvýše :limit. Prosím, rozdělte soubor.',
+        'throttle'          => 'Chyba: Příliš mnoho pokusů. Prosím, zkuste to znovu za :seconds sekund.',
         'same_amount'       => 'Chyba: Celková částka rozdělení musí být přesně stejná jako :transaction celkem: :amount',
         'over_match'        => 'Chyba: :type není připojen! Zadaná částka nesmí překročit celkovou platbu: :amount',
     ],

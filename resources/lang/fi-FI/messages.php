@@ -24,6 +24,7 @@ return [
         'import_column'     => 'Virhe: :message Sarakkeen nimi: :column. Rivinumero: :line.',
         'import_sheet'      => 'Virhe: Taulukon nimi ei kelpaa. Tarkista tiedosto.',
         'import_rows'       => 'Virhe: Taulukossa ":sheet" on :rows riviä, mutta kerralla voi tuoda enintään :limit riviä. Jaa tiedosto osiin.',
+        'throttle'          => 'Virhe: Liian monta yritystä. Yritä uudelleen :seconds sekunnin kuluttua.',
     ],
 
     'warning' => [

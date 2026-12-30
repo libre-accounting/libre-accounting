@@ -67,6 +67,18 @@ abstract class FeatureTestCase extends TestCase
         $this->assertEquals($excepted, $flash['level'], json_encode($flash));
     }
 
+    protected function createColleague(): User
+    {
+        $colleague = $this->user->replicate();
+        $colleague->email = 'colleague@example.com';
+        $colleague->save();
+
+        $colleague->companies()->attach($this->company->id);
+        $colleague->roles()->attach($this->user->roles);
+
+        return $colleague;
+    }
+
     /**
      * Run the worker as docker/files/supervisord.conf starts it. Installations keep their own copy of its queues.
      */

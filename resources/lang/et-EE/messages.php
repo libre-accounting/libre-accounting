@@ -26,6 +26,7 @@ return [
         'import_column'     => 'Viga: :message Tulba nimi: :column. Rea number: :line.',
         'import_sheet'      => 'Viga: Lehe nimi ei sobi. Palun kontrollige näidisfaili.',
         'import_rows'       => 'Viga: Lehel ":sheet" on :rows rida, kuid korraga saab importida kuni :limit rida. Palun jagage fail osadeks.',
+        'throttle'          => 'Viga: Liiga palju katseid. Palun proovige uuesti :seconds sekundi pärast.',
     ],
 
     'warning' => [

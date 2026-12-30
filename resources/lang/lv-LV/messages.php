@@ -32,6 +32,7 @@ return [
         'import_column'     => 'Kļūda: :message Kolonnas nosaukums: :column. Rindas numurs: :line.',
         'import_sheet'      => 'Kļūda: Lapas nosaukums nav pareizs. Lūdzu pārbaudiet parauga failu.',
         'import_rows'       => 'Kļūda: Lapā ":sheet" ir :rows rindas, bet vienā reizē var importēt ne vairāk kā :limit. Lūdzu sadaliet failu.',
+        'throttle'          => 'Kļūda: Pārāk daudz mēģinājumu. Lūdzu mēģiniet vēlreiz pēc :seconds sekundēm.',
         'same_amount'       => 'Kļūda: kopējai sadalījuma summai ir jābūt tieši tādai pašai kā :transaction kopsumma: :amount',
         'over_match'        => 'Kļūda: :type nav savienots! Ievadītā summa nedrīkst pārsniegt maksājuma kopējo summu: :amount',
     ],

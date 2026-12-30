@@ -32,6 +32,7 @@ return [
         'import_column'     => 'Kesalahan: :message Nama kolom: :column. Nomor baris: :line.',
         'import_sheet'      => 'Error: Nama sheet tidak valid. Mohon untuk memeriksa contoh file yang tersedia.',
         'import_rows'       => 'Error: Sheet ":sheet" memiliki :rows baris, tetapi hanya :limit yang dapat diimpor sekaligus. Mohon untuk membagi file tersebut.',
+        'throttle'          => 'Error: Terlalu banyak percobaan. Silakan coba lagi dalam :seconds detik.',
         'same_amount'       => 'Error: Jumlah total pembagian harus sama persis dengan :transaction total: :amount',
         'over_match'        => 'Error: :type tidak terhubung! Jumlah yang Anda masukkan tidak boleh melebihi total pembayaran: :amount',
     ],

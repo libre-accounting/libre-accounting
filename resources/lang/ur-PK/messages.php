@@ -22,6 +22,7 @@ return [
         'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'خرابی: شیٹ کا نام درست نہیں ہے. براہ مہربانی نمونہ فائل چیک کریں.',
         'import_rows'       => 'خرابی: شیٹ ":sheet" میں :rows قطاریں ہیں، لیکن ایک وقت میں صرف :limit درآمد کی جا سکتی ہیں۔ براہ مہربانی فائل کو تقسیم کریں.',
+        'throttle'          => 'خرابی: بہت زیادہ کوششیں۔ براہ مہربانی :seconds سیکنڈ بعد دوبارہ کوشش کریں.',
     ],
 
     'warning' => [
