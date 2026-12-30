@@ -40,8 +40,10 @@ class Document extends FormRequest
         // because '' is not a valid integer (MySQL/SQLite silently coerce it).
         $ignore_id = empty($id) ? 'NULL' : $id;
 
-        if ($this->files->get('company_logo')) {
-            $company_logo = 'mimes:' . config('filesystems.mimes') . '|between:0,' . config('filesystems.max_size') * 1024 . '|dimensions:max_width=1000,max_height=1000';
+        if ($this->file('setting.company_logo')) {
+            $company_logo = 'mimes:' . config('filesystems.mimes')
+                    . '|between:0,' . config('filesystems.max_size') * 1024
+                    . '|dimensions:max_width=' . config('filesystems.max_width') . ',max_height=' . config('filesystems.max_height');
         }
 
         if ($this->files->get('attachment')) {
@@ -86,7 +88,10 @@ class Document extends FormRequest
             'contact_id'            => 'required|integer',
             'contact_name'          => 'required|string',
             'category_id'           => 'required|integer',
-            'company_logo'          => $company_logo,
+            /**
+             * A new logo for the company, not only for this document. Empty removes the logo, so leave it out to keep it.
+             */
+            'setting.company_logo'  => $company_logo,
             'attachment.*'          => $attachment,
             'recurring_count'       => 'gte:0',
             'recurring_interval'    => 'exclude_unless:recurring_frequency,custom|gt:0',
@@ -218,12 +223,19 @@ class Document extends FormRequest
             }
         }
 
-        $messages['company_logo.dimensions'] = trans('validation.custom.invalid_dimension', [
+        $messages['setting.company_logo.dimensions'] = trans('validation.custom.invalid_dimension', [
             'attribute'     => Str::lower(trans('settings.company.logo')),
             'width'         => config('filesystems.max_width'),
             'height'        => config('filesystems.max_height'),
         ]);
 
         return $messages;
+    }
+
+    public function attributes()
+    {
+        return [
+            'setting.company_logo' => Str::lower(trans('settings.company.logo')),
+        ];
     }
 }

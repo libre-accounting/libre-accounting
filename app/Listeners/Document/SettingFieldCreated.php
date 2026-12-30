@@ -7,7 +7,6 @@ use App\Models\Common\Company;
 use App\Traits\Documents;
 use App\Traits\Uploads;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 
 class SettingFieldCreated
 {
@@ -38,12 +37,6 @@ class SettingFieldCreated
 
         foreach ($fields as $key => $value) {
             if ($key == 'company_logo') {
-                if (Arr::has($value, 'dropzone')) {
-                    continue;
-                }
-
-                setting()->set('company.logo', $value);
-
                 continue;
             }
 
@@ -52,29 +45,12 @@ class SettingFieldCreated
             setting()->set($real_key, $value);
         }
 
-        $files = $request->file('setting', []);
+        if ($file = $request->file('setting.company_logo')) {
+            $media = $this->getMedia($file, 'settings');
 
-        if ($files) {
-            $company = Company::find($document->company_id);
+            Company::find($document->company_id)->attachMedia($media, 'company.logo');
 
-            foreach ($files as $key => $value) {
-                // Upload attachment    
-                $media = $this->getMedia($value, 'settings');
-
-                $company->attachMedia($media, Str::snake($real_key));
-
-                $value = $media->id;
-
-                if ($key == 'company_logo') {
-                    setting()->set('company.logo', $value);
-
-                    continue;
-                }
-
-                $real_key = setting($this->getDocumentSettingKey($type, $key));
-
-                setting()->set($real_key, $value);
-            }
+            setting()->set('company.logo', $media->id);
         }
 
         // Save all settings

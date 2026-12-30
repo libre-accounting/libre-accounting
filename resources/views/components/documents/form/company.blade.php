@@ -34,7 +34,15 @@
         <div class="sm:col-span-2">
             @if (! $hideLogo)
                 <x-form.input.hidden name="company_logo" data-field="setting" />
-                <x-form.group.file name="company_logo" label="{{ trans('settings.company.logo') }}" :value="setting('company.logo')" not-required data-field="setting" />
+                <x-form.group.file
+                    name="company_logo"
+                    label="{{ trans('settings.company.logo') }}"
+                    :value="setting('company.logo')"
+                    not-required
+                    data-field="setting"
+                    v-error="form.errors.has('setting.company_logo')"
+                    v-error-message="form.errors.get('setting.company_logo')"
+                />
             @endif
         </div>
 

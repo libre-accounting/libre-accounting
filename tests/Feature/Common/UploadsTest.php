@@ -11,6 +11,7 @@ use App\Models\Common\Media;
 use App\Models\Document\Document;
 use App\Traits\Uploads;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\FeatureTestCase;
 
@@ -139,6 +140,52 @@ class UploadsTest extends FeatureTestCase
         $this->assertSoftDeleted($files[1]);
     }
 
+    public function testCompanyLogoShouldBeSavedWithAnInvoice(): void
+    {
+        $file = fn (string $name) => ['setting' => ['company_logo' => UploadedFile::fake()->image($name . '.png')]];
+
+        foreach (['invoices' => Document::factory()->invoice(), 'recurring-invoices' => Document::factory()->invoice()->recurring()] as $route => $factory) {
+            $request = $factory->items()->raw();
+            $invoices = DB::table('documents')->count();
+
+            $id = $this->post(route("$route.store"), $request + $file("$route-first"))->assertJson(['success' => true])->json('data.id');
+
+            $this->assertDatabaseCount('documents', $invoices + 1);
+            $this->assertCompanyLogo("$route-first");
+
+            // The form sends the details of a logo that stays, and an empty field without one
+            $save = fn (array $setting) => $this->patch(route("$route.update", $id), $request + $setting)->assertJson(['success' => true]);
+
+            $save(['setting' => ['company_logo' => ['id' => setting('company.logo'), 'dropzone' => 'edit']]]);
+            $this->assertCompanyLogo("$route-first");
+
+            $save($file("$route-second"));
+            $this->assertCompanyLogo("$route-second");
+
+            $save(['setting' => ['company_logo' => '']]);
+            $this->assertDatabaseMissing('settings', ['company_id' => $this->company->id, 'key' => 'company.logo']);
+        }
+    }
+
+    public function testCompanyLogoShouldBeCheckedBeforeTheInvoiceIsSaved(): void
+    {
+        $files = [
+            'The logo must be a file of type: pdf, jpeg, jpg, png.' => UploadedFile::fake()->create('logo.docx'),
+            'The logo dimensions must be max 1000 x 1000 px.' => UploadedFile::fake()->image('logo.png', 1001, 10),
+        ];
+
+        foreach ($files as $message => $file) {
+            $this->post(route('invoices.store'), Document::factory()->invoice()->items()->raw() + ['setting' => ['company_logo' => $file]], ['Accept' => 'application/json'])
+                ->assertJsonValidationErrors(['setting.company_logo' => $message]);
+        }
+
+        $this->assertDatabaseCount('documents', 0);
+        $this->assertDatabaseMissing('settings', ['company_id' => $this->company->id, 'key' => 'company.logo']);
+
+        // Shown under the field
+        $this->assertStringContainsString(e("form.errors.get('setting.company_logo')"), $this->get(route('invoices.create'))->getContent());
+    }
+
     protected function attach($model, string $tag): Media
     {
         $this->company->makeCurrent();
@@ -148,6 +195,14 @@ class UploadsTest extends FeatureTestCase
         $model->attachMedia($file, $tag);
 
         return $file;
+    }
+
+    protected function assertCompanyLogo(string $name): void
+    {
+        $logo = $this->company->fresh()->company_logo;
+
+        $this->assertSame($name, $logo->filename);
+        $this->assertDatabaseHas('settings', ['company_id' => $this->company->id, 'key' => 'company.logo', 'value' => $logo->id]);
     }
 
     protected function assertOpens(User $user, Media $file): void
