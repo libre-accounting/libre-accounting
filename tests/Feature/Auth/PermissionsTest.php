@@ -54,6 +54,8 @@ class PermissionsTest extends FeatureTestCase
         'Auth\Users@readOverdueInvoices',
         'Auth\Users@readUpcomingBills',
         'Common\BulkActions@action',
+        'Common\Uploads@download',
+        'Common\Uploads@get',
         'Common\Widgets@getData',
         'Modals\DocumentTransactions@create',
         'Modals\DocumentTransactions@store',
@@ -68,7 +70,7 @@ class PermissionsTest extends FeatureTestCase
         $unchecked = collect(Route::getRoutes()->getRoutes())
             ->filter(fn ($route) => str_starts_with($route->getActionName(), 'App\Http\Controllers\\')
                 && method_exists($route->getControllerClass(), $route->getActionMethod())
-                && array_intersect(['admin', 'wizard', 'preview'], $middleware = array_filter($route->gatherMiddleware(), 'is_string'))
+                && array_intersect(['admin', 'common', 'wizard', 'preview'], $middleware = array_filter($route->gatherMiddleware(), 'is_string'))
                 && ! preg_grep('/^permission:(?!read-admin-panel$)/', $middleware))
             ->map(fn ($route) => str_replace('App\Http\Controllers\\', '', $route->getActionName()))
             ->unique()

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Common;
 use App\Abstracts\Http\Controller;
 use App\Models\Common\Media;
 use App\Traits\Uploads as Helper;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
@@ -42,6 +43,8 @@ class Uploads extends Controller
             return response(null, 204);
         }
 
+        $this->checkOwner($media);
+
         return $this->streamMedia($media);
     }
 
@@ -57,6 +60,8 @@ class Uploads extends Controller
         if (!$this->getMediaPathOnStorage($media)) {
             return response(null, 204);
         }
+
+        $this->checkOwner($media);
 
         return $this->streamMedia($media, 'inline');
     }
@@ -135,7 +140,29 @@ class Uploads extends Controller
             abort(404);
         }
 
+        $this->checkOwner($media);
+
         return $this->streamMedia($media);
+    }
+
+    /**
+     * Exports and backups are for whoever made them, and customers have no files but their own.
+     */
+    protected function checkOwner(Media $media): void
+    {
+        $user = user();
+
+        if ($user->media()->whereKey($media->id)->exists()) {
+            return;
+        }
+
+        $private = DB::table('mediables')->where('media_id', $media->id)->whereIn('tag', ['export', 'company-backup'])->exists();
+
+        if (! $private && ($user->can('read-admin-panel') || $user->contact?->media()->whereKey($media->id)->exists())) {
+            return;
+        }
+
+        abort(403);
     }
 
     /**

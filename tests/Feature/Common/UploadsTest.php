@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Feature\Common;
+
+use App\Jobs\Common\CreateMediableForExport;
+use App\Models\Auth\User;
+use App\Models\Banking\Transaction;
+use App\Models\Common\Media;
+use App\Models\Document\Document;
+use App\Traits\Uploads;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\Feature\FeatureTestCase;
+
+class UploadsTest extends FeatureTestCase
+{
+    use Uploads;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The address IdentifyCompany gives the disk
+        Storage::fake('uploads', ['url' => url($this->company->id . '/uploads')]);
+
+        $this->loginAs();
+        $this->checkPermissions();
+    }
+
+    public function testBackupsAndExportsShouldBeForWhoeverMadeThem(): void
+    {
+        $this->get(route('companies.export', $this->company->id))->assertRedirect();
+
+        $this->company->makeCurrent();
+
+        file_put_contents(storage_path('app/temp/invoices.xlsx'), 'invoices');
+        dispatch_sync(new CreateMediableForExport($this->user, 'invoices.xlsx', 'Invoices'));
+
+        $user = $this->user->fresh();
+        $files = [$user->getMedia('company-backup')->sole(), $user->getMedia('export')->sole()];
+
+        $others = [$this->customer(), $this->createColleague('accountant'), $this->createColleague('manager')];
+
+        foreach ($files as $file) {
+            $this->assertOpens($this->user, $file);
+
+            foreach ($others as $other) {
+                $this->assertRefused($other, $file);
+            }
+        }
+    }
+
+    public function testCustomersShouldOpenTheirOwnFilesOnly(): void
+    {
+        $customer = $this->customer();
+
+        $picture = $this->attach($customer, 'picture');
+        $logo = $this->attach($customer->contact, 'logo');
+
+        $payment = Transaction::factory()->income()->create(['contact_id' => $customer->contact->id]);
+
+        // The files their own pages show
+        $this->loginAs($customer)->get(route('portal.payments.show', $payment->id))
+            ->assertOk()
+            ->assertSee(route('uploads.get', $picture->id))
+            ->assertSee(route('uploads.get', $logo->id));
+
+        $this->assertOpens($customer, $picture);
+        $this->assertOpens($customer, $logo);
+
+        $this->assertRefused($customer, $this->attach($this->user, 'picture'));
+        $this->assertRefused($customer, $this->attach($this->company, 'company_logo'));
+        $this->assertRefused($customer, $this->attach(Document::factory()->bill()->create(), 'attachment'));
+    }
+
+    public function testReadersShouldOpenTheFilesOnTheirPages(): void
+    {
+        $reader = $this->createColleague('accountant');
+
+        $this->assertOpens($reader, $this->attach($this->user, 'picture'));
+        $this->assertOpens($reader, $this->attach($this->customer()->contact, 'logo'));
+        $this->assertOpens($reader, $this->attach(Document::factory()->invoice()->create(), 'attachment'));
+    }
+
+    protected function customer(): User
+    {
+        return User::where('email', 'customer@company.com')->sole();
+    }
+
+    protected function attach($model, string $tag): Media
+    {
+        $this->company->makeCurrent();
+
+        $file = $this->getMedia(UploadedFile::fake()->image($tag . '.jpg'), $tag);
+
+        $model->attachMedia($file, $tag);
+
+        return $file;
+    }
+
+    protected function assertOpens(User $user, Media $file): void
+    {
+        foreach (['get', 'download'] as $link) {
+            $this->loginAs($user)->get(route("uploads.$link", $file->id))->assertOk()->assertDownload($file->basename);
+        }
+    }
+
+    protected function assertRefused(User $user, Media $file): void
+    {
+        foreach (['get', 'download', 'inline'] as $link) {
+            $this->loginAs($user)->get(route("uploads.$link", $file->id))->assertForbidden();
+        }
+    }
+}
