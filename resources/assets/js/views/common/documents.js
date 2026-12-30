@@ -7,7 +7,7 @@ require('./../../bootstrap');
 import Vue from 'vue';
 
 import DashboardPlugin from './../../plugins/dashboard-plugin';
-import { addDays, format } from 'date-fns';
+import { addDays, format, parseISO } from 'date-fns';
 import { setPromiseTimeout, getQueryVariable } from './../../plugins/functions';
 
 import Global from './../../mixins/global';
@@ -718,10 +718,19 @@ const app = new Vue({
         },
 
         onChangeRecurringDate() {
-            let started_at = new Date(this.form.recurring_started_at);
-            let due_at = format(addDays(started_at, this.form.payment_terms), 'yyyy-MM-dd hh:mm:ss');
+            let started_at = this.form.recurring_started_at;
 
-            this.form.due_at = due_at;
+            // The start date has been cleared
+            if (! started_at) {
+                return;
+            }
+
+            // The time of day, if there is one, stays the same, so only the day is calculated
+            let started_on = started_at.substring(0, 10);
+            let due_on = format(addDays(parseISO(started_on), this.form.payment_terms), 'yyyy-MM-dd');
+
+            this.form.issued_at = started_at;
+            this.form.due_at = started_at.replace(started_on, due_on);
         },
 
         onSubmitViaSendEmail() {
