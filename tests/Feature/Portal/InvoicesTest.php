@@ -63,6 +63,36 @@ class InvoicesTest extends FeatureTestCase
         $this->loginAs()->assertPages(200, 'preview', $draft);
     }
 
+    public function testCustomersShouldPayOnlyInvoicesThatTheyCanOpen(): void
+    {
+        $customer = $this->customer();
+        $payment = ['payment_method' => 'offline-payments.cash.1', 'type' => 'income'];
+
+        $invoices = [
+            $this->createInvoice('draft', $customer->contact),
+            $this->createInvoice('sent', Contact::factory()->customer()->enabled()->create()),
+        ];
+
+        $this->loginAs($customer);
+
+        foreach ($invoices as $invoice) {
+            $this->get(route('portal.offline-payments.invoices.show', [$invoice->id] + $payment))->assertForbidden();
+            $this->get(route('portal.paypal-standard.invoices.show', $invoice->id))->assertForbidden();
+            $this->post(route('portal.offline-payments.invoices.confirm', $invoice->id), $payment)->assertForbidden();
+        }
+
+        $this->assertDatabaseEmpty('transactions');
+
+        // A shared link takes payments from whoever has it
+        $this->actingAsGuest();
+
+        foreach ($invoices as $invoice) {
+            $this->post(URL::signedRoute('signed.offline-payments.invoices.confirm', [$invoice->id]), $payment)->assertOk();
+
+            $this->assertSame('paid', $invoice->fresh()->status);
+        }
+    }
+
     protected function createInvoice(string $status, Contact $contact): Document
     {
         return $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->raw([

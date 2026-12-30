@@ -4,6 +4,7 @@ namespace App\Abstracts\Http;
 
 use App\Events\Document\PaymentReceived;
 use App\Http\Requests\Portal\InvoicePayment as PaymentRequest;
+use App\Http\Requests\Portal\InvoiceShow;
 use App\Models\Document\Document;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\URL;
@@ -28,6 +29,11 @@ abstract class PaymentController extends BaseController
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
+            // Resolving it checks that the customer can open the invoice. A shared link takes payments from anybody
+            if ($request->route('invoice') && $request->isPortal(company_id())) {
+                app(InvoiceShow::class);
+            }
+
             $this->setting = setting($this->alias);
             $this->setting['code'] = $this->alias;
             $this->setting['language'] = app()->getLocale();
