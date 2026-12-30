@@ -45,6 +45,11 @@ class Customers extends BulkAction
         ],
     ];
 
+    public function enable($request)
+    {
+        $this->enableContacts($request);
+    }
+
     public function disable($request)
     {
         $this->disableContacts($request);

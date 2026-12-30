@@ -163,6 +163,14 @@ abstract class BulkAction
         }
     }
 
+    public function enableContacts($request)
+    {
+        // The job lets them sign in again too
+        foreach ($this->getSelectedRecords($request, 'user') as $contact) {
+            $this->dispatch(new UpdateContact($contact, ['enabled' => 1]));
+        }
+    }
+
     public function disableContacts($request)
     {
         $contacts = $this->getSelectedRecords($request, 'user');

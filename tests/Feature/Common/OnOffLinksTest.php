@@ -74,6 +74,21 @@ class OnOffLinksTest extends FeatureTestCase
         }
     }
 
+    public function testCustomersShouldSignInAgainOnceTheyAreSwitchedOn(): void
+    {
+        $this->loginAs();
+
+        $customer = $this->customer();
+
+        foreach (['link', 'bulk', 'api'] as $way) {
+            foreach (['disable' => false, 'enable' => true] as $action => $enabled) {
+                $this->switch($way, $action, $customer->contact, 'sales', 'customers', 'contacts');
+
+                $this->assertSame($enabled, (bool) $customer->fresh()->enabled, "$way, $action");
+            }
+        }
+    }
+
     public static function types(): array
     {
         return [
