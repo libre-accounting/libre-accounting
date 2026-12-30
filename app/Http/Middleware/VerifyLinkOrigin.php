@@ -58,6 +58,16 @@ class VerifyLinkOrigin
             return false;
         }
 
+        // The page that refuses a link has the link's own address, and whatever it loads may be redirected back to it
+        if ($referer && rtrim(Str::before(Str::after($referer, '://'), '?'), '/') === Str::after($request->url(), '://')) {
+            return false;
+        }
+
+        // Nobody clicks on a picture's or a script's address
+        if (! in_array($request->header('Sec-Fetch-Dest', 'document'), ['document', 'empty'])) {
+            return false;
+        }
+
         // Browsers send Sec-Fetch-Site only over https, and any page can hold back the Referer, so one of them is needed
         return $site ? $site === 'same-origin' : (bool) $referer;
     }

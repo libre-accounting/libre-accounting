@@ -8,6 +8,7 @@ use App\Models\Document\Document;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\Finder\Finder;
 use Tests\Feature\FeatureTestCase;
 
 class LinkOriginTest extends FeatureTestCase
@@ -128,11 +129,52 @@ class LinkOriginTest extends FeatureTestCase
             [403, 'none', null],
             // An old service worker in Firefox
             [403, 'same-origin', 'https://example.com/'],
-        ] as [$status, $site, $referer]) {
-            $response = $this->get($link, array_filter(['Sec-Fetch-Site' => $site, 'Referer' => $referer]));
+            // The page that refused the link is at the same address. What it loads can be redirected back there
+            [403, 'same-origin', $link],
+            [403, 'same-origin', $link, 'image'],
+            [403, null, $link],
+            [403, null, $link . '/?again=1'],
+            // A picture that somebody put on one of the app's pages
+            [403, 'same-origin', $own, 'image'],
+            [403, 'same-origin', null, 'image'],
+            [200, 'same-origin', $own, 'document'],
+            [200, 'same-origin', $own, 'empty'],
+        ] as $case) {
+            [$status, $site, $referer, $dest] = $case + [3 => null];
 
-            $this->assertSame($status, $response->status(), "$site, $referer");
+            $response = $this->get($link, array_filter(['Sec-Fetch-Site' => $site, 'Referer' => $referer, 'Sec-Fetch-Dest' => $dest]));
+
+            $this->assertSame($status, $response->status(), "$site, $referer, $dest");
         }
+    }
+
+    public function testMissingFilesShouldNotSendTheBrowserBack(): void
+    {
+        $this->withExceptionHandling();
+        config(['app.debug' => false]);
+
+        $page = route('login');
+
+        foreach (['image/avif,image/webp,image/*,*/*;q=0.8', 'text/css,*/*;q=0.1', '*/*'] as $accept) {
+            $this->get('public/img/missing.png', ['Accept' => $accept, 'Referer' => $page])->assertNotFound();
+        }
+
+        // A link that leads nowhere
+        $this->get('public/img/missing.png', ['Accept' => 'text/html,*/*;q=0.8', 'Referer' => $page])->assertRedirect($page);
+    }
+
+    public function testPagesShouldNameOnlyPicturesThatExist(): void
+    {
+        $views = Finder::create()->files()->name('*.blade.php')->in(resource_path('views'));
+
+        $pictures = collect($views)->flatMap(function ($view) {
+            preg_match_all('#asset\(\s*[\'"](public/img/[^\'"$]+)[\'"]\s*\)#', $view->getContents(), $matches);
+
+            return $matches[1];
+        })->unique();
+
+        $this->assertNotEmpty($pictures);
+        $this->assertEmpty($pictures->reject(fn ($picture) => is_file(base_path($picture))));
     }
 
     public function testServiceWorkerShouldLeaveRequestsToTheBrowser(): void

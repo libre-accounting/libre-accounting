@@ -136,6 +136,11 @@ class Handler extends ExceptionHandler
                 ], 404);
             }
 
+            // A missing picture or script. Sending the browser back would open the whole page once more
+            if (! in_array('text/html', $request->getAcceptableContentTypes())) {
+                return response(trans('errors.header.404'), 404);
+            }
+
             flash(trans('errors.body.page_not_found'))->error()->important();
 
             // normal 404 view page feedback
