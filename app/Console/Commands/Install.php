@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Common\Company;
 use App\Utilities\Installer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -81,13 +82,18 @@ class Install extends Command
             return self::CMD_ERROR;
         }
 
-        DB::transaction(function () {
-            $this->line('Creating company');
-            Installer::createCompany($this->company_name, $this->company_email, $this->locale);
+        // A Docker container that was set up does its setup again whenever it restarts
+        if (Company::exists()) {
+            $this->line('Keeping the company and the admin that exist already');
+        } else {
+            DB::transaction(function () {
+                $this->line('Creating company');
+                Installer::createCompany($this->company_name, $this->company_email, $this->locale);
 
-            $this->line('Creating admin');
-            Installer::createUser($this->admin_email, $this->admin_password, $this->locale);
-        });
+                $this->line('Creating admin');
+                Installer::createUser($this->admin_email, $this->admin_password, $this->locale);
+            });
+        }
 
         $this->line('Applying the final touches');
         Installer::finalTouches();

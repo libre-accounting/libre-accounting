@@ -17,8 +17,8 @@ metadata:
     # Failed jobs are kept for kubectl logs and replaced on the next attempt.
     helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
 spec:
-  # "php artisan install" is NOT idempotent (it seeds the first company and
-  # admin user) — never auto-retry a partial failure.
+  # Before 3.7.4 every further "php artisan install" added another company and
+  # admin user — never auto-retry a partial failure.
   backoffLimit: 0
   activeDeadlineSeconds: 600
   template:

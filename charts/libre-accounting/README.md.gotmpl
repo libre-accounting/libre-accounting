@@ -78,7 +78,8 @@ Installing from a source checkout instead: `helm install libre-accounting ./char
 ## The setup job (first install)
 
 `php artisan install` seeds the schema, the first company and the admin user.
-It is **not idempotent**, so the chart runs it as an opt-in `pre-install` hook:
+Before 3.7.4 every further run added another company and admin, so the chart
+runs it as an opt-in `pre-install` hook:
 
 - `setup.enabled=true` **only on the very first `helm install`**. It has no
   effect on `helm upgrade` (Helm never re-runs pre-install hooks), but keep it

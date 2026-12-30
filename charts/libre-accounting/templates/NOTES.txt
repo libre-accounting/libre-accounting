@@ -6,9 +6,9 @@ Libre Accounting {{ .Chart.AppVersion }} has been deployed.
 
 First install: a pre-install Job created the database schema, the company
 "{{ .Values.setup.companyName }}" and the admin user {{ .Values.setup.adminEmail }}.
-IMPORTANT: set setup.enabled=false for all future upgrades — the installer is
-not idempotent and must never run twice (under ArgoCD it would re-run on
-every sync).
+IMPORTANT: set setup.enabled=false for all future upgrades. Under ArgoCD the
+setup would re-run on every sync, and before 3.7.4 every further run added
+another company and admin user.
 {{- else if .Release.IsInstall }}
 
 NOTE: setup.enabled is false, so the database schema was NOT initialized by

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Common;
 
+use App\Models\Auth\User;
+use App\Models\Common\Company;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -14,11 +17,42 @@ class InstallerTest extends TestCase
     {
         unset($_SERVER['APP_KEY'], $_SERVER['APP_INSTALLED']);
 
+        // The installer changes the default connection, and the open transaction is on the one from before
+        config(['database.default' => env('DB_CONNECTION')]);
+
         // Only the links go, never what they point to
         array_map('unlink', [...glob($this->root . '/*'), $this->root . '/.env']);
         rmdir($this->root);
 
         parent::tearDown();
+    }
+
+    public function testSetupShouldKeepWhatExistsWhenItRunsAgain()
+    {
+        $this->useOwnEnvFile();
+
+        $setup = [
+            '--db-connection' => 'sqlite',
+            '--db-name' => $this->root . '/test.sqlite',
+            '--db-prefix' => 'asd_',
+            '--admin-email' => 'admin@example.com',
+            '--admin-password' => Str::random(),
+            '--no-interaction' => true,
+        ];
+
+        Notification::fake();
+
+        $this->artisan('install', $setup)->assertSuccessful();
+
+        $env = File::get(base_path('.env'));
+
+        $this->assertMatchesRegularExpression('/^APP_KEY=base64:.{44}$/m', $env);
+
+        $this->artisan('install', $setup)->assertSuccessful();
+
+        $this->assertSame($env, File::get(base_path('.env')));
+        $this->assertSame(1, Company::count());
+        $this->assertSame(1, User::count());
     }
 
     public function testWebInstallerShouldStartWithoutAKeyAndWriteOne()

@@ -71,7 +71,8 @@ Installing from a source checkout instead: `helm install libre-accounting ./char
 ## The setup job (first install)
 
 `php artisan install` seeds the schema, the first company and the admin user.
-It is **not idempotent**, so the chart runs it as an opt-in `pre-install` hook:
+Before 3.7.4 every further run added another company and admin, so the chart
+runs it as an opt-in `pre-install` hook:
 
 - `setup.enabled=true` **only on the very first `helm install`**. It has no
   effect on `helm upgrade` (Helm never re-runs pre-install hooks), but keep it
@@ -253,7 +254,7 @@ Delete them explicitly if you really want everything gone.
 | setup.companyEmail | string | `setup.adminEmail` | Email of the first company. |
 | setup.companyName | string | `"My Company"` | Name of the first company. |
 | setup.dbWaitTimeoutSeconds | int | `120` | How long the install/migrate jobs wait for the database. |
-| setup.enabled | bool | `false` | One-time first install: creates the schema, the first company and the admin user via a pre-install hook Job. Enable ONLY on the very first `helm install` — the installer is not idempotent. Keep disabled under ArgoCD after the first sync (PreSync would re-run it). |
+| setup.enabled | bool | `false` | One-time first install: creates the schema, the first company and the admin user via a pre-install hook Job. Enable ONLY on the very first `helm install` — before 3.7.4 every further run added another company and admin. Keep disabled under ArgoCD after the first sync (PreSync would re-run it). |
 | setup.existingSecret | string | `""` | Name of an existing Secret holding the admin password. |
 | setup.secretKeys.adminPassword | string | `"admin-password"` | Key inside `setup.existingSecret` that holds the admin password. |
 | web.affinity | object | `{}` | Affinity for web pods. |

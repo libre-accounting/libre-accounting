@@ -337,8 +337,9 @@ httpRoute:
 setup:
   # -- One-time first install: creates the schema, the first company and the
   # admin user via a pre-install hook Job. Enable ONLY on the very first
-  # `helm install` — the installer is not idempotent. Keep disabled under
-  # ArgoCD after the first sync (PreSync would re-run it).
+  # `helm install` — before 3.7.4 every further run added another company and
+  # admin. Keep disabled under ArgoCD after the first sync (PreSync would
+  # re-run it).
   enabled: false
   # -- Name of the first company.
   companyName: My Company
