@@ -28,12 +28,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Feature\FeatureTestCase;
 
 class DocumentReimportTest extends FeatureTestCase
 {
+    protected const TYPES = [
+        'invoice'           => 'Sales\Invoices\Invoices',
+        'bill'              => 'Purchases\Bills\Bills',
+        'invoice-recurring' => 'Sales\RecurringInvoices\RecurringInvoices',
+        'bill-recurring'    => 'Purchases\RecurringBills\RecurringBills',
+    ];
+
     public function testExportedDocumentsShouldComeBackTheSame()
     {
         Storage::fake('uploads');
@@ -72,12 +80,7 @@ class DocumentReimportTest extends FeatureTestCase
             ]], range(1, 30)),
         ];
 
-        foreach ([
-            'invoice'           => 'Sales\Invoices\Invoices',
-            'bill'              => 'Purchases\Bills\Bills',
-            'invoice-recurring' => 'Sales\RecurringInvoices\RecurringInvoices',
-            'bill-recurring'    => 'Purchases\RecurringBills\RecurringBills',
-        ] as $type => $class) {
+        foreach (static::TYPES as $type => $class) {
             $ids = array_map(fn ($lines) => $this->createDocument($type, $lines, [
                 'title'         => 'Title',
                 'subheading'    => 'Subheading',
@@ -337,6 +340,61 @@ class DocumentReimportTest extends FeatureTestCase
         $this->assertNotSame($id, $import->getTaxId(['tax_rate' => 21]));
         $this->assertNull($import->getTaxId(['tax_rate' => null]));
         $this->assertNull($import->getTaxId([]));
+    }
+
+    public function testTaxesShouldGoByTheirTypeWhereTheFileHasIt()
+    {
+        $this->loginAs();
+
+        $normal = $this->createTax('Income tax', 15);
+        $withholding = $this->createTax('Income tax', 15, 'withholding');
+
+        $import = new InvoiceItemTaxes();
+
+        foreach ([['tax_name' => 'Income tax', 'tax_rate' => 15], ['tax_rate' => 15]] as $row) {
+            $this->assertSame($normal, $import->getTaxId($row));
+            $this->assertSame($normal, $import->getTaxId($row + ['tax_type' => null]));
+            $this->assertSame($normal, $import->getTaxId($row + ['tax_type' => 'normal']));
+            $this->assertSame($withholding, $import->getTaxId($row + ['tax_type' => 'withholding']));
+        }
+
+        $this->expectException(ValidationException::class);
+
+        $import->getTaxId(['tax_rate' => 15, 'tax_type' => 'unknown']);
+    }
+
+    public function testTaxesThatTheCompanyDoesNotHaveShouldGetTheirType()
+    {
+        Storage::fake('uploads');
+
+        $this->loginAs();
+
+        $this->createTax('VAT', 15);
+
+        foreach (static::TYPES + ['item' => 'Common\Items'] as $type => $class) {
+            $tax = $this->createTax('Income tax', 15, 'withholding');
+
+            $item = Item::factory()->enabled()->create();
+            $item->taxes()->create(['company_id' => $this->company->id, 'tax_id' => $tax]);
+
+            $model = ($type == 'item') ? $item : $this->createDocument($type, [[$item, 1, 100, [$tax]]]);
+
+            $export = 'App\Exports\\' . $class;
+            Excel::store(new $export([$model->id]), $type . '.xlsx');
+
+            $model->delete();
+            Tax::whereKey($tax)->delete();
+
+            $import = 'App\Imports\\' . $class;
+            (new $import())->import($type . '.xlsx');
+
+            $created = Tax::withholding()->sole();
+
+            $this->assertEquals(['Income tax', 15], [$created->name, $created->rate], $type);
+            $this->assertEquals($created->id, DB::table(($type == 'item') ? 'item_taxes' : 'document_item_taxes')->latest('id')->value('tax_id'), $type);
+
+            $created->delete();
+        }
     }
 
     public function testLinesShouldGoByTheItemOnlyWhereTheFileHasNothingOfTheirOwn()

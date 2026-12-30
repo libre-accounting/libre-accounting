@@ -192,13 +192,14 @@ trait Import
         if (empty($id) && !empty($row['tax_name'])) {
             // Taxes with different rates can have the same name
             $id = Tax::name($row['tax_name'])
+                ->type($row['tax_type'] ?? null)
                 ->when($has_rate, fn ($query) => $query->rate($row['tax_rate']))
                 ->pluck('id')
                 ->first();
         }
 
         if (empty($id) && $has_rate) {
-            $id = $this->getTaxIdFromRate($row);
+            $id = $this->getTaxIdFromRate($row, !empty($row['tax_type']) ? $row['tax_type'] : 'normal');
         }
 
         return is_null($id) ? $id : (int) $id;

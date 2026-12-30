@@ -24,6 +24,7 @@ class RecurringBillItemTaxes extends Export
         $model->item_name = $model->item->name;
         $model->tax_name = $model->tax->name;
         $model->tax_rate = $model->tax->rate;
+        $model->tax_type = $model->tax->type;
 
         return parent::map($model);
     }
@@ -37,6 +38,7 @@ class RecurringBillItemTaxes extends Export
             'tax_name',
             'tax_rate',
             'amount',
+            'tax_type',
         ];
     }
 }
