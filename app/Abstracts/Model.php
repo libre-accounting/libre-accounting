@@ -154,7 +154,8 @@ abstract class Model extends Eloquent
 
         $search = $request->get('search');
 
-        $query->usingSearchString($search)->sortable($sort);
+        // The import needs the lines of a document in their order, and PostgreSQL returns them in any
+        $query->usingSearchString($search)->sortable($sort)->orderBy($this->qualifyColumn('id'));
 
         $page = (int) $request->get('page');
         $limit = (int) $request->get('limit', setting('default.list_limit', '25'));

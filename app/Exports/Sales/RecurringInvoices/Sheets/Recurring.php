@@ -30,6 +30,7 @@ class Recurring extends Export
             'status',
             'limit_by',
             'limit_count',
+            'limit_date',
             'auto_send',
         ];
     }

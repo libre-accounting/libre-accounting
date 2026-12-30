@@ -2,13 +2,18 @@
 
 namespace Tests\Feature\Commands;
 
+use App\Exports\Sales\RecurringInvoices\RecurringInvoices as Export;
+use App\Imports\Sales\RecurringInvoices\RecurringInvoices as Import;
 use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DeleteDocument;
 use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
 use App\Notifications\Sale\Invoice as InvoiceNotification;
 use App\Utilities\Date;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 use Tests\Feature\FeatureTestCase;
 
 class RecurringCheckTest extends FeatureTestCase
@@ -80,6 +85,37 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertDatabaseCount('documents', 1);
 
         Notification::assertNotSentTo($this->user, InvoiceNotification::class);
+    }
+
+    public function testItShouldNotCreateRecurringInvoicesAgainAfterImport(): void
+    {
+        Notification::fake();
+        Storage::fake('uploads');
+
+        $template = $this->dispatch(new CreateDocument($this->getInvoiceRequest('count')));
+
+        Date::setTestNow(Date::today()->subDays(2));
+
+        $this->artisan('recurring:check');
+
+        Date::setTestNow(Date::today()->addDay()->setHour(14));
+
+        $this->company->makeCurrent();
+
+        Excel::store(new Export([$template->id]), 'recurring-invoices.xlsx');
+
+        $this->dispatch(new DeleteDocument($template));
+
+        (new Import())->import('recurring-invoices.xlsx');
+
+        Date::setTestNow(Date::today()->addDay());
+
+        $this->artisan('recurring:check');
+
+        // The deleted and the imported template
+        $this->assertDatabaseCount('documents', $this->recurring_count + 2);
+
+        Notification::assertSentToTimes($this->user, InvoiceNotification::class, $this->recurring_count);
     }
 
     public function testItShouldCreateCorrectNumberOfRecurringExpensesByCount(): void

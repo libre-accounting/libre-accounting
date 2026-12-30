@@ -46,6 +46,9 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
 
     public function map($row): array
     {
+        // Take off the quote that Export::map() puts in front of texts that could be a formula
+        $row = array_map(fn ($value) => is_string($value) ? preg_replace("/^'(?=[=+\-@])/", '', $value) : $value, $row);
+
         $row['company_id'] = company_id();
 
         // created_by is equal to the owner id. Therefore, the value in export is owner email.

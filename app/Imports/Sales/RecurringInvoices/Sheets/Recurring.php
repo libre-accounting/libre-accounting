@@ -2,15 +2,16 @@
 
 namespace App\Imports\Sales\RecurringInvoices\Sheets;
 
+use App\Abstracts\Import;
 use App\Models\Document\Document;
 use App\Models\Common\Recurring as Model;
-use Modules\BackupRestore\Abstracts\Import;
 
 class Recurring extends Import
 {
     public function model(array $row)
     {
-        return new Model($row);
+        // The file has the schedules of all recurring invoices, also of those that aren't in it and still have theirs
+        return Model::firstOrNew(['recurable_type' => $row['recurable_type'], 'recurable_id' => $row['recurable_id']], $row);
     }
 
     public function map($row): array

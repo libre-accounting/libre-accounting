@@ -66,7 +66,10 @@ abstract class Export implements FromCollection, HasLocalePreference, ShouldAuto
             }
 
             // Prevent CSV injection https://security.stackexchange.com/a/190848
-            if (Str::startsWith($value, $evil_chars)) {
+            // A negative number can't be a formula, and the import needs it as a number
+            $is_negative_number = Str::startsWith($value, '-') && is_numeric($value);
+
+            if (Str::startsWith($value, $evil_chars) && ! $is_negative_number) {
                 $value = "'" . $value;
             }
 

@@ -21,6 +21,7 @@ class ItemTaxes extends Export
         }
 
         $model->item_name = $model->item->name;
+        $model->tax_name = $model->tax->name;
         $model->tax_rate = $model->tax->rate;
 
         return parent::map($model);
@@ -30,6 +31,7 @@ class ItemTaxes extends Export
     {
         return [
             'item_name',
+            'tax_name',
             'tax_rate',
         ];
     }

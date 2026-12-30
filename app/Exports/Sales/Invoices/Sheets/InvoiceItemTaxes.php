@@ -22,6 +22,7 @@ class InvoiceItemTaxes extends Export
 
         $model->invoice_number = $document->document_number;
         $model->item_name = $model->item->name;
+        $model->tax_name = $model->tax->name;
         $model->tax_rate = $model->tax->rate;
 
         return parent::map($model);
@@ -32,6 +33,8 @@ class InvoiceItemTaxes extends Export
         return [
             'invoice_number',
             'item_name',
+            'item_line',
+            'tax_name',
             'tax_rate',
             'amount',
         ];

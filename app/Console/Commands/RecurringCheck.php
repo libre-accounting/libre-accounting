@@ -254,6 +254,11 @@ class RecurringCheck extends Command
             return ! in_array($recurrence->getStart()->format('Y-m-d'), $created_schedules);
         });
 
+        // An imported template isn't linked to what it created before, so skip the days before the import
+        if (Str::endsWith($recur->created_from, '::import')) {
+            $schedules = $schedules->startsAfter($recur->created_at->startOfDay(), true);
+        }
+
         return $schedules;
     }
 

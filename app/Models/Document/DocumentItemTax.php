@@ -31,6 +31,17 @@ class DocumentItemTax extends Model
         return $this->belongsTo('App\Models\Setting\Tax')->withDefault(['name' => trans('general.na'), 'rate' => 0]);
     }
 
+    /**
+     * Get which of the document's lines with this item it belongs to, counted from 1.
+     */
+    public function getItemLineAttribute(): int
+    {
+        return $this->document->items()
+            ->where('id', '<=', $this->document_item_id)
+            ->whereHas('item', fn ($query) => $query->name($this->item->name))
+            ->count();
+    }
+
     public function scopeType(Builder $query, string $type)
     {
         return $query->where($this->qualifyColumn('type'), '=', $type);

@@ -4,9 +4,7 @@ namespace App\Imports\Sales\RecurringInvoices\Sheets;
 
 use App\Abstracts\Import;
 use App\Http\Requests\Document\DocumentItemTax as Request;
-use App\Models\Common\Item;
 use App\Models\Document\Document;
-use App\Models\Document\DocumentItem;
 use App\Models\Document\DocumentItemTax as Model;
 
 class RecurringInvoiceItemTaxes extends Import
@@ -33,19 +31,14 @@ class RecurringInvoiceItemTaxes extends Import
             ->pluck('id')
             ->first();
 
-        if (empty($row['document_item_id']) && !empty($row['item_name'])) {
-            $item_id = Item::name($row['item_name'])->pluck('id')->first();
-
-            $row['document_item_id'] = DocumentItem::where('type', '=', Document::INVOICE_RECURRING_TYPE)
-                ->where('item_id', $item_id)
-                ->pluck('id')
-                ->first();
-        }
-
         $row['tax_id'] = $this->getTaxId($row);
 
+        if (empty($row['document_item_id']) && !empty($row['item_name'])) {
+            $row['document_item_id'] = $this->getDocumentItemId($row);
+        }
+
         if (empty($row['name']) && !empty($row['item_name'])) {
-            $row['name'] = $row['item_name'];
+            $row['name'] = $row['tax_name'] ?? $row['item_name'];
         }
 
         $row['amount'] = (double) $row['amount'];

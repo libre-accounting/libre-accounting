@@ -17,7 +17,7 @@ class DocumentTotal extends FormRequest
             'type' => 'required|string',
             'document_id' => 'required|integer',
             'name' => 'required|string',
-            'amount' => 'required|amount',
+            'amount' => 'required|numeric',
             'sort_order' => 'required|integer',
         ];
     }

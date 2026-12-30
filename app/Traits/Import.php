@@ -20,6 +20,7 @@ use App\Models\Banking\Transaction;
 use App\Models\Common\Contact;
 use App\Models\Common\Item;
 use App\Models\Document\Document;
+use App\Models\Document\DocumentItem;
 use App\Models\Setting\Category;
 use App\Models\Setting\Currency;
 use App\Models\Setting\Tax;
@@ -187,15 +188,56 @@ trait Import
     {
         $id = isset($row['tax_id']) ? $row['tax_id'] : null;
 
+        // 0% is a rate too
+        $has_rate = isset($row['tax_rate']) && $row['tax_rate'] !== '';
+
         if (empty($id) && !empty($row['tax_name'])) {
-            $id = Tax::name($row['tax_name'])->pluck('id')->first();
+            // Taxes with different rates can have the same name
+            $id = Tax::name($row['tax_name'])
+                ->when($has_rate, fn ($query) => $query->rate($row['tax_rate']))
+                ->pluck('id')
+                ->first();
         }
 
-        if (empty($id) && !empty($row['tax_rate'])) {
+        if (empty($id) && $has_rate) {
             $id = $this->getTaxIdFromRate($row);
         }
 
         return is_null($id) ? $id : (int) $id;
+    }
+
+    /**
+     * Get the line that a tax row belongs to, as an item can be on several lines of a document.
+     */
+    public function getDocumentItemId($row)
+    {
+        $lines = DocumentItem::with('taxes.tax')
+            ->where('document_id', $row['document_id'])
+            ->whereHas('item', fn ($query) => $query->name($row['item_name']))
+            ->orderBy('id')
+            ->get();
+
+        if ($line = $lines->get((int) ($row['item_line'] ?? 0) - 1)) {
+            return $line->id;
+        }
+
+        // Older files and those made by hand don't say which line it is, but the rows follow the order of the lines: it's the
+        // first one whose taxes don't add up to its tax yet
+        $candidates = $lines->reject(fn ($line) => $line->taxes->contains('tax_id', $row['tax_id']));
+
+        $unfinished = $candidates->first(function ($line) use ($row) {
+            // A tax of zero doesn't show in the sum
+            if ($row['amount'] == 0 && $line->taxes->isEmpty()) {
+                return true;
+            }
+
+            $sum = $line->taxes->sum(fn ($tax) => $tax->tax->type == 'withholding' ? -$tax->amount : $tax->amount);
+
+            // Every tax is rounded on its own, so the sum can be a cent off for each
+            return round(abs($sum - $line->tax), 4) > 0.01 * $line->taxes->count();
+        });
+
+        return ($unfinished ?? $candidates->first() ?? $lines->first())?->id;
     }
 
     public function getAccountIdFromCurrency($row)

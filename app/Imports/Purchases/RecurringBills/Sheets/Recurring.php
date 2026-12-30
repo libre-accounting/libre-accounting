@@ -10,7 +10,8 @@ class Recurring extends Import
 {
     public function model(array $row)
     {
-        return new Model($row);
+        // The file has the schedules of all recurring bills, also of those that aren't in it and still have theirs
+        return Model::firstOrNew(['recurable_type' => $row['recurable_type'], 'recurable_id' => $row['recurable_id']], $row);
     }
 
     public function map($row): array
