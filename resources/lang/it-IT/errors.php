@@ -18,6 +18,7 @@ return [
         '403' => 'Non puoi accedere a questa pagina.',
         '404' => 'Non siamo riusciti a trovare la pagina che stavi cercando.',
         '500' => 'Ci adopereremo per porvi rimedio immediatamente.',
+        'link' => 'Questo link funziona solo all\'interno dell\'applicazione, quindi non è stato modificato nulla.',
     ],
 
 ];

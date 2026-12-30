@@ -19,5 +19,6 @@ return [
         '404'       => 'Vi fant ikke siden du lette etter.',
         '500'       => 'VI jobber med å ordne dette med en gang.',
         'record'    => 'Vi fant ikke den posten du så etter.',
+        'link'      => 'Denne lenken virker bare inne i appen, så ingenting ble endret.',
     ],
 ];

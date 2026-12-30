@@ -20,6 +20,7 @@ return [
         '500'       => 'Mēs nekavējoties strādāsim pie tā novēršanas.',
         'record'    => 'Mēs nevarējām atrast meklējamo ierakstu.',
         'amount'    => 'Šajā lapā ir norādītas nederīgas summas! Lūdzu, sazinieties ar sistēmas administratoru.',
+        'link'      => 'Šī saite darbojas tikai lietotnē, tāpēc nekas netika mainīts.',
     ],
 
 ];

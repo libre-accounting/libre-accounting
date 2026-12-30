@@ -20,6 +20,7 @@ return [
         '500'       => 'We will work on fixing that right away.',
         'record'    => 'We could not find the record you were looking for.',
         'amount'    => 'This page contains invalid amounts! Please, contact the system administrator.',
+        'link'      => 'This link only works inside the app, so nothing was changed.',
     ],
 
 ];

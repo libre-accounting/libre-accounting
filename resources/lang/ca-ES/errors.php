@@ -20,6 +20,7 @@ return [
         '500'       => 'Mirarem de resoldre-ho de seguida.',
         'record'    => 'No hem pogut trobar el registre que estàs cercant.',
         'amount'    => 'Aquesta pàgina conté preus incorrectes! Si us plau, consulta l\'administrador.',
+        'link'      => 'Aquest enllaç només funciona dins de l\'aplicació, així que no s\'ha canviat res.',
     ],
 
 ];

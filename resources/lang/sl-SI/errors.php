@@ -21,6 +21,7 @@ Ups! Prepovedan dostop',
         '500'       => 'To bomo popravili takoj.',
         'record'    => 'Iskani zapis ni bilo mogoče najti.',
         'amount'    => 'Ta stran vsebuje neveljavne zneske! Prosimo, kontaktirajte skrbnika sistema.',
+        'link'      => 'Ta povezava deluje samo znotraj aplikacije, zato se ni nič spremenilo.',
     ],
 
 ];

@@ -18,6 +18,7 @@ return [
         '403' => 'Anda tidak dibenarkan mengakses laman ini.',
         '404' => 'Kami tidak menemui laman yang dicari.',
         '500' => 'Kami akan perbaikinya dengan kadar segera.',
+        'link' => 'Pautan ini hanya berfungsi di dalam aplikasi, jadi tiada apa-apa yang diubah.',
     ],
 
 ];

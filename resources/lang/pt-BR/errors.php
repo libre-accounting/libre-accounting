@@ -20,6 +20,7 @@ return [
         '500'       => 'Nós vamos trabalhar para consertar isso o mais rápido possível.',
         'record'    => 'Não conseguimos encontrar a página que você está procurando.',
         'amount'    => 'Esta página contém valores inválidos! Por favor, entre em contato com o administrador do sistema.',
+        'link'      => 'Este link só funciona dentro do aplicativo, então nada foi alterado.',
     ],
 
 ];

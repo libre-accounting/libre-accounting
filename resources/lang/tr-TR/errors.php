@@ -20,6 +20,7 @@ return [
         '500'       => 'Bu sorunu gidermek için hemen işe başlıyoruz.',
         'record'    => 'Ulaşmaya çalıştığınız kaydı bulamadık.',
         'amount'    => 'Bu sayfa geçersiz tutarlar içeriyor! Lütfen sistem yöneticisine başvurun.',
+        'link'      => 'Bu bağlantı yalnızca uygulamanın içinde çalışır, bu yüzden hiçbir şey değiştirilmedi.',
     ],
 
 ];

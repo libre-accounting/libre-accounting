@@ -18,6 +18,7 @@ return [
         '403' => 'You can not access this page.',
         '404' => 'We could not find the page you were looking for.',
         '500' => 'We\'ll work on fixing this right away.',
+        'link' => 'This link only works inside the app, so nothing was changed.',
     ],
 
 ];

@@ -74,6 +74,7 @@ class Kernel extends HttpKernel
         ],
 
         'admin' => [
+            'link.origin',
             'web',
             'auth',
             'auth.disabled',
@@ -86,6 +87,7 @@ class Kernel extends HttpKernel
         ],
 
         'wizard' => [
+            'link.origin',
             'web',
             'auth',
             'auth.disabled',
@@ -177,6 +179,7 @@ class Kernel extends HttpKernel
         'date.format' => \App\Http\Middleware\DateFormat::class,
         'install.can' => \App\Http\Middleware\CanInstall::class,
         'install.redirect' => \App\Http\Middleware\RedirectIfNotInstalled::class,
+        'link.origin' => \App\Http\Middleware\VerifyLinkOrigin::class,
         'money' => \App\Http\Middleware\Money::class,
         'read.only' => \App\Http\Middleware\CheckForReadOnlyMode::class,
         'wizard.redirect' => \App\Http\Middleware\RedirectIfWizardNotCompleted::class,

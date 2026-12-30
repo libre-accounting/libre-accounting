@@ -19,5 +19,6 @@ return [
         '404'       => 'Emme löytäneet sivua, jota olit etsimässä.',
         '500'       => 'Teemme parhaamme korjataksemme sen pikimmiten.',
         'record'    => 'Emme löytäneet sivua, jota olit etsimässä.',
+        'link'      => 'Tämä linkki toimii vain sovelluksen sisällä, joten mitään ei muutettu.',
     ],
 ];

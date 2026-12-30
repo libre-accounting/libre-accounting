@@ -20,6 +20,7 @@ return [
         '500'       => 'Vi kommer att arbeta med att rätta till detta direkt.',
         'record'    => 'Vi kunde inte hitta registret du letade efter.',
         'amount'    => 'Denna sida innehåller ogiltiga belopp! Kontakta systemadministratören.',
+        'link'      => 'Den här länken fungerar bara inne i appen, så ingenting har ändrats.',
     ],
 
 ];

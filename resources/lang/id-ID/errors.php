@@ -20,6 +20,7 @@ return [
         '500'       => 'Kami akan segera memperbaikinya.',
         'record'    => 'Kami tidak dapat menemukan catatan yang Anda cari.',
         'amount'    => 'Halaman ini berisi jumlah yang tidak sah! Silakan hubungi administrator sistem.',
+        'link'      => 'Tautan ini hanya berfungsi di dalam aplikasi, jadi tidak ada yang diubah.',
     ],
 
 ];

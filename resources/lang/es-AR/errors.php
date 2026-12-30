@@ -20,6 +20,7 @@ return [
         '500'       => 'Trabajaremos para arreglarlo de inmediato.',
         'record'    => 'No pudimos encontrar el registro que estaba buscando.',
         'amount'    => '¡Esta página contiene cantidades no válidas! Por favor, póngase en contacto con el administrador del sistema.',
+        'link'      => 'Este enlace solo funciona dentro de la aplicación, así que no se cambió nada.',
     ],
 
 ];

@@ -19,5 +19,6 @@ return [
         '404'       => 'No pudimos encontrar la página que estaba buscando.',
         '500'       => 'Trabajaremos para arreglarlo de inmediato.',
         'record'    => 'No pudimos encontrar el registro que estaba buscando.',
+        'link'      => 'Este enlace solo funciona dentro de la aplicación, así que no se ha cambiado nada.',
     ],
 ];

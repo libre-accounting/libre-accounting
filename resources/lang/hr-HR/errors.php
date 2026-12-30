@@ -18,6 +18,7 @@ return [
         '403' => 'Ne možete pristupiti ovoj stranici.',
         '404' => 'Nismo mogli pronaći stranicu koju ste tražili.',
         '500' => 'Odmah ćemo raditi na tome da to popravimo.',
+        'link' => 'Ova poveznica radi samo unutar aplikacije, pa ništa nije promijenjeno.',
     ],
 
 ];

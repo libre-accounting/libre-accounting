@@ -18,6 +18,7 @@ return [
         '403' => 'Nem férhet hozzá ehhez az oldalhoz.',
         '404' => 'A keresett oldal nem található.',
         '500' => 'Dolgozunk azon, hogy ezt azonnal megjavítsuk.',
+        'link' => 'Ez a hivatkozás csak az alkalmazáson belül működik, ezért semmi sem változott.',
     ],
 
 ];

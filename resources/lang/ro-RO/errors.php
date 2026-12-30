@@ -20,6 +20,7 @@ return [
         '500'       => 'Vom lucra la remedierea acestui lucru imediat.',
         'record'    => 'Nu am putut găsi înregistrarea pe care o căutați.',
         'amount'    => 'Această pagină conține sume nevalide! Vă rugăm să contactați administratorul de sistem.',
+        'link'      => 'Acest link funcționează doar în interiorul aplicației, așa că nu s-a modificat nimic.',
     ],
 
 ];

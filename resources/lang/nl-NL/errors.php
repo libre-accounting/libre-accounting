@@ -20,6 +20,7 @@ return [
         '500'       => 'We gaan meteen opzoek naar een oplossing,',
         'record'    => 'We konden het record dat u zocht niet vinden.',
         'amount'    => 'Deze pagina bevat ongeldige bedragen! Neem contact op met de systeembeheerder.',
+        'link'      => 'Deze link werkt alleen binnen de app, dus er is niets gewijzigd.',
     ],
 
 ];

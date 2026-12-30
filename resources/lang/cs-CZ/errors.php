@@ -20,6 +20,7 @@ return [
         '500'       => 'Budeme neprodleně pracovat na nápravě.',
         'record'    => 'Nemohli jsme najít záznam, který hledáte.',
         'amount'    => 'Tato stránka obsahuje neplatné částky! Obraťte se na správce systému.',
+        'link'      => 'Tento odkaz funguje jen uvnitř aplikace, takže se nic nezměnilo.',
     ],
 
 ];

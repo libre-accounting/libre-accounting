@@ -18,6 +18,7 @@ return [
         '403' => 'Negalite matyti šio puslapio.',
         '404' => 'Negalėjome rasti puslapio kurio ieškojote.',
         '500' => 'Mes tuoj pat stengsimės tai sutvarkyti.',
+        'link' => 'Ši nuoroda veikia tik programos viduje, todėl niekas nebuvo pakeista.',
     ],
 
 ];

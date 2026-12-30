@@ -19,5 +19,6 @@ return [
         '404'       => 'Ne nuk mundëm të gjenim faqen që ju po kërkoni.',
         '500'       => 'Ne do të punojmë për rregullimin menjëherë.',
         'record'    => 'Ne nuk mundëm të gjenim të dhënat që ju po kërkoni.',
+        'link'      => 'Kjo lidhje funksionon vetëm brenda aplikacionit, prandaj asgjë nuk u ndryshua.',
     ],
 ];

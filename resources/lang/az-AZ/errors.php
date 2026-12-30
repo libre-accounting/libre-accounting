@@ -18,6 +18,7 @@ return [
         '403' => 'Bu səhifəyə giriş qadağandır.',
         '404' => 'Girməyə çalışdığınız səhifəni tapa bilmədik.',
         '500' => 'Bu nasazlığı aradan qaldırmaq üçün dərhal işə başlayırıq.',
+        'link' => 'Bu keçid yalnız tətbiqin daxilində işləyir, ona görə heç nə dəyişdirilmədi.',
     ],
 
 ];

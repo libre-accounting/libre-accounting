@@ -18,6 +18,7 @@ return [
         '403' => 'Siz ushbu sahifaga kira olmaysiz.',
         '404' => 'Siz qidirayotgan sahifani topa olmadik.',
         '500' => 'Biz buni darhol tuzatish ustida ishlaymiz.',
+        'link' => 'Bu havola faqat ilova ichida ishlaydi, shuning uchun hech narsa o\'zgartirilmadi.',
     ],
 
 ];

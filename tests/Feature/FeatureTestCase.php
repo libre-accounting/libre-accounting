@@ -34,6 +34,9 @@ abstract class FeatureTestCase extends TestCase
 
         // Disable debugbar
         config(['debugbar.enabled', false]);
+
+        // Links that change something only work from the app's own pages
+        $this->withHeader('Sec-Fetch-Site', 'same-origin');
     }
 
     /**

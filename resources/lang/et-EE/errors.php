@@ -19,5 +19,6 @@ return [
         '404'       => 'Soovitud lehte ei leitud.',
         '500'       => 'Tegeleme parandustöödega.',
         'record'    => 'Otsitavat kirjet ei leitud.',
+        'link'      => 'See link töötab ainult rakenduse sees, seega midagi ei muudetud.',
     ],
 ];

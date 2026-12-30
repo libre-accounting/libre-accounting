@@ -19,5 +19,6 @@ return [
         '404'       => 'Ne možemo da pronađemo stranu koju tražite.',
         '500'       => 'Radićemo na ispravci odmah.',
         'record'    => 'Ne možemo pronaći podatak koji tražite.',
+        'link'      => 'Ova veza radi samo unutar aplikacije, pa ništa nije promenjeno.',
     ],
 ];
