@@ -5,9 +5,11 @@ namespace App\Jobs\Common;
 use App\Abstracts\JobShouldQueue;
 use App\Models\Common\Media as MediaModel;
 use App\Notifications\Common\ExportCompleted;
+use App\Notifications\Common\ExportFailed;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use MediaUploader;
+use Throwable;
 
 class CreateMediableForExport extends JobShouldQueue
 {
@@ -46,6 +48,11 @@ class CreateMediableForExport extends JobShouldQueue
         $download_url = route('uploads.download', ['id' => $media->id, 'company_id' => company_id()]);
 
         $this->user->notify(new ExportCompleted($this->translation, $this->file_name, $download_url));
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        $this->user->notify(new ExportFailed($exception->getMessage()));
     }
 
     public function getQueuedMedia()

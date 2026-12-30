@@ -3,6 +3,7 @@
 namespace App\Utilities;
 
 use App\Jobs\Common\CreateMediableForExport;
+use App\Jobs\Common\ExportExcel;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -34,7 +35,7 @@ class Export
                     $file_name = config('excel.temporary_files.remote_prefix') . $file_name;
                 }
 
-                $class->queue($file_name, $disk)->allOnQueue('exports')->chain([
+                dispatch(new ExportExcel($class, $file_name, $disk, user(), request()->input()))->chain([
                     new CreateMediableForExport(user(), $file_name, $translation),
                 ]);
 
