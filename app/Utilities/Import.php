@@ -71,7 +71,7 @@ class Import
             $total_rows = count($rows[array_keys($sheets)[0]]);
         }
 
-        $class->queue($file)->onQueue('imports')->chain([
+        $class->queue($file)->allOnQueue('jobs')->chain([
             new NotifyUser(user(), new ImportCompleted($translation, $total_rows))
         ]);
     }

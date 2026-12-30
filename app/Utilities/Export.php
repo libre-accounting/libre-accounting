@@ -23,7 +23,8 @@ class Export
         config(['laravel-model-caching.enabled' => false]);
 
         try {
-            $file_name = Str::filename($translation) . '-' . time() . '.' . $extension;
+            // On a queue, the next export of the same second would replace the file before its user gets it
+            $file_name = Str::filename($translation) . '-' . (should_queue() ? uniqid() : time()) . '.' . $extension;
 
             if (should_queue()) {
                 $disk = 'temp';
@@ -33,7 +34,7 @@ class Export
                     $file_name = config('excel.temporary_files.remote_prefix') . $file_name;
                 }
 
-                $class->queue($file_name, $disk)->onQueue('exports')->chain([
+                $class->queue($file_name, $disk)->allOnQueue('exports')->chain([
                     new CreateMediableForExport(user(), $file_name, $translation),
                 ]);
 
