@@ -11,13 +11,16 @@ use App\Models\Document\Document;
 use App\Notifications\Common\ExportCompleted;
 use App\Notifications\Common\ExportFailed;
 use App\Notifications\Common\ImportCompleted;
+use App\Notifications\Common\ImportFailed;
 use App\Utilities\Export;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
 
 /**
@@ -148,11 +151,84 @@ class ExcelQueueTest extends FeatureTestCase
         $this->assertNotified(ImportCompleted::class, ['total_rows' => count($numbers)]);
     }
 
+    public function testAFailedImportShouldLeaveNothingBehindAndTellWhy()
+    {
+        Storage::fake('temp');
+
+        // The library makes its working copy in the same place
+        config(['excel.temporary_files.local_path' => Storage::disk('temp')->path('')]);
+
+        $this->user->update(['locale' => 'de-DE']);
+
+        // The import saves the customer, the item and the other sheets before it gets to the totals
+        $path = $this->saveSample('xlsx', fn ($book) => $book->getSheetByName('invoice_totals')->setCellValue('D2', 'text'));
+
+        $tables = ['contacts', 'items', 'documents', 'document_items', 'document_histories', 'document_totals'];
+
+        $before = array_map(fn ($table) => DB::table($table)->get(), $tables);
+
+        $this->import($path)->assertJson(['success' => true]);
+
+        $uploads = Storage::disk('temp')->allFiles();
+
+        $this->work(failures: 1);
+
+        $this->assertEquals($before, array_map(fn ($table) => DB::table($table)->get(), $tables));
+
+        $this->assertNotified(ImportFailed::class, [
+            'errors' => ['Fehler: amount muss eine Zahl sein. Spaltenname: amount. Zeilennummer: 2.'],
+        ]);
+
+        $this->assertCount(1, $uploads);
+        $this->assertEmpty(Storage::disk('temp')->allFiles());
+    }
+
+    #[DataProvider('getConnections')]
+    public function testItShouldImportTheOldFormatForTheUserWhoSentIt(string $connection)
+    {
+        Storage::fake('temp');
+
+        config(['queue.default' => $connection]);
+
+        $colleague = $this->createColleague();
+
+        $this->loginAs($colleague);
+
+        $this->import($this->saveSample('xls'))->assertJson(['success' => true]);
+
+        $this->work();
+
+        $this->assertSame($colleague->id, Document::invoice()->sole()->contact->created_by);
+        $this->assertEmpty(Storage::disk('temp')->allFiles());
+    }
+
+    public static function getConnections(): array
+    {
+        return [['sync'], ['database']];
+    }
+
     protected function import(string $path)
     {
-        return $this->post(route('invoices.import'), [
+        // Only one import a minute is allowed
+        return $this->withoutMiddleware(ThrottleRequests::class)->post(route('invoices.import'), [
             'import' => new UploadedFile($path, basename($path), null, null, true),
         ]);
+    }
+
+    /**
+     * Save the sample file for invoices in another format or with changes.
+     */
+    protected function saveSample(string $extension, ?callable $change = null): string
+    {
+        $book = IOFactory::load(public_path('files/import/invoices.xlsx'));
+
+        $change && $change($book);
+
+        $path = tempnam(sys_get_temp_dir(), 'import') . '.' . $extension;
+
+        IOFactory::createWriter($book, ucfirst($extension))->save($path);
+
+        return $path;
     }
 
     /**
@@ -216,6 +292,7 @@ class ExcelQueueTest extends FeatureTestCase
         $colleague->save();
 
         $colleague->companies()->attach($this->company->id);
+        $colleague->roles()->attach($this->user->roles);
 
         return $colleague;
     }

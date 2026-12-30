@@ -4,11 +4,13 @@ namespace App\Utilities;
 
 use App\Abstracts\Import as AbstractsImport;
 use App\Abstracts\ImportMultipleSheets;
-use App\Jobs\Auth\NotifyUser;
-use App\Notifications\Common\ImportCompleted;
+use App\Jobs\Common\ImportExcel;
 use Exception;
+use GeneaLabs\LaravelModelCaching\Cache\ModelCacheRepository;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\WithLimit;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Filters\ChunkReadFilter;
@@ -36,12 +38,12 @@ class Import
 
             $file = $request->file('import');
 
-            self::checkRows($class, $file);
+            $total_rows = self::countRows($class, $file);
 
             if ($should_queue) {
-                self::importQueue($class, $file, $translation);
+                self::importQueue($class, $file, $translation, $total_rows);
             } else {
-                $class->import($file);
+                self::importFile($class, $file);
             }
 
             $message = trans(
@@ -69,51 +71,70 @@ class Import
      *
      * @param AbstractsImport|ImportMultipleSheets $class
      */
-    protected static function importQueue($class, $file, string $translation): void
+    protected static function importQueue($class, UploadedFile $file, string $translation, int $total_rows): void
     {
-        $rows = $class->toArray($file);
+        $disk = config('excel.temporary_files.remote_disk') ?? 'temp';
 
-        $total_rows = 0;
+        $path = config('excel.temporary_files.remote_prefix') . Str::random(40) . '.' . $file->getClientOriginalExtension();
 
-        if (! empty($rows[0])) {
-            $total_rows = count($rows[0]);
-        } else if (! empty($sheets = $class->sheets())) {
-            $total_rows = count($rows[array_keys($sheets)[0]]);
-        }
+        $file->storeAs('', $path, $disk);
 
-        $class->queue($file)->allOnQueue('jobs')->chain([
-            new NotifyUser(user(), new ImportCompleted($translation, $total_rows))
-        ]);
+        dispatch(new ImportExcel($class, $path, $disk, user(), $translation, $total_rows));
     }
 
     /**
-     * Refuse a file with more rows than the library reads, as it leaves out the rest without a word.
+     * Import all of the file or nothing, as the sheets before an error would keep the numbers that the corrected file needs.
      *
      * @param AbstractsImport|ImportMultipleSheets $class
      */
-    protected static function checkRows($class, UploadedFile $file): void
+    public static function importFile($class, UploadedFile|string $file, ?string $disk = null): void
+    {
+        try {
+            DB::transaction(fn () => $class->import($file, $disk));
+        } catch (Throwable $e) {
+            // A cache that outlives the process would still find the rows that were rolled back
+            ModelCacheRepository::make()->invalidateAll();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Get the number of rows in the main sheet, and refuse a file that has a sheet with more rows than the library reads,
+     * as it leaves out the rest without a word.
+     *
+     * @param AbstractsImport|ImportMultipleSheets $class
+     */
+    protected static function countRows($class, UploadedFile $file): int
     {
         $sheets = $class instanceof WithMultipleSheets ? $class->sheets() : null;
 
         $reader = IOFactory::createReader(FileTypeDetector::detect($file));
 
-        foreach ($reader->listWorksheetInfo($file->getRealPath()) as $index => $info) {
-            $import = $sheets ? ($sheets[$info['worksheetName']] ?? $sheets[$index] ?? null) : $class;
+        $rows = [];
 
-            if (! $import instanceof WithLimit || $info['totalRows'] <= $import->limit()) {
+        foreach ($reader->listWorksheetInfo($file->getRealPath()) as $index => $info) {
+            $key = $sheets && isset($sheets[$info['worksheetName']]) ? $info['worksheetName'] : $index;
+
+            $import = $sheets ? ($sheets[$key] ?? null) : $class;
+
+            if (! $import instanceof WithLimit) {
                 continue;
             }
 
-            $last_row = self::getLastRow($reader, $file, $info['worksheetName'], $info['totalRows']);
+            // The first row has the headings
+            $rows[$key] = self::getLastRow($reader, $file, $info['worksheetName'], $info['totalRows']) - 1;
 
-            if ($last_row > $import->limit()) {
+            if ($rows[$key] >= $import->limit()) {
                 throw new Exception(trans('messages.error.import_rows', [
                     'sheet' => e($info['worksheetName']),
-                    'rows'  => $last_row - 1,
+                    'rows'  => $rows[$key],
                     'limit' => $import->limit() - 1,
                 ]));
             }
         }
+
+        return $sheets ? ($rows[array_key_first($sheets)] ?? 0) : array_sum($rows);
     }
 
     /**
@@ -145,16 +166,26 @@ class Import
             return $e->getMessage();
         }
 
-        foreach ($e->failures() as $failure) {
-            $message = trans('messages.error.import_column', [
-                'message'   => collect($failure->errors())->first(),
-                'column'    => $failure->attribute(),
-                'line'      => $failure->row(),
-            ]);
-
-            flash($message)->error()->important();
+        foreach (self::getErrors($e) as $error) {
+            flash($error)->error()->important();
         }
 
         return '';
+    }
+
+    /**
+     * Get the reasons why an import failed, in the words for the user.
+     */
+    public static function getErrors(Throwable $e): array
+    {
+        if (! $e instanceof ValidationException) {
+            return [$e->getMessage()];
+        }
+
+        return array_map(fn ($failure) => trans('messages.error.import_column', [
+            'message'   => collect($failure->errors())->first(),
+            'column'    => $failure->attribute(),
+            'line'      => $failure->row(),
+        ]), $e->failures());
     }
 }

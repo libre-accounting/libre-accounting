@@ -25,11 +25,14 @@ use App\Models\Common\Contact;
 use App\Models\Common\Item;
 use App\Models\Document\Document;
 use App\Models\Setting\Tax;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -435,6 +438,44 @@ class DocumentReimportTest extends FeatureTestCase
         }
     }
 
+    public function testAFailedImportShouldLeaveNothingBehind()
+    {
+        Storage::fake('uploads');
+
+        // As deployed, the tests turn it off
+        config(['laravel-model-caching.enabled' => true]);
+
+        $this->loginAs();
+
+        $item = Item::factory()->enabled()->create();
+        $tax = $this->createTax('VAT', 21);
+
+        // The import creates the item for the first line and finds it for the second
+        $invoice = $this->createDocument('invoice', [[$item, 1, 100, [$tax]], [$item, 2, 100, [$tax]]]);
+
+        Excel::store(new InvoicesExport([$invoice->id]), 'invoices.xlsx');
+
+        $this->dispatch(new DeleteDocument($invoice));
+        $this->dispatch(new DeleteItem($item));
+
+        $path = Storage::disk('uploads')->path('invoices.xlsx');
+
+        // The lines, taxes and histories come before the totals
+        $book = IOFactory::load($path);
+        $book->getSheetByName('invoice_totals')->setCellValue('D2', 'text');
+        IOFactory::createWriter($book, 'Xlsx')->save($path . '.wrong.xlsx');
+
+        $this->importInvoices($path . '.wrong.xlsx')->assertJson(['success' => false]);
+
+        foreach (['documents', 'document_items', 'document_item_taxes', 'document_histories', 'document_totals', 'items'] as $table) {
+            $this->assertSame(0, DB::table($table)->whereNull('deleted_at')->count(), $table);
+        }
+
+        $this->importInvoices($path)->assertJson(['success' => true]);
+
+        $this->assertEquals(array_fill(0, 2, Item::name($item->name)->sole()->id), Document::invoice()->sole()->items->pluck('item_id')->all());
+    }
+
     public function testLinesShouldGoByTheItemOnlyWhereTheFileHasNothingOfTheirOwn()
     {
         $this->loginAs();
@@ -530,6 +571,13 @@ class DocumentReimportTest extends FeatureTestCase
 
             return [$sheet->getTitle() => array_map(fn ($row) => array_combine($headings, $row), $rows)];
         })->all();
+    }
+
+    protected function importInvoices(string $path): TestResponse
+    {
+        // Only one import a minute is allowed
+        return $this->withoutMiddleware(ThrottleRequests::class)
+            ->post(route('invoices.import'), ['import' => new UploadedFile($path, 'invoices.xlsx', null, null, true)]);
     }
 
     protected function createTax(string $name, float $rate, string $type = 'normal'): int

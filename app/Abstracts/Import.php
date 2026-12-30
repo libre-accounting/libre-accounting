@@ -7,8 +7,6 @@ use App\Traits\Import as ImportHelper;
 use App\Traits\Sources;
 use App\Utilities\Date;
 use Carbon\Exceptions\InvalidFormatException;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -23,7 +21,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
-abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRows, WithChunkReading, WithHeadingRow, WithLimit, WithMapping, WithValidation, ToModel
+abstract class Import implements SkipsEmptyRows, WithChunkReading, WithHeadingRow, WithLimit, WithMapping, WithValidation, ToModel
 {
     use Importable, ImportHelper, Sources;
 
@@ -162,11 +160,6 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
         }
 
         return false;
-    }
-
-    public function preferredLocale()
-    {
-        return $this->user->locale;
     }
 
     protected function replaceForBatchRules(array $rules): array

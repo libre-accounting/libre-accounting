@@ -4,9 +4,11 @@ namespace App\Providers;
 
 use App\Interfaces\Utility\DocumentNumber as DocumentNumberInterface;
 use App\Interfaces\Utility\TransactionNumber as TransactionNumberInterface;
+use App\Utilities\ChunkReader;
 use App\Utilities\DocumentNumber;
 use App\Utilities\TransactionNumber;
 use Illuminate\Support\ServiceProvider;
+use Maatwebsite\Excel\ChunkReader as BaseChunkReader;
 
 class Binding extends ServiceProvider
 {
@@ -18,5 +20,6 @@ class Binding extends ServiceProvider
     public array $bindings = [
         DocumentNumberInterface::class => DocumentNumber::class,
         TransactionNumberInterface::class => TransactionNumber::class,
+        BaseChunkReader::class => ChunkReader::class,
     ];
 }

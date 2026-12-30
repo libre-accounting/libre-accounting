@@ -4,6 +4,9 @@ namespace Tests\Feature\Settings;
 
 use App\Jobs\Setting\CreateTax;
 use App\Models\Setting\Tax;
+use Illuminate\Http\UploadedFile;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Tests\Feature\FeatureTestCase;
 
 class TaxesTest extends FeatureTestCase
@@ -80,6 +83,29 @@ class TaxesTest extends FeatureTestCase
         $this->assertFlashLevel('success');
 
         $this->assertDatabaseHas('taxes', $request);
+    }
+
+    public function testItShouldCheckTheRowsAfterASecondCompoundTax()
+    {
+        Tax::factory()->enabled()->compound()->create();
+
+        $book = new Spreadsheet();
+
+        $book->getActiveSheet()->fromArray([
+            ['name', 'type', 'rate', 'enabled'],
+            ['Second', 'compound', 5, true],
+            ['Wrong', 'normal', 'text', true],
+        ]);
+
+        $path = tempnam(sys_get_temp_dir(), 'import');
+
+        IOFactory::createWriter($book, 'Xlsx')->save($path);
+
+        $this->loginAs()
+            ->post(route('taxes.import'), ['import' => new UploadedFile($path, 'taxes.xlsx', null, null, true)])
+            ->assertJson(['success' => false]);
+
+        $this->assertDatabaseCount('taxes', 1);
     }
 
     public function getRequest()

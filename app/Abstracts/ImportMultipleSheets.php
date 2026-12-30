@@ -2,12 +2,11 @@
 
 namespace App\Abstracts;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-abstract class ImportMultipleSheets implements ShouldQueue, WithChunkReading, WithMultipleSheets
+abstract class ImportMultipleSheets implements WithChunkReading, WithMultipleSheets
 {
     use Importable;
 
