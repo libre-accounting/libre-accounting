@@ -160,9 +160,11 @@ Shared rules:
 - Dates are `Y-m-d H:i:s`. A date with time `00:00:00` gets the current time
   of day added.
 - `enabled` is `1` or `0`.
-- Files go up as multipart. When updating a record that has files, list the
-  files to keep: `uploaded_attachment: [{"id": <media id>}]`. `la-update`
-  does this for you.
+- Files go up as multipart. An update that sends files replaces the ones the
+  record has, so list those to keep:
+  `uploaded_attachment: [{"id": <media id>}]`. `la-update` does this for you.
+  An update that doesn't mention files keeps them, and an empty field
+  (`attachment: ""`) removes them.
 
 **transactions**
 
@@ -224,7 +226,9 @@ Shared rules:
   `language` (customers: the language their invoices use, such as `de-DE`;
   `null` means the company's language).
 - `create_user: "true"` creates a client-portal user and emails an
-  invitation. Only send it when asked.
+  invitation. Only send it when asked. `user_id` in the response is that
+  user. It can't be set, and the contact's `name`, `email` and `enabled` are
+  passed on to it.
 - Delete is blocked while the contact has documents or transactions.
 
 **items**
@@ -368,3 +372,12 @@ Up to 3.7.0, `GET taxes/{id}` has no `type`, and also:
 | A PATCH on a document without `items` deletes its lines | send the lines back (`la-update` does) |
 | A line `discount` without `discount_type` is applied as a fixed amount | always send `discount_type` |
 | `search=type:customer` reaches vendors by id (and invoices reach bills) | check the `type` of what comes back |
+
+Up to 3.7.1 (the login page's HTML has the version, as in `?v=3.7.1`), also:
+
+| Symptom | Workaround |
+|---|---|
+| An update that doesn't list a record's files deletes them, except an item's picture | list them in `uploaded_attachment` or a contact's `uploaded_logo` (`la-update` does) |
+| `enable` and `disable` delete a contact's logo and a user's picture | for contacts, `la-update` with `{"enabled": 1}` or `{"enabled": 0}` |
+| `disable` and `enable` of a contact with a recurring template return 500 | the same |
+| `create_user` in a JSON body returns 500 | send it as multipart (`la-api -S create_user=true ...`) |

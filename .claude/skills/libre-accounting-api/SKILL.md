@@ -78,11 +78,11 @@ DELETE:
 4. After writing, GET the record again and confirm the result.
 
 Never edit with a hand-built PATCH: the API has no partial updates. A PATCH
-must carry every required field, and anything omitted is wiped or reset.
-Receipts are deleted, a contact's logo is deleted, recurring schedules are
-dropped, and an item's taxes are removed. On older servers a missing
-`enabled` also counts as "disable", and PUT fails unique checks against the
-record itself. `la-update` handles all of this and always uses PATCH.
+must carry every required field, and drops a recurring schedule that it
+omits. Older servers also delete receipts and logos (up to 3.7.1), remove an
+item's taxes, count a missing `enabled` as "disable", and fail PUT on unique
+checks against the record itself. `la-update` handles all of this and always
+uses PATCH.
 
 ## API rules that bite
 
