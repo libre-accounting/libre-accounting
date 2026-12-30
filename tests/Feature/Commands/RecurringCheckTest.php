@@ -358,6 +358,49 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertSame(Recurring::END_STATUS, $template->refresh()->recurring->status);
     }
 
+    #[DataProvider('changedSchedules')]
+    public function testARunningTemplateShouldFollowAChangedScheduleFromThatDay(array $change, array $created_later): void
+    {
+        $template = $this->createTemplate('invoice', $weekly = [
+            'recurring_frequency' => 'weekly',
+            'recurring_started_at' => Date::today()->subWeeks(3),
+            'recurring_limit_count' => 7,
+        ]);
+
+        $this->check();
+
+        $this->updateTemplate($template, $change + $weekly);
+
+        $this->checkForAWeek();
+
+        $this->assertSame([-21, -14, -7, 0, ...$created_later], $this->getCreatedDays($template));
+    }
+
+    public static function changedSchedules(): array
+    {
+        return [
+            'frequency' => [['recurring_frequency' => 'daily'], [1, 2, 3]],
+            'interval' => [['recurring_frequency' => 'custom', 'recurring_custom_frequency' => 'daily', 'recurring_interval' => 2], [1, 3, 5]],
+            'start' => [['recurring_started_at' => Date::today()->subDays(19)], [2]],
+        ];
+    }
+
+    public function testAnEditShouldNotSkipWhatIsStillMissing(): void
+    {
+        $template = $this->createTemplate('invoice');
+
+        $this->travelTo(Date::today()->subDays(5));
+        $this->check();
+        $this->travelBack();
+
+        // The form sends the current time with the same day
+        $this->updateTemplate($template, ['recurring_started_at' => $this->getRecurringData('count')['recurring_started_at']->setTime(14, 29, 5)]);
+
+        $this->check();
+
+        $this->assertCount($this->recurring_count, $this->getCreatedDates($template));
+    }
+
     /**
      * Created three, the last one four days ago.
      */

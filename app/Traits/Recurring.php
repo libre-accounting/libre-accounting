@@ -76,8 +76,14 @@ trait Recurring
         if ($recurring = $this->recurring()->first()) {
             $recurring->fill($data);
 
-            // From today, or the daily check would create everything it missed at once
-            if ($recurring->isDirty('status') || ($recurring->status == Model::COMPLETE_STATUS)) {
+            $restarted = $recurring->isDirty('status') || ($recurring->status == Model::COMPLETE_STATUS);
+
+            // The form sends the current time with the start date, so only the day counts
+            $rescheduled = $recurring->isDirty(['frequency', 'interval'])
+                || ! Date::parse($recurring->started_at)->isSameDay($recurring->getOriginal('started_at'));
+
+            // From today, or the daily check would create everything before it at once
+            if ($restarted || ($rescheduled && $this->children()->exists())) {
                 $recurring->resumed_at = Date::now();
             }
 
