@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Notifications\Common\ImportFailed;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Support\ServiceProvider as Provider;
 
 class Queue extends Provider
@@ -41,6 +42,13 @@ class Queue extends Provider
                 define('APP_RUNNING_IN_QUEUE', true);
             }
 
+            // A worker goes on for an hour, while other processes change what it has in memory
+            $is_worker = ! $event->job instanceof SyncJob;
+
+            if ($is_worker) {
+                app('cache')->forgetDriver('array');
+            }
+
             $payload = $event->job->payload();
 
             if (! array_key_exists('company_id', $payload)) {
@@ -55,7 +63,7 @@ class Queue extends Provider
                 throw new \Exception('Company not found. Payload: ' . json_encode($payload));
             }
 
-            $company->makeCurrent();
+            $company->makeCurrent($is_worker);
         });
 
         app('events')->listen(JobFailed::class, function ($event) {
