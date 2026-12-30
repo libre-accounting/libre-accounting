@@ -175,14 +175,14 @@ abstract class PaymentController extends BaseController
 
     public function dispatchPaidEvent($invoice, $request)
     {
-        $request['company_id'] = $invoice->company_id;
-        $request['account_id'] = setting($this->alias . '.account_id', setting('default.account'));
-        $request['amount'] = $invoice->amount;
-        $request['payment_method'] = $this->alias;
-        $request['reference'] = $this->getReference($invoice);
-        $request['type'] = 'income';
-
-        event(new PaymentReceived($invoice, $request));
+        event(new PaymentReceived($invoice, [
+            'company_id' => $invoice->company_id,
+            'account_id' => setting($this->alias . '.account_id', setting('default.account')),
+            'amount' => $invoice->amount,
+            'payment_method' => $this->alias,
+            'reference' => $this->getReference($invoice),
+            'type' => 'income',
+        ]));
     }
 
     public function setReference($invoice, $reference)

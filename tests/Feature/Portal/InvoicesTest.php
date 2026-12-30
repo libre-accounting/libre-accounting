@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Portal;
 
+use App\Abstracts\Http\PaymentController;
 use App\Jobs\Document\CreateDocument;
+use App\Models\Banking\Account;
 use App\Models\Common\Contact;
 use App\Models\Document\Document;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature\FeatureTestCase;
 
@@ -93,6 +96,53 @@ class InvoicesTest extends FeatureTestCase
         }
     }
 
+    public function testCustomersShouldChooseOnlyTheMethodOfTheirPayment(): void
+    {
+        $customer = $this->customer();
+        $foreign = $this->createInvoice('sent', Contact::factory()->customer()->enabled()->create());
+
+        $added = [
+            'type' => 'expense',
+            'number' => 'changed',
+            'account_id' => Account::factory()->enabled()->create()->id,
+            'paid_at' => '2020-01-01 00:00:00',
+            'amount' => 1,
+            'currency_code' => 'EUR',
+            'document_id' => $foreign->id,
+            'contact_id' => $foreign->contact_id,
+            'category_id' => $this->company->categories()->expense()->first()->id,
+            'description' => 'changed',
+            'reference' => 'changed',
+            'recurring_frequency' => 'daily',
+        ];
+
+        foreach (['portal', 'signed'] as $place) {
+            $invoice = $this->createInvoice('sent', $customer->contact);
+
+            $this->loginAs($customer)->post(
+                URL::signedRoute("$place.offline-payments.invoices.confirm", [$invoice->id]),
+                ['payment_method' => 'offline-payments.cash.1'] + $added,
+            )->assertOk();
+
+            $this->assertPaid($invoice, 'offline-payments.cash.1');
+        }
+
+        // Offline Payments passes on the request itself, the other modules call this
+        $controller = new class extends PaymentController {
+            public $alias = 'paypal-standard';
+        };
+
+        $invoice = $this->createInvoice('sent', $customer->contact);
+
+        $controller->setReference($invoice, 'from the gateway');
+        $controller->dispatchPaidEvent($invoice, new Request($added));
+
+        $this->assertPaid($invoice, 'paypal-standard', 'from the gateway');
+
+        $this->assertDatabaseCount('transactions', 3);
+        $this->assertDatabaseEmpty('recurring');
+    }
+
     protected function createInvoice(string $status, Contact $contact): Document
     {
         return $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->raw([
@@ -110,5 +160,28 @@ class InvoicesTest extends FeatureTestCase
 
             $this->assertSame($code, $response->status(), "$place $page, $invoice->status");
         }
+    }
+
+    protected function assertPaid(Document $invoice, string $method, string $reference = null): void
+    {
+        $this->assertSame('paid', $invoice->fresh()->status);
+
+        $payment = $invoice->transactions()->sole();
+
+        $this->assertNotSame('changed', $payment->number);
+        $this->assertTrue($payment->paid_at->isToday());
+        $this->assertEquals([
+            'type' => 'income',
+            'account_id' => setting('default.account'),
+            'amount' => $invoice->amount,
+            'currency_code' => $invoice->currency_code,
+            'contact_id' => $invoice->contact_id,
+            'category_id' => $invoice->category_id,
+            'description' => null,
+            'payment_method' => $method,
+            'reference' => $reference,
+        ], $payment->only([
+            'type', 'account_id', 'amount', 'currency_code', 'contact_id', 'category_id', 'description', 'payment_method', 'reference',
+        ]));
     }
 }
