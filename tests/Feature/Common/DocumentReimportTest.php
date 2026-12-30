@@ -164,6 +164,15 @@ class DocumentReimportTest extends FeatureTestCase
         }
     }
 
+    public function testExportsOfACompanyWithoutDocumentsShouldBeEmpty()
+    {
+        $this->loginAs();
+
+        foreach (['invoices', 'bills', 'recurring-invoices', 'recurring-bills'] as $route) {
+            $this->assertSame([], array_merge(...array_values($this->exportPage($route, []))), $route);
+        }
+    }
+
     public function testExportedPagesOfItemsShouldHaveTheirTaxesAndNoOthers()
     {
         $this->loginAs();

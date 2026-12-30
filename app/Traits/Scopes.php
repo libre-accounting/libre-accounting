@@ -35,7 +35,8 @@ trait Scopes
         $query = $builder->getQuery();
 
         foreach ((array) $query->wheres as $key => $where) {
-            if (empty($where) || empty($where['column'])) {
+            // It's an expression when whereHas() looks for the model of a morph relation that has no rows yet
+            if (! is_string($where['column'] ?? null)) {
                 continue;
             }
 
