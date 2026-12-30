@@ -139,6 +139,11 @@ class Installer
             File::move(base_path('.env.example'), base_path('.env'));
         }
 
+        // Another key would sign everybody out and break the links in emails that were sent
+        if (is_file(base_path('.env')) && preg_match('/^APP_KEY=\S/m', file_get_contents(base_path('.env')))) {
+            return;
+        }
+
         // Update .env file
         static::updateEnv([
             'APP_KEY' => 'base64:'.base64_encode(random_bytes(32)),

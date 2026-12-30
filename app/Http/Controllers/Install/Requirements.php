@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Install;
 
 use App\Utilities\Installer;
-use File;
 use Illuminate\Routing\Controller;
 
 class Requirements extends Controller
@@ -19,10 +18,8 @@ class Requirements extends Controller
         $requirements = Installer::checkServerRequirements();
 
         if (empty($requirements)) {
-            // Create the .env file
-            if (!File::exists(base_path('.env'))) {
-                Installer::createDefaultEnvFile();
-            }
+            // Create the .env file, or only its key
+            Installer::createDefaultEnvFile();
 
             redirect('install/language')->send();
         } else {

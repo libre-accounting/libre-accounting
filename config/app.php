@@ -134,7 +134,8 @@ return [
     |
     */
 
-    'key' => env('APP_KEY', 'JustAKeyForLibreAccountingInstallation'),
+    // The web installer has no key until its first page writes one. An installed app without a key has to fail.
+    'key' => env('APP_KEY') ?: (env('APP_INSTALLED') ? null : 'base64:' . base64_encode(random_bytes(32))),
 
     'cipher' => env('APP_CIPHER', 'AES-256-CBC'),
 
