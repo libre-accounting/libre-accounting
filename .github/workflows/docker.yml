@@ -124,7 +124,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: ${{ runner.temp }}/digests
-          pattern: digests-${{ steps.prep.outputs.slug }}-*
+          # with -linux, since fpm-* also matches fpm-alpine and every longer name
+          pattern: digests-${{ steps.prep.outputs.slug }}-linux-*
           merge-multiple: true
 
       - name: Set up Docker Buildx
