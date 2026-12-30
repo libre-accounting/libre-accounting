@@ -16,6 +16,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
+use PhpOffice\PhpSpreadsheet\RichText\RichText;
 use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
 abstract class Export implements FromCollection, HasLocalePreference, ShouldAutoSize, ShouldQueue, WithHeadings, WithMapping, WithTitle, WithStrictNullComparison
@@ -71,6 +72,11 @@ abstract class Export implements FromCollection, HasLocalePreference, ShouldAuto
 
             if (Str::startsWith($value, $evil_chars) && ! $is_negative_number) {
                 $value = "'" . $value;
+            }
+
+            // Texts that look like a number are written as one, which turns 2026.10 into 2026.1
+            if (is_string($value) && is_numeric($value) && (string) (float) $value !== $value) {
+                $value = tap(new RichText())->createText($value);
             }
 
             $map[] = $value;

@@ -5,12 +5,14 @@ namespace Tests\Feature\Common;
 use App\Abstracts\Export;
 use App\Abstracts\Import;
 use App\Exports\Common\Items as ItemsExport;
+use App\Exports\Sales\Invoices\Invoices as InvoicesExport;
 use App\Http\Requests\Document\Document as DocumentRequest;
 use App\Http\Requests\Document\DocumentItem as LineRequest;
 use App\Http\Requests\Document\DocumentTotal as TotalRequest;
 use App\Imports\Common\Items as ItemsImport;
 use App\Imports\Purchases\Bills\Sheets\Bills;
 use App\Imports\Purchases\RecurringBills\Sheets\RecurringBills;
+use App\Imports\Sales\Invoices\Invoices as InvoicesImport;
 use App\Imports\Sales\Invoices\Sheets\InvoiceItems;
 use App\Imports\Sales\Invoices\Sheets\InvoiceItemTaxes;
 use App\Imports\Sales\Invoices\Sheets\Invoices;
@@ -323,6 +325,42 @@ class DocumentReimportTest extends FeatureTestCase
 
         // Exports used to quote negative numbers too
         $this->assertSame('-30.5', $import->map(['value' => "'-30.5"])['value']);
+    }
+
+    public function testTextsThatLookLikeNumbersShouldStayTheSame()
+    {
+        Storage::fake('uploads');
+
+        $this->loginAs();
+
+        $vat = $this->createTax('VAT', 21);
+
+        foreach (['2026.1' => 10, '2026.10' => 20.5, '12E3' => 30] as $number => $price) {
+            $this->createDocument('invoice', [
+                [Item::factory()->enabled()->create(), 1, $price, [$vat], ['name' => '1.50', 'description' => '3.0']],
+            ], ['document_number' => $number, 'order_number' => '1234567890123456', 'title' => '0.10']);
+        }
+
+        $before = $this->storedDocuments('invoice');
+
+        $sheets = $this->exportPage('invoices', []);
+
+        // PostgreSQL returns some numbers as texts, but in the file they have to be numbers
+        foreach (['invoice_items' => 'quantity', 'invoice_item_taxes' => 'amount', 'invoice_totals' => 'amount'] as $sheet => $column) {
+            $this->assertNotEmpty($sheets[$sheet]);
+            $this->assertNotContains('string', array_map(fn ($row) => gettype($row[$column]), $sheets[$sheet]), $sheet);
+        }
+
+        $documents = Document::invoice()->get();
+
+        Excel::store(new InvoicesExport($documents->pluck('id')->all()), 'invoices.xlsx');
+
+        $documents->each(fn ($document) => $this->dispatch(new DeleteDocument($document)));
+
+        (new InvoicesImport())->import('invoices.xlsx');
+
+        $this->assertCount(3, $before);
+        $this->assertEquals($before, $this->storedDocuments('invoice'));
     }
 
     public function testFilesWithoutTheNameOfTheTaxShouldGoByItsRate()
