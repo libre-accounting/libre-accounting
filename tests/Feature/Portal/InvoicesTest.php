@@ -7,6 +7,7 @@ use App\Jobs\Document\CreateDocument;
 use App\Models\Banking\Account;
 use App\Models\Common\Contact;
 use App\Models\Document\Document;
+use App\Utilities\Modules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature\FeatureTestCase;
@@ -76,6 +77,7 @@ class InvoicesTest extends FeatureTestCase
             $this->createInvoice('sent', Contact::factory()->customer()->enabled()->create()),
         ];
 
+        $this->offerOfflinePayments();
         $this->loginAs($customer);
 
         foreach ($invoices as $invoice) {
@@ -116,6 +118,8 @@ class InvoicesTest extends FeatureTestCase
             'recurring_frequency' => 'daily',
         ];
 
+        $this->offerOfflinePayments();
+
         foreach (['portal', 'signed'] as $place) {
             $invoice = $this->createInvoice('sent', $customer->contact);
 
@@ -141,6 +145,54 @@ class InvoicesTest extends FeatureTestCase
 
         $this->assertDatabaseCount('transactions', 3);
         $this->assertDatabaseEmpty('recurring');
+    }
+
+    public function testCustomersShouldConfirmOfflinePaymentsOnlyWhereTheirPageOffersThem(): void
+    {
+        $contact = $this->customer()->contact;
+        $invoices = [];
+
+        foreach (['sent', 'partial', 'paid', 'cancelled'] as $status) {
+            $invoices[$status] = $this->createInvoice($status, $contact);
+        }
+
+        $confirm = function (Document $invoice, ?string $method) {
+            $codes = [];
+
+            foreach (['portal' => $this->customer(), 'signed' => null] as $place => $customer) {
+                $customer ? $this->loginAs($customer) : $this->actingAsGuest();
+
+                $url = URL::signedRoute("$place.offline-payments.invoices.confirm", [$invoice->id]);
+
+                $codes[] = $this->post($url, ['payment_method' => $method])->status();
+            }
+
+            return $codes;
+        };
+
+        // A new company offers none
+        $this->assertSame([403, 403], $confirm($invoices['sent'], 'offline-payments.cash.1'));
+
+        $this->offerOfflinePayments();
+
+        $this->assertSame([403, 403], $confirm($invoices['sent'], null));
+        $this->assertSame([403, 403], $confirm($invoices['sent'], 'offline-payments.other.9'));
+        $this->assertSame([403, 403], $confirm($invoices['paid'], 'offline-payments.cash.1'));
+        $this->assertSame([403, 403], $confirm($invoices['cancelled'], 'offline-payments.cash.1'));
+
+        $this->assertDatabaseEmpty('transactions');
+        $this->assertSame('cancelled', $invoices['cancelled']->fresh()->status);
+
+        // The second time it's paid already
+        $this->assertSame([200, 403], $confirm($invoices['sent'], 'offline-payments.cash.1'));
+        $this->assertSame([200, 403], $confirm($invoices['partial'], 'offline-payments.bank_transfer.2'));
+    }
+
+    protected function offerOfflinePayments(): void
+    {
+        setting()->set('offline-payments.methods', str_replace('"customer":"0"', '"customer":"1"', setting('offline-payments.methods')));
+
+        Modules::clearPaymentMethodsCache();
     }
 
     protected function createInvoice(string $status, Contact $contact): Document

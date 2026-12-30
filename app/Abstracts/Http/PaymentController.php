@@ -6,6 +6,7 @@ use App\Events\Document\PaymentReceived;
 use App\Http\Requests\Portal\InvoicePayment as PaymentRequest;
 use App\Http\Requests\Portal\InvoiceShow;
 use App\Models\Document\Document;
+use App\Utilities\Modules;
 use Illuminate\Routing\Controller as BaseController;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Storage;
@@ -32,6 +33,15 @@ abstract class PaymentController extends BaseController
             // Resolving it checks that the customer can open the invoice. A shared link takes payments from anybody
             if ($request->route('invoice') && $request->isPortal(company_id())) {
                 app(InvoiceShow::class);
+            }
+
+            // Offline Payments takes the customer's word, so only for what the invoice's page offers
+            if ($this->alias == 'offline-payments') {
+                $closed = in_array($request->route('invoice')->status, ['paid', 'cancelled']);
+
+                if ($closed || ! isset(Modules::getPaymentMethods('customer')[$request['payment_method']])) {
+                    abort(403);
+                }
             }
 
             $this->setting = setting($this->alias);

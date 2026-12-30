@@ -6,6 +6,7 @@ use App\Models\Common\Contact;
 use App\Models\Document\Document;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Setting\CreateCurrency;
+use App\Utilities\Modules;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\URL;
 use Tests\Feature\FeatureTestCase;
@@ -99,6 +100,11 @@ class PaymentTestCase extends FeatureTestCase
         }
 
         $this->assertFlashLevel('success');
+
+        // The module makes up the code of the method that was just added
+        if (isset($this->payment_request['payment_method'])) {
+            $this->payment_request['payment_method'] = array_search($this->setting_request['name'], Modules::getPaymentMethods('customer'));
+        }
     }
 
     public function getShowUrl()
