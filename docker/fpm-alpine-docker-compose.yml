@@ -2,6 +2,11 @@ version: '3.7'
 
 services:
 
+  libre-accounting-code:
+    build:
+      dockerfile: docker/fpm-alpine.Dockerfile
+      context: ..
+
   libre-accounting:
     build:
       dockerfile: docker/fpm-alpine.Dockerfile

@@ -2,6 +2,24 @@ version: '3.7'
 
 services:
 
+  # The whole app is on a volume, which hides the files of a newer image. So this copies them over the old ones
+  # once, except for .env, and clears what the old version has cached. The uploads stay as they are.
+  libre-accounting-code:
+    build:
+      dockerfile: docker/fpm.Dockerfile
+      context: ..
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        [ ! -e /done ] || exit 0
+        [ -e /data/.env ] || { rm -f /data/.env; cp -a .env /data/; }
+        rm -rf .env /data/bootstrap/cache /data/storage/framework/cache /data/storage/framework/views
+        cp -a . /data/
+        touch /done
+    volumes:
+      - libre-accounting-data:/data
+
   libre-accounting:
     container_name: libre-accounting
     build:
@@ -15,10 +33,14 @@ services:
     environment:
       - LIBRE_ACCOUNTING_SETUP
     depends_on:
-      - libre-accounting-db
+      libre-accounting-db:
+        condition: service_started
+      libre-accounting-code:
+        condition: service_completed_successfully
 
   libre-accounting-proxy:
     image: nginx:1.19.0
+    restart: unless-stopped
     ports:
       - 8080:80
     depends_on:

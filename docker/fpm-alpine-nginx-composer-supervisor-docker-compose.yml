@@ -1,6 +1,11 @@
 version: '3.7'
 services:
 
+  libre-accounting-code:
+    build:
+      dockerfile: docker/fpm-alpine-nginx-composer-supervisor.Dockerfile
+      context: ..
+
   libre-accounting:
     build:
       dockerfile: docker/fpm-alpine-nginx-composer-supervisor.Dockerfile

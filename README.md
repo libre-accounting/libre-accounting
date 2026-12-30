@@ -85,13 +85,21 @@ docker compose up -d
 
 > Never set `LIBRE_ACCOUNTING_SETUP=true` again after the first run.
 
-By default, `docker compose up` pulls the Apache image. To run one of the other variants instead, pick the matching Compose file from `docker/` and run it from the repository root, not from inside `docker/`:
+By default, `docker compose up` pulls the Apache image. To run one of the other variants instead, pass its Compose files and run the command from the repository root, not from inside `docker/`:
 
 ```shell
 LIBRE_ACCOUNTING_SETUP=true docker compose -f docker/fpm-docker-compose.yml up -d
 ```
 
-The other Compose files are named after the images in the table above: `docker/fpm-alpine-docker-compose.yml`, `docker/fpm-alpine-nginx-docker-compose.yml`, and so on. Each builds its matching Dockerfile from your local checkout, so add `--build` if you've made local changes you want reflected in the image.
+| Image | Compose files, in this order |
+| --- | --- |
+| `fpm` | `-f docker/fpm-docker-compose.yml` |
+| `fpm-alpine` | `-f docker/fpm-docker-compose.yml -f docker/fpm-alpine-docker-compose.yml` |
+| `fpm-alpine-nginx` | `-f docker/fpm-alpine-nginx-docker-compose.yml` |
+| `fpm-alpine-nginx-composer` | `-f docker/fpm-alpine-nginx-docker-compose.yml -f docker/fpm-alpine-nginx-composer-docker-compose.yml` |
+| `fpm-alpine-nginx-composer-supervisor` | `-f docker/fpm-alpine-nginx-docker-compose.yml -f docker/fpm-alpine-nginx-composer-supervisor-docker-compose.yml` |
+
+Each builds its matching Dockerfile from your local checkout, so add `--build` if you've made local changes you want reflected in the image. Use the same `-f` options for every other command, such as `down`.
 
 ### Updating
 
@@ -107,6 +115,14 @@ docker compose exec libre-accounting cp .env storage/app/uploads/.env
 docker compose pull libre-accounting
 docker compose up -d
 docker compose exec -u www-data libre-accounting php artisan migrate --force
+```
+
+If you use the Compose files in `docker/`, update your checkout and build the image again, with the `-f` options of your variant:
+
+```shell
+git pull
+docker compose -f docker/fpm-docker-compose.yml up -d --build --force-recreate
+docker compose -f docker/fpm-docker-compose.yml exec -u www-data libre-accounting php artisan migrate --force
 ```
 
 ### Database cluster
