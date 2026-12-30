@@ -8,6 +8,7 @@ use App\Jobs\Auth\CreateUser;
 use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Models\Common\Contact;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class UpdateContact extends Job implements ShouldUpdate
@@ -79,22 +80,11 @@ class UpdateContact extends Job implements ShouldUpdate
 
     public function updateRecurringDocument(): void
     {
-        $recurring = $this->model->document_recurring;
+        // Only what the request says, as for the contact itself
+        $contact = $this->request->only(['name', 'email', 'tax_number', 'phone', 'address', 'city', 'state', 'zip_code', 'country']);
 
-        if ($recurring) {
-            foreach ($recurring as $recur) {
-                $recur->update([
-                    'contact_name' => $this->request['name'],
-                    'contact_email' => $this->request['email'],
-                    'contact_tax_number' => $this->request['tax_number'],
-                    'contact_phone' => $this->request['phone'],
-                    'contact_address' => $this->request['address'],
-                    'contact_city' => $this->request['city'],
-                    'contact_state' => $this->request['state'],
-                    'contact_zip_code' => $this->request['zip_code'],
-                    'contact_country' => $this->request['country'],
-                ]);
-            }
+        foreach ($this->model->document_recurring as $recur) {
+            $recur->update(Arr::prependKeysWith($contact, 'contact_'));
         }
     }
 
