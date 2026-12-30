@@ -6,21 +6,32 @@ use App\Jobs\Document\CreateDocument;
 use App\Models\Banking\Account;
 use App\Models\Banking\Transaction;
 use App\Models\Common\Company;
+use App\Models\Common\CompanyBackup;
 use App\Models\Common\Contact;
 use App\Models\Common\Item;
 use App\Models\Common\ItemComponent;
 use App\Models\Common\ItemStockMovement;
 use App\Models\Document\Document;
 use App\Models\Setting\Category;
+use App\Notifications\Common\ExportCompleted;
+use App\Notifications\Common\ExportFailed;
+use App\Notifications\Common\ImportCompleted;
+use App\Notifications\Common\ImportFailed;
 use App\Traits\Uploads;
 use App\Utilities\CompanyArchive\ArchiveReader;
 use App\Utilities\CompanyArchive\ArchiveWriter;
 use App\Utilities\CompanyArchive\CompanyExporter;
 use App\Utilities\CompanyArchive\CompanyImporter;
+use App\Utilities\CompanyArchive\Schema;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
 
 /**
@@ -386,5 +397,200 @@ class CompanyBackupTest extends FeatureTestCase
         );
 
         File::delete($path);
+    }
+
+    #[DataProvider('getConnections')]
+    public function testItShouldBackUpAndRestoreWithoutATimeLimit(string $connection)
+    {
+        config(['queue.default' => $connection]);
+
+        $this->seedSourceData();
+
+        $timeouts = [];
+
+        Queue::before(function ($event) use (&$timeouts) {
+            $timeouts[class_basename($event->job->resolveName())] = $event->job->timeout();
+        });
+
+        $backup = $this->restore($this->backUp());
+
+        $this->assertSame(CompanyBackup::STATUS_COMPLETED, $backup->status);
+        $this->assertSame(
+            Document::where('company_id', $this->company->id)->pluck('document_number')->all(),
+            Document::withoutGlobalScopes()->where('company_id', $backup->company_id)->pluck('document_number')->all()
+        );
+
+        $this->assertNotified(ImportCompleted::class);
+
+        $this->assertSame(
+            ['ExportCompany' => 0, 'CreateMediableForCompanyBackup' => 0, 'ImportCompany' => 0],
+            Arr::only($timeouts, ['ExportCompany', 'CreateMediableForCompanyBackup', 'ImportCompany'])
+        );
+    }
+
+    #[DataProvider('getConnections')]
+    public function testAFailedBackupShouldTellWhyOnce(string $connection)
+    {
+        config([
+            'mediable.default_disk' => 'missing',
+            'queue.default' => $connection,
+        ]);
+
+        $response = $this->loginAs()->get(route('companies.export', $this->company->id));
+
+        $this->work(failures: 1);
+
+        $backup = CompanyBackup::exports()->sole();
+
+        $response->assertRedirect(route('company-backups.show', $backup->id));
+
+        $this->assertSame(CompanyBackup::STATUS_FAILED, $backup->status);
+        $this->assertNotEmpty($backup->error);
+        $this->assertNotified(ExportFailed::class, ['message' => $backup->error]);
+    }
+
+    #[DataProvider('getConnections')]
+    public function testABrokenArchiveShouldLeaveNothingBehindAndTellWhy(string $connection)
+    {
+        config(['queue.default' => $connection]);
+
+        $this->loginAs();
+
+        $writer = new ArchiveWriter();
+        $writer->open($path = $this->archivePath());
+        $writer->writeManifest([]);
+        $writer->close();
+
+        $this->assertItFails(new UploadedFile($path, 'backup.zip', null, null, true), trans('company_backups.errors.invalid_format'));
+    }
+
+    #[DataProvider('getConnections')]
+    public function testAFailureAtTheFilesShouldLeaveNothingBehindAndTellWhy(string $connection)
+    {
+        config(['queue.default' => $connection]);
+
+        $this->seedSourceData();
+
+        $archive = $this->backUp();
+
+        // By then all the records are there
+        config(['mediable.default_disk' => 'missing']);
+
+        $this->assertItFails($archive, 'Disk [missing] does not have a configured driver.');
+    }
+
+    public function testItShouldGiveUpWhenItsWorkerDies()
+    {
+        config(['queue.default' => 'database']);
+
+        $this->seedSourceData();
+
+        $archive = $this->backUp();
+        $before = $this->countRows();
+
+        $this->get(route('companies.export', $this->company->id));
+        $this->post(route('companies.import'), ['backup' => $archive]);
+
+        DB::table('jobs')->update($this->reservedLongAgo());
+
+        $this->work(failures: 2);
+
+        $this->assertSame(2, CompanyBackup::where('status', CompanyBackup::STATUS_FAILED)->count());
+        $this->assertSame($before, $this->countRows());
+        $this->assertEqualsCanonicalizing(
+            [ExportFailed::class, ImportFailed::class],
+            $this->user->notifications()->pluck('type')->all()
+        );
+    }
+
+    public function testItShouldKeepACompanyThatAnotherWorkerHasRestored()
+    {
+        config(['queue.default' => 'database']);
+
+        $this->seedSourceData();
+
+        $this->post(route('companies.import'), ['backup' => $this->backUp()]);
+
+        // A worker that is busy for that long counts as dead for the others
+        DB::table('jobs')->insert($this->reservedLongAgo() + Arr::except((array) DB::table('jobs')->sole(), 'id'));
+
+        $this->work(failures: 1);
+
+        $backup = CompanyBackup::imports()->sole();
+
+        $this->assertSame(CompanyBackup::STATUS_COMPLETED, $backup->status);
+        $this->assertDatabaseHas('companies', ['id' => $backup->company_id]);
+        $this->assertNotified(ImportCompleted::class);
+    }
+
+    public static function getConnections(): array
+    {
+        return [['sync'], ['database']];
+    }
+
+    protected function backUp(): UploadedFile
+    {
+        $file = $this->getMedia(UploadedFile::fake()->image('receipt.jpg'), 'invoices');
+
+        Document::invoice()->first()->attachMedia($file, 'attachment');
+
+        $this->get(route('companies.export', $this->company->id))->assertRedirect();
+
+        $this->work();
+
+        $this->assertContains(ExportCompleted::class, $this->user->notifications()->pluck('type'));
+        $this->user->notifications()->delete();
+
+        $this->loginAs(null, $this->company);
+
+        $archive = $this->user->fresh()->getMedia('company-backup')->sole();
+
+        return new UploadedFile(Storage::disk($archive->disk)->path($archive->getDiskPath()), 'backup.zip', null, null, true);
+    }
+
+    protected function restore(UploadedFile $archive, int $failures = 0): CompanyBackup
+    {
+        $response = $this->post(route('companies.import'), ['backup' => $archive]);
+
+        $this->work($failures);
+
+        $backup = CompanyBackup::imports()->sole();
+
+        $response->assertRedirect(route('company-backups.show', $backup->id));
+
+        return $backup;
+    }
+
+    protected function assertItFails(UploadedFile $archive, string $reason): void
+    {
+        $before = $this->countRows();
+
+        $mails = [];
+
+        Event::listen(MessageSent::class, function ($event) use (&$mails) {
+            $mails[] = $event->message->getTextBody();
+        });
+
+        $backup = $this->restore($archive, failures: 1);
+
+        $this->assertSame([CompanyBackup::STATUS_FAILED, $reason], [$backup->status, $backup->error]);
+        $this->assertSame($before, $this->countRows());
+        $this->assertEmpty(Storage::disk('local')->allFiles(config('company_backups.staging_path')));
+
+        $this->assertNotified(ImportFailed::class, ['errors' => [$reason]]);
+        $this->assertCount(1, $mails);
+        $this->assertStringContainsString($reason, $mails[0]);
+    }
+
+    protected function countRows(): array
+    {
+        $tables = ['companies', 'user_companies', ...array_keys(Schema::tables())];
+
+        return array_combine($tables, array_map(fn ($table) => DB::table($table)->count(), $tables));
+    }
+
+    protected function reservedLongAgo(): array
+    {
+        return ['attempts' => 1, 'reserved_at' => now()->subMinutes(2)->timestamp];
     }
 }

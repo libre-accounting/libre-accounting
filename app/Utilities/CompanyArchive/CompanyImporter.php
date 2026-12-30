@@ -11,10 +11,10 @@ use RuntimeException;
 /**
  * Restores a company archive into a freshly-created (empty) target company.
  *
- * The DB phase runs inside a transaction the caller opens: rows are inserted in
- * FK-safe order building an old->new IdMap, then self-refs / morphs / JSON id
- * lists are patched in a second pass. Physical files are restored AFTER commit
- * (the filesystem is not transactional) and the media rows' directory patched.
+ * Both phases run inside a transaction the caller opens, as rows without their
+ * files are of no use: rows are inserted in FK-safe order building an old->new
+ * IdMap, then self-refs / morphs / JSON id lists are patched in a second pass.
+ * Physical files are restored last and the media rows' directory patched.
  */
 class CompanyImporter
 {
@@ -72,7 +72,7 @@ class CompanyImporter
     }
 
     /**
-     * File phase — call AFTER the transaction commits.
+     * File phase — call after importData(), in the same transaction.
      */
     public function restoreFiles(): void
     {

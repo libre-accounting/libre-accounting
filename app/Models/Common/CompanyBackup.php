@@ -104,12 +104,17 @@ class CompanyBackup extends Model
         $this->update($attributes);
     }
 
-    public function markFailed(string $message): void
+    /**
+     * @return bool false if it had finished already
+     */
+    public function markFailed(string $message): bool
     {
-        $this->update([
-            'status' => self::STATUS_FAILED,
-            'error'  => $message,
-        ]);
+        return (bool) static::where('id', $this->id)
+            ->whereNotIn('status', [self::STATUS_COMPLETED, self::STATUS_FAILED])
+            ->update([
+                'status' => self::STATUS_FAILED,
+                'error'  => $message,
+            ]);
     }
 
     public function isFinished(): bool

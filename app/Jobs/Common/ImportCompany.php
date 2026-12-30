@@ -21,12 +21,16 @@ use Throwable;
  * Restores a company archive into a freshly-created target company.
  *
  * The archive is staged on a disk by the controller and passed by path — never
- * an UploadedFile (not serializable). The DB restore runs in one transaction;
- * files are restored after commit. On any failure the shell company is removed
- * so no half-restored company lingers.
+ * an UploadedFile (not serializable). The restore runs in one transaction. On
+ * any failure the shell company is removed so no half-restored company lingers.
  */
 class ImportCompany extends JobShouldQueue
 {
+    public $timeout = 0;
+
+    // Another worker must not begin again while this one is still at it
+    public $tries = 1;
+
     protected string $disk;
 
     protected string $path;
@@ -64,7 +68,7 @@ class ImportCompany extends JobShouldQueue
 
             $this->validate($reader);
 
-            $backup->markProcessing($this->manifestTotal($reader));
+            $backup->update(['total' => $this->manifestTotal($reader)]);
 
             $importer = new CompanyImporter(
                 $reader,
@@ -73,29 +77,21 @@ class ImportCompany extends JobShouldQueue
                 fn (int $processed) => $backup->update(['processed' => $processed])
             );
 
-            DB::transaction(function () use ($importer) {
-                $importer->importData();
-            });
+            DB::transaction(function () use ($importer, $backup) {
+                // Locks the backup until it's complete. After a while (retry_after)
+                // another worker takes this one for dead and gives up on the job.
+                $backup->markProcessing();
 
-            // Files after commit (filesystem is not transactional).
-            $importer->restoreFiles();
+                $importer->importData();
+                $importer->restoreFiles();
+
+                $backup->markCompleted($importer->getReport());
+            });
 
             $reader->close();
 
             // Raw inserts bypass the model cache; flush so lists aren't stale.
             $this->flushCompanyCache($company);
-
-            $backup->markCompleted($importer->getReport());
-        } catch (Throwable $e) {
-            $backup->markFailed($e->getMessage());
-
-            // Remove the half-restored shell company (its rows roll back with the
-            // transaction; delete the shell row + any files already written).
-            $this->rollbackCompany($company);
-
-            $this->notifySafely($user, new ImportFailed($e->getMessage()));
-
-            throw $e;
         } finally {
             // Drop the staged upload and any localized copy.
             Storage::disk($this->disk)->delete($this->path);
@@ -105,11 +101,29 @@ class ImportCompany extends JobShouldQueue
             }
         }
 
+        // Load the restored settings, as the notification is sent from the address in there
+        $company->makeCurrent(true);
+
         // The company is fully restored regardless of notification delivery, so
-        // a broken mail transport must NOT throw here — a notify failure inside
-        // the try block above would trigger rollbackCompany() and destroy a
-        // perfectly good import. Best-effort only.
+        // a broken mail transport must NOT throw here. Best-effort only.
         $this->notifySafely($user, new ImportCompleted(trans_choice('general.companies', 1), $backup->total));
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        // Has to wait for a worker that is still at it, see handle()
+        if (! CompanyBackup::findOrFail($this->backup_id)->markFailed($exception->getMessage())) {
+            return;
+        }
+
+        $this->rollbackCompany();
+
+        Storage::disk($this->disk)->delete($this->path);
+
+        // A notification that belongs to the company that is gone isn't sent
+        company($this->job->payload()['company_id'])?->makeCurrent();
+
+        $this->notifySafely(User::findOrFail($this->user_id), new ImportFailed([$exception->getMessage()]));
     }
 
     protected function notifySafely(User $user, $notification): void
@@ -178,20 +192,13 @@ class ImportCompany extends JobShouldQueue
         }
     }
 
-    protected function rollbackCompany(Company $company): void
+    protected function rollbackCompany(): void
     {
-        try {
-            DB::table('company_users')->where('company_id', $company->id)->delete();
-        } catch (Throwable $e) {
-            // pivot name differs / already gone
+        foreach (['settings', 'user_companies'] as $table) {
+            DB::table($table)->where('company_id', $this->company_id)->delete();
         }
 
-        try {
-            DB::table('user_companies')->where('company_id', $company->id)->delete();
-        } catch (Throwable $e) {
-        }
-
-        // Hard-delete the shell (its child rows were rolled back with the txn).
-        Company::withoutGlobalScopes()->where('id', $company->id)->forceDelete();
+        // Hard-delete the shell (its other child rows were rolled back with the txn).
+        Company::withoutGlobalScopes()->where('id', $this->company_id)->forceDelete();
     }
 }

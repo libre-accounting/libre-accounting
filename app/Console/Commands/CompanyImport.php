@@ -72,8 +72,10 @@ class CompanyImport extends Command
         });
 
         try {
-            DB::transaction(fn () => $importer->importData());
-            $importer->restoreFiles();
+            DB::transaction(function () use ($importer) {
+                $importer->importData();
+                $importer->restoreFiles();
+            });
         } catch (\Throwable $e) {
             $backup->markFailed($e->getMessage());
             Company::withoutGlobalScopes()->where('id', $company->id)->forceDelete();

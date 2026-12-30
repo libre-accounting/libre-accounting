@@ -13,10 +13,8 @@ use App\Notifications\Common\ExportFailed;
 use App\Notifications\Common\ImportCompleted;
 use App\Notifications\Common\ImportFailed;
 use App\Utilities\Export;
-use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -231,28 +229,6 @@ class ExcelQueueTest extends FeatureTestCase
         return $path;
     }
 
-    /**
-     * Run the worker as docker/files/supervisord.conf starts it. Installations keep their own copy of its queues.
-     */
-    protected function work(int $failures = 0): void
-    {
-        preg_match('/queue:work --queue=(\S+)/', file_get_contents(base_path('docker/files/supervisord.conf')), $matches);
-
-        // It's a process of its own, which knows neither the user nor the page
-        auth()->forgetUser();
-        app()->instance('request', Request::create(config('app.url')));
-
-        Artisan::call('queue:work', [
-            '--queue' => $matches[1],
-            '--tries' => 1,
-            '--memory' => 1024,
-            '--stop-when-empty' => true,
-        ]);
-
-        $this->assertCount($failures, $exceptions = DB::table('failed_jobs')->pluck('exception'), $exceptions->implode("\n"));
-        $this->assertDatabaseCount('jobs', 0);
-    }
-
     protected function getExport(User $user): string
     {
         $media = $user->fresh()->getMedia('export')->sole();
@@ -270,14 +246,6 @@ class ExcelQueueTest extends FeatureTestCase
         $sheet = $this->getSheets($this->getExport($user))[0];
 
         return array_column(array_slice($sheet, 1), array_search($heading, $sheet[0]));
-    }
-
-    protected function assertNotified(string $class, array $data = []): void
-    {
-        $notification = $this->user->notifications()->sole();
-
-        $this->assertSame($class, $notification->type);
-        $this->assertSame($data, array_intersect_key($notification->data, $data));
     }
 
     protected function createInvoice(array $attributes = []): Document

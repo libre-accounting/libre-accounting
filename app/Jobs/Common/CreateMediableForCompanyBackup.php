@@ -23,6 +23,8 @@ use Throwable;
  */
 class CreateMediableForCompanyBackup extends JobShouldQueue
 {
+    public $timeout = 0;
+
     protected int $user_id;
 
     protected int $backup_id;
@@ -43,30 +45,22 @@ class CreateMediableForCompanyBackup extends JobShouldQueue
         // so media rows and the download route resolve the right company_id.
         Company::withoutGlobalScopes()->findOrFail($backup->company_id)->makeCurrent();
 
-        try {
-            $source = storage_path('app/temp/' . $backup->filename);
+        $source = storage_path('app/temp/' . $backup->filename);
 
-            $media = MediaUploader::makePrivate()
-                ->beforeSave(function (MediaModel $media) {
-                    $media->company_id = company_id();
-                })
-                ->fromSource($source)
-                ->toDirectory($this->getMediaFolder('exports'))
-                ->upload();
+        $media = MediaUploader::makePrivate()
+            ->beforeSave(function (MediaModel $media) {
+                $media->company_id = company_id();
+            })
+            ->fromSource($source)
+            ->toDirectory($this->getMediaFolder('exports'))
+            ->upload();
 
-            File::delete($source);
+        File::delete($source);
 
-            $user->attachMedia($media, 'company-backup');
+        $user->attachMedia($media, 'company-backup');
 
-            $backup->update(['media_id' => $media->id]);
-            $backup->markCompleted($backup->report);
-        } catch (Throwable $e) {
-            $backup->markFailed($e->getMessage());
-
-            $this->notifySafely($user, new ExportFailed($e->getMessage()));
-
-            throw $e;
-        }
+        $backup->update(['media_id' => $media->id]);
+        $backup->markCompleted($backup->report);
 
         // The backup is complete and downloadable regardless of notification
         // delivery, so a broken mail transport must NOT fail or unmark it. Send
@@ -74,6 +68,13 @@ class CreateMediableForCompanyBackup extends JobShouldQueue
         $download_url = route('uploads.download', ['id' => $backup->media_id, 'company_id' => company_id()]);
 
         $this->notifySafely($user, new ExportCompleted(trans_choice('general.companies', 1), $backup->filename, $download_url));
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        if (CompanyBackup::findOrFail($this->backup_id)->markFailed($exception->getMessage())) {
+            $this->notifySafely(User::findOrFail($this->user_id), new ExportFailed($exception->getMessage()));
+        }
     }
 
     protected function notifySafely(User $user, $notification): void

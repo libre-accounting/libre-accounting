@@ -128,13 +128,14 @@ class Companies extends Controller
 
         // The Jobs trait dispatch() honours should_queue(): queued when a worker
         // is configured, inline (sync) otherwise. The chain tail promotes the
-        // archive to a download and notifies the user in both modes.
+        // archive to a download and notifies the user in both modes. If it
+        // fails, the next page tells why.
         $job = new ExportCompany($company->id, user_id(), $backup->id);
         $job->chain([
             new CreateMediableForCompanyBackup(user_id(), $backup->id),
         ]);
 
-        $this->dispatch($job);
+        $this->ajaxDispatch($job);
 
         flash(trans('company_backups.messages.export_started'))->success();
 
@@ -175,7 +176,7 @@ class Companies extends Controller
             'created_by' => user_id(),
         ]);
 
-        $this->dispatch(new ImportCompany($disk, $path, $company->id, user_id(), $backup->id));
+        $this->ajaxDispatch(new ImportCompany($disk, $path, $company->id, user_id(), $backup->id));
 
         flash(trans('company_backups.messages.import_started'))->success();
 
