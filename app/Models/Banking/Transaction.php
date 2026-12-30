@@ -308,7 +308,7 @@ class Transaction extends Model implements MediableInterface
             $suffix = $src->isRecurringTransaction() ? '-recurring' : '';
         }
 
-        $this->number       = $this->getNextTransactionNumber($suffix);
+        $this->number       = $this->getNextTransactionNumber($src->type, $suffix);
         $this->document_id  = null;
         $this->split_id     = null;
         unset($this->reconciled);

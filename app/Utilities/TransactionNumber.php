@@ -15,7 +15,8 @@ class TransactionNumber implements TransactionNumberInterface
         $digit  = (int) setting('transaction' . $suffix . '.number_digit');
 
         $get_number = fn($prefix, $next, $digit) => $prefix . str_pad($next, $digit, '0', STR_PAD_LEFT);
-        $number_exists = fn($number) => Transaction::where('number', $number)->exists();
+        // Recurring and split ones count too, a number can't be used twice
+        $number_exists = fn($number) => Transaction::withoutGlobalScope('App\Scopes\Transaction')->where('number', $number)->exists();
 
         $transaction_number = $get_number($prefix, $next, $digit);
 
