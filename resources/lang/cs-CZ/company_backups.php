@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Obnovení bylo zahájeno. U velkých záloh to může chvíli trvat.',
         'importing'         => 'Obnovuje se společnost…',
         'import_completed'  => 'Společnost byla úspěšně obnovena.',
+        'import_disabled'   => 'Společnost je zatím deaktivovaná: její opakující se šablony nic nevytvářejí a neodesílají se žádné připomínky. Jakmile ji povolíte, šablony budou pokračovat od daného dne. Pokud se původní společnost stále používá, budou pak obě vytvářet a odesílat stejné faktury.',
         'failed'            => 'Něco se pokazilo.',
     ],
 

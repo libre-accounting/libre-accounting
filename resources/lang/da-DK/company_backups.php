@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Gendannelse startet. Dette kan tage et stykke tid for store backups.',
         'importing'         => 'Gendanner virksomheden…',
         'import_completed'  => 'Virksomheden blev gendannet.',
+        'import_disabled'   => 'Virksomheden er deaktiveret indtil videre: dens tilbagevendende skabeloner opretter intet, og der sendes ingen påmindelser. Når du aktiverer den, fortsætter skabelonerne fra den dag. Hvis den oprindelige virksomhed stadig er i brug, vil begge derefter oprette og sende de samme fakturaer.',
         'failed'            => 'Noget gik galt.',
     ],
 

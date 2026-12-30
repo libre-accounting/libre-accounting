@@ -18,6 +18,7 @@ return [
         'import_started'    => 'S\'ha iniciat la restauració. Pot trigar una estona amb còpies de seguretat grans.',
         'importing'         => 'S\'està restaurant l\'empresa…',
         'import_completed'  => 'L\'empresa s\'ha restaurat correctament.',
+        'import_disabled'   => 'L\'empresa està desactivada de moment: les seves plantilles recurrents no creen res i no s\'envien recordatoris. Un cop activada, les plantilles continuen a partir d\'aquell dia. Si l\'empresa original encara s\'utilitza, totes dues crearan i enviaran les mateixes factures.',
         'failed'            => 'Alguna cosa ha anat malament.',
     ],
 

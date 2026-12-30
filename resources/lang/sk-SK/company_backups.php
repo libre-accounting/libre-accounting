@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Obnovovanie sa spustilo. Pri veľkých zálohách to môže chvíľu trvať.',
         'importing'         => 'Obnovuje sa spoločnosť…',
         'import_completed'  => 'Spoločnosť bola úspešne obnovená.',
+        'import_disabled'   => 'Spoločnosť je zatiaľ vypnutá: jej opakujúce sa šablóny nič nevytvárajú a neodosielajú sa žiadne pripomienky. Keď ju zapnete, šablóny budú pokračovať od toho dňa. Ak sa pôvodná spoločnosť stále používa, obe potom budú vytvárať a odosielať rovnaké faktúry.',
         'failed'            => 'Niečo sa pokazilo.',
     ],
 

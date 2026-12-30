@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Återställningen har startat. Det kan ta en stund för stora säkerhetskopior.',
         'importing'         => 'Återställer företaget…',
         'import_completed'  => 'Företaget återställdes utan problem.',
+        'import_disabled'   => 'Företaget är inaktiverat tills vidare: dess återkommande mallar skapar ingenting och inga påminnelser skickas. När du aktiverar det fortsätter mallarna från den dagen. Om det ursprungliga företaget fortfarande används kommer båda då att skapa och skicka samma fakturor.',
         'failed'            => 'Något gick fel.',
     ],
 

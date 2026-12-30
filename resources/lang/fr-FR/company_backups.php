@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Restauration démarrée. Cela peut prendre un certain temps pour les sauvegardes volumineuses.',
         'importing'         => 'Restauration de l\'entreprise…',
         'import_completed'  => 'L\'entreprise a été restaurée avec succès.',
+        'import_disabled'   => 'L\'entreprise est désactivée pour l\'instant : ses modèles récurrents ne créent rien et aucun rappel n\'est envoyé. Une fois que vous l\'aurez activée, les modèles reprendront à partir de ce jour. Si l\'entreprise d\'origine est toujours utilisée, les deux créeront et enverront alors les mêmes factures.',
         'failed'            => 'Une erreur s\'est produite.',
     ],
 

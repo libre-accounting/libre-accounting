@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Gjenoppretting startet. Dette kan ta en stund for store sikkerhetskopier.',
         'importing'         => 'Gjenoppretter selskapet…',
         'import_completed'  => 'Selskapet ble gjenopprettet.',
+        'import_disabled'   => 'Selskapet er deaktivert inntil videre: de gjentakende malene oppretter ingenting, og det sendes ingen påminnelser. Når du aktiverer det, fortsetter malene fra den dagen. Hvis det opprinnelige selskapet fortsatt er i bruk, vil begge da opprette og sende de samme fakturaene.',
         'failed'            => 'Noe gikk galt.',
     ],
 

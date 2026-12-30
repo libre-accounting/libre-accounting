@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Common;
 
+use App\Http\Livewire\Common\CompanyBackupProgress;
+use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Models\Banking\Account;
 use App\Models\Banking\Transaction;
@@ -30,9 +32,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Feature\FeatureTestCase;
 use ZipArchive;
 
@@ -657,6 +661,116 @@ class CompanyBackupTest extends FeatureTestCase
         $this->assertSame(CompanyBackup::STATUS_COMPLETED, $backup->status);
         $this->assertDatabaseHas('companies', ['id' => $backup->company_id]);
         $this->assertNotified(ImportCompleted::class);
+    }
+
+    #[DataProvider('getWaysToRestore')]
+    public function testARestoredCompanyShouldCreateAndSendNothingUntilItIsEnabled(string $way): void
+    {
+        Storage::fake('uploads');
+
+        $this->loginAs(null, $this->company);
+
+        $schedule = ['recurring_limit' => 'count', 'recurring_limit_count' => 20, 'recurring_started_at' => now()];
+
+        foreach (['invoice' => 'sent', 'bill' => 'received'] as $type => $status) {
+            $factory = Document::factory()->$type()->items();
+
+            $this->dispatch(new CreateDocument($schedule + $factory->recurring()->raw()));
+
+            // Gets a reminder in the next days
+            $this->dispatch(new CreateDocument(['due_at' => now()->addDays($type == 'bill' ? 4 : 0)] + $factory->$status()->raw()));
+        }
+
+        foreach (['income', 'expense'] as $type) {
+            $this->dispatch(new CreateTransaction($schedule + Transaction::factory()->$type()->recurring()->raw()));
+        }
+
+        $archive = $this->backUp();
+        $text = trans('company_backups.messages.import_disabled');
+
+        if ($way == 'page') {
+            $backup = $this->restore($archive);
+        } else {
+            $this->artisan('company:import', ['file' => $archive->getPathname(), '--user' => $this->user->id])
+                ->expectsOutputToContain($text)
+                ->assertSuccessful();
+
+            $backup = CompanyBackup::imports()->sole();
+        }
+
+        $page = route('company-backups.show', [$backup->id, 'company_id' => $this->company->id]);
+
+        $this->loginAs(null, $this->company)->get($page)->assertOk()->assertSee($text);
+
+        // It can be opened meanwhile
+        $this->get(route('companies.index'))->assertOk()->assertSee('index-line-actions-switch-company-' . $backup->company_id);
+        $this->get(route('invoices.index', ['company_id' => $backup->company_id]))->assertOk();
+
+        $this->company->makeCurrent();
+
+        // Whatever happens from now on comes from the restored company
+        $this->company->update(['enabled' => 0]);
+
+        Notification::fake();
+
+        $rows = $this->countRows();
+
+        foreach (range(1, 3) as $day) {
+            $this->travel(1)->days();
+            $this->runSchedule();
+        }
+
+        $this->assertSame($rows, $this->countRows());
+        Notification::assertNothingSent();
+
+        $this->company->makeCurrent();
+
+        if ($way == 'page') {
+            $progress = new CompanyBackupProgress();
+            $progress->mount($backup);
+            $progress->enable();
+        } else {
+            $this->post(route('bulk-actions.action', ['common', 'companies']), ['handle' => 'enable', 'selected' => [$backup->company_id]]);
+        }
+
+        $this->get($page)->assertOk()->assertDontSee($text);
+
+        $this->runSchedule();
+
+        // One of each, for that day
+        $created = fn ($table, $date) => DB::table($table)->where('company_id', $backup->company_id)->where('parent_id', '<>', 0)
+            ->orderBy('type')->get()->map(fn ($row) => $row->type . ' ' . substr($row->$date, 0, 10))->all();
+
+        $today = now()->toDateString();
+
+        $this->assertSame(["bill $today", "invoice $today"], $created('documents', 'issued_at'));
+        $this->assertSame(["expense $today", "income $today"], $created('transactions', 'paid_at'));
+        $this->assertNotEmpty(Notification::sentNotifications());
+    }
+
+    public function testReadersShouldNotEnableARestoredCompany(): void
+    {
+        $this->company->update(['enabled' => 0]);
+
+        $this->loginAs($this->createColleague('accountant'));
+
+        $progress = new CompanyBackupProgress();
+        $progress->mount(CompanyBackup::factory()->import()->completed()->create(['company_id' => $this->company->id]));
+
+        $this->assertThrows(fn () => $progress->enable(), HttpException::class);
+        $this->assertFalse($this->company->fresh()->enabled);
+    }
+
+    public static function getWaysToRestore(): array
+    {
+        return ['page' => ['page'], 'command' => ['command']];
+    }
+
+    protected function runSchedule(): void
+    {
+        foreach (['recurring:check', 'reminder:invoice', 'reminder:bill'] as $command) {
+            $this->artisan($command)->assertSuccessful();
+        }
     }
 
     public static function getConnections(): array

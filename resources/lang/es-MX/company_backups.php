@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Se inició la restauración. Esto puede tardar un rato con respaldos grandes.',
         'importing'         => 'Restaurando la empresa…',
         'import_completed'  => 'La empresa se restauró correctamente.',
+        'import_disabled'   => 'La empresa está desactivada por ahora: sus plantillas recurrentes no crean nada y no se envían recordatorios. Cuando la actives, las plantillas continuarán a partir de ese día. Si la empresa original sigue en uso, ambas crearán y enviarán entonces las mismas facturas.',
         'failed'            => 'Algo salió mal.',
     ],
 

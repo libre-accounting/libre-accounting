@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Palautus aloitettu. Tämä voi kestää hetken suurten varmuuskopioiden kohdalla.',
         'importing'         => 'Palautetaan yritystä…',
         'import_completed'  => 'Yritys palautettiin onnistuneesti.',
+        'import_disabled'   => 'Yritys on toistaiseksi poissa käytöstä: sen toistuvat mallipohjat eivät luo mitään eikä muistutuksia lähetetä. Kun otat sen käyttöön, mallipohjat jatkavat siitä päivästä. Jos alkuperäinen yritys on yhä käytössä, molemmat luovat ja lähettävät sen jälkeen samat laskut.',
         'failed'            => 'Jokin meni pieleen.',
     ],
 

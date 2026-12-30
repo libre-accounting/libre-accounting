@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Đã bắt đầu khôi phục. Quá trình này có thể mất một lúc đối với các bản sao lưu lớn.',
         'importing'         => 'Đang khôi phục công ty…',
         'import_completed'  => 'Công ty đã được khôi phục thành công.',
+        'import_disabled'   => 'Công ty hiện đang bị vô hiệu hóa: các mẫu định kỳ không tạo gì và không có lời nhắc nào được gửi. Khi bạn kích hoạt công ty, các mẫu sẽ tiếp tục từ ngày đó. Nếu công ty gốc vẫn đang được sử dụng, cả hai sẽ cùng tạo và gửi những hóa đơn giống nhau.',
         'failed'            => 'Đã xảy ra lỗi.',
     ],
 

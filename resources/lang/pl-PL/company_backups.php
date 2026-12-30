@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Rozpoczęto przywracanie. W przypadku dużych kopii zapasowych może to chwilę potrwać.',
         'importing'         => 'Przywracanie firmy…',
         'import_completed'  => 'Firma została pomyślnie przywrócona.',
+        'import_disabled'   => 'Firma jest na razie wyłączona: jej szablony cykliczne niczego nie tworzą, a przypomnienia nie są wysyłane. Po włączeniu firmy szablony będą działać dalej od tego dnia. Jeśli oryginalna firma jest nadal używana, obie będą wtedy tworzyć i wysyłać te same faktury.',
         'failed'            => 'Coś poszło nie tak.',
     ],
 

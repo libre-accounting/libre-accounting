@@ -18,6 +18,7 @@ return [
         'import_started'    => 'A visszaállítás elindult. Nagy méretű mentéseknél ez eltarthat egy ideig.',
         'importing'         => 'A cég visszaállítása…',
         'import_completed'  => 'A cég visszaállítása sikeresen megtörtént.',
+        'import_disabled'   => 'A cég egyelőre le van tiltva: ismétlődő sablonjai nem hoznak létre semmit, és emlékeztetők sem kerülnek kiküldésre. Amint engedélyezi, a sablonok attól a naptól folytatódnak. Ha az eredeti cég még használatban van, akkor mindkettő ugyanazokat a számlákat fogja létrehozni és elküldeni.',
         'failed'            => 'Hiba történt.',
     ],
 

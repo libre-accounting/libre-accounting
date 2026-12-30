@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Pemulihan dimulakan. Ini mungkin mengambil sedikit masa untuk sandaran yang besar.',
         'importing'         => 'Memulihkan syarikat…',
         'import_completed'  => 'Syarikat berjaya dipulihkan.',
+        'import_disabled'   => 'Syarikat ini dimatikan buat masa ini: templat berulangnya tidak mencipta apa-apa dan tiada peringatan dihantar. Selepas anda menghidupkannya, templat akan bersambung dari hari itu. Jika syarikat asal masih digunakan, kedua-duanya akan mencipta dan menghantar invois yang sama.',
         'failed'            => 'Sesuatu telah berlaku.',
     ],
 

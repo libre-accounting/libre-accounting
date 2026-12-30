@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Endurheimt hafin. Þetta getur tekið nokkurn tíma fyrir stór öryggisafrit.',
         'importing'         => 'Endurheimti fyrirtækið…',
         'import_completed'  => 'Fyrirtækið var endurheimt með góðum árangri.',
+        'import_disabled'   => 'Fyrirtækið er óvirkt í bili: endurtekin sniðmát þess búa ekkert til og engar áminningar eru sendar. Þegar þú virkjar það halda sniðmátin áfram frá þeim degi. Ef upprunalega fyrirtækið er enn í notkun munu bæði búa til og senda sömu reikningana.',
         'failed'            => 'Eitthvað fór úrskeiðis.',
     ],
 

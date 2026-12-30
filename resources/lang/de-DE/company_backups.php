@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Wiederherstellung gestartet. Bei großen Backups kann dies eine Weile dauern.',
         'importing'         => 'Unternehmen wird wiederhergestellt…',
         'import_completed'  => 'Das Unternehmen wurde erfolgreich wiederhergestellt.',
+        'import_disabled'   => 'Das Unternehmen ist vorerst deaktiviert: Seine wiederkehrenden Vorlagen erstellen nichts und es werden keine Erinnerungen versendet. Sobald Sie es aktivieren, laufen die Vorlagen ab diesem Tag weiter. Falls das ursprüngliche Unternehmen noch genutzt wird, erstellen und versenden dann beide dieselben Rechnungen.',
         'failed'            => 'Etwas ist schiefgelaufen.',
     ],
 

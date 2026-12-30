@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Vraćanje je započeto. Za velike rezervne kopije ovo može potrajati.',
         'importing'         => 'Vraćanje kompanije…',
         'import_completed'  => 'Kompanija je uspešno vraćena.',
+        'import_disabled'   => 'Kompanija je za sada onemogućena: njeni ponavljajući šabloni ne kreiraju ništa i podsetnici se ne šalju. Kada je omogućite, šabloni nastavljaju od tog dana. Ako se originalna kompanija i dalje koristi, obe će tada kreirati i slati iste fakture.',
         'failed'            => 'Nešto je pošlo naopako.',
     ],
 

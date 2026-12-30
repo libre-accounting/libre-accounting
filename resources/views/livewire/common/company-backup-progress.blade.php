@@ -40,6 +40,16 @@
                         {{ trans('general.download') }}
                     </a>
                 @elseif ($backup->type == CompanyBackup::TYPE_IMPORT && $this->companyUrl)
+                    @if ($backup->company->enabled === false)
+                        <div class="mb-4 text-sm">{{ trans('company_backups.messages.import_disabled') }}</div>
+
+                        @can('update-common-companies')
+                            <x-button wire:click="enable" wire:loading.attr="disabled">
+                                {{ trans('general.enable') }}
+                            </x-button>
+                        @endcan
+                    @endif
+
                     <a href="{{ $this->companyUrl }}" class="button-outline-primary">
                         <span class="material-icons">login</span>
                         {{ trans('company_backups.switch_to_company') }}

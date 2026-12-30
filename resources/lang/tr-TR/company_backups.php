@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Geri yükleme başlatıldı. Büyük yedeklerde bu işlem biraz zaman alabilir.',
         'importing'         => 'Şirket geri yükleniyor…',
         'import_completed'  => 'Şirket başarıyla geri yüklendi.',
+        'import_disabled'   => 'Şirket şimdilik devre dışı: tekrarlanan şablonları hiçbir şey oluşturmaz ve hatırlatma gönderilmez. Şirketi etkinleştirdiğinizde şablonlar o günden itibaren devam eder. Asıl şirket hâlâ kullanılıyorsa, ikisi de aynı faturaları oluşturup gönderir.',
         'failed'            => 'Bir şeyler ters gitti.',
     ],
 

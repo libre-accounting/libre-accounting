@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Atjaunošana ir sākta. Lieliem dublējumiem tas var aizņemt kādu laiku.',
         'importing'         => 'Notiek uzņēmuma atjaunošana…',
         'import_completed'  => 'Uzņēmums tika veiksmīgi atjaunots.',
+        'import_disabled'   => 'Uzņēmums pagaidām ir atspējots: tā atkārtotās veidnes neko neizveido, un atgādinājumi netiek sūtīti. Kad to iespējosiet, veidnes turpinās darboties no tās dienas. Ja sākotnējais uzņēmums joprojām tiek izmantots, abi izveidos un nosūtīs vienus un tos pašus rēķinus.',
         'failed'            => 'Radās kļūda.',
     ],
 

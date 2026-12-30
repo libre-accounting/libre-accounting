@@ -92,6 +92,7 @@ class CompanyImport extends Command
         $backup->markCompleted($importer->getReport());
 
         $this->info("Restored company {$company->id} from {$file}");
+        $this->info(trans('company_backups.messages.import_disabled'));
 
         return self::SUCCESS;
     }
@@ -114,7 +115,8 @@ class CompanyImport extends Command
         return DB::transaction(function () use ($userId) {
             $company = Company::create([
                 'domain'       => '',
-                'enabled'      => 1,
+                // Or it would create and send the same as the original
+                'enabled'      => 0,
                 'created_from' => 'console',
                 'created_by'   => $userId,
             ]);

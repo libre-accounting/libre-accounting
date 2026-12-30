@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Herstel gestart. Dit kan even duren bij grote back-ups.',
         'importing'         => 'Bezig met het herstellen van het bedrijf…',
         'import_completed'  => 'Het bedrijf is succesvol hersteld.',
+        'import_disabled'   => 'Het bedrijf is voorlopig uitgeschakeld: de terugkerende sjablonen maken niets aan en er worden geen herinneringen verstuurd. Zodra u het activeert, gaan de sjablonen vanaf die dag verder. Als het oorspronkelijke bedrijf nog in gebruik is, maken en versturen beide dan dezelfde facturen.',
         'failed'            => 'Er is iets misgegaan.',
     ],
 

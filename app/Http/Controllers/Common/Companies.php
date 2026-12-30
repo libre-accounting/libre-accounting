@@ -194,7 +194,8 @@ class Companies extends Controller
         $company = DB::transaction(function () {
             $company = Company::create([
                 'domain'       => '',
-                'enabled'      => 1,
+                // Or it would create and send the same as the original
+                'enabled'      => 0,
                 'created_from' => source_name(),
                 'created_by'   => user_id(),
             ]);

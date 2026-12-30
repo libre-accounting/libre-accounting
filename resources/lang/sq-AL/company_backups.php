@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Rikthimi filloi. Kjo mund të zgjasë pak për kopje rezervë të mëdha.',
         'importing'         => 'Po rikthehet kompania…',
         'import_completed'  => 'Kompania u rikthye me sukses.',
+        'import_disabled'   => 'Kompania është çaktivizuar për momentin: shabllonet e saj periodike nuk krijojnë asgjë dhe nuk dërgohen përkujtues. Pasi ta aktivizoni, shabllonet vazhdojnë nga ajo ditë. Nëse kompania origjinale është ende në përdorim, të dyja do të krijojnë dhe do të dërgojnë të njëjtat fatura.',
         'failed'            => 'Diçka shkoi keq.',
     ],
 

@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Urejeshaji umeanza. Hili linaweza kuchukua muda kwa nakala rudufu kubwa.',
         'importing'         => 'Inarejesha kampuni…',
         'import_completed'  => 'Kampuni imerejeshwa kwa mafanikio.',
+        'import_disabled'   => 'Kampuni imezimwa kwa sasa: violezo vyake vinavyojirudia haviundi chochote na hakuna vikumbusho vinavyotumwa. Ukiiwezesha, violezo vitaendelea kuanzia siku hiyo. Ikiwa kampuni ya awali bado inatumika, zote mbili zitaunda na kutuma ankara zilezile.',
         'failed'            => 'Kuna hitilafu iliyotokea.',
     ],
 

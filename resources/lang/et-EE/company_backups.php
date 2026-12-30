@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Taastamine alustatud. Suurte varukoopiate puhul võib see võtta aega.',
         'importing'         => 'Ettevõtte taastamine…',
         'import_completed'  => 'Ettevõte taastati edukalt.',
+        'import_disabled'   => 'Ettevõte on esialgu välja lülitatud: selle korduvad šabloonid ei loo midagi ja meeldetuletusi ei saadeta. Kui lülitad ettevõtte sisse, jätkavad šabloonid sellest päevast. Kui algne ettevõte on endiselt kasutusel, loovad ja saadavad mõlemad siis samu arveid.',
         'failed'            => 'Midagi läks valesti.',
     ],
 

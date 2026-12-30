@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Pemulihan dimulai. Proses ini mungkin memakan waktu untuk cadangan berukuran besar.',
         'importing'         => 'Memulihkan perusahaan…',
         'import_completed'  => 'Perusahaan berhasil dipulihkan.',
+        'import_disabled'   => 'Perusahaan ini dinonaktifkan untuk sementara: templat berulangnya tidak membuat apa pun dan tidak ada pengingat yang dikirim. Setelah Anda mengaktifkannya, templat akan berlanjut mulai hari itu. Jika perusahaan asli masih digunakan, keduanya akan membuat dan mengirim faktur yang sama.',
         'failed'            => 'Terjadi kesalahan.',
     ],
 

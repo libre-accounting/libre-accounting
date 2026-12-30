@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Restaurarea a început. Poate dura ceva timp pentru backup-uri mari.',
         'importing'         => 'Se restaurează compania…',
         'import_completed'  => 'Compania a fost restaurată cu succes.',
+        'import_disabled'   => 'Compania este dezactivată deocamdată: șabloanele ei recurente nu creează nimic și nu se trimit mementouri. După ce o activezi, șabloanele continuă din acea zi. Dacă compania originală este încă folosită, ambele vor crea și vor trimite aceleași facturi.',
         'failed'            => 'Ceva nu a mers bine.',
     ],
 

@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Vraćanje je započeto. Za velike rezervne kopije ovo može potrajati.',
         'importing'         => 'Vraćanje preduzeća…',
         'import_completed'  => 'Preduzeće je uspešno vraćeno.',
+        'import_disabled'   => 'Preduzeće je za sada onemogućeno: njegovi ponavljajući šabloni ne kreiraju ništa i podsetnici se ne šalju. Kada ga omogućite, šabloni nastavljaju od tog dana. Ako se originalno preduzeće i dalje koristi, oba će tada kreirati i slati iste fakture.',
         'failed'            => 'Nešto je pošlo naopako.',
     ],
 

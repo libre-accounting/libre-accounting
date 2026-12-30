@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Bərpa başladıldı. Böyük ehtiyat nüsxələr üçün bu bir qədər vaxt ala bilər.',
         'importing'         => 'Şirkət bərpa edilir…',
         'import_completed'  => 'Şirkət uğurla bərpa edildi.',
+        'import_disabled'   => 'Şirkət hələlik deaktivdir: təkrarlanan şablonları heç nə yaratmır və xatırlatmalar göndərilmir. Onu aktiv etdikdən sonra şablonlar həmin gündən davam edir. İlkin şirkət hələ də istifadə olunursa, hər ikisi eyni fakturaları yaradıb göndərəcək.',
         'failed'            => 'Nəsə səhv getdi.',
     ],
 

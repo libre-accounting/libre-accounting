@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Ripristino avviato. L\'operazione potrebbe richiedere del tempo per i backup di grandi dimensioni.',
         'importing'         => 'Ripristino dell\'azienda in corso…',
         'import_completed'  => 'L\'azienda è stata ripristinata con successo.',
+        'import_disabled'   => 'L\'azienda per ora è disattivata: i suoi modelli ricorrenti non creano nulla e non vengono inviati promemoria. Quando la attivi, i modelli riprendono da quel giorno. Se l\'azienda originale è ancora in uso, da quel momento entrambe creeranno e invieranno le stesse fatture.',
         'failed'            => 'Si è verificato un problema.',
     ],
 

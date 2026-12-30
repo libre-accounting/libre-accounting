@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Obnavljanje se je začelo. Pri velikih varnostnih kopijah lahko traja nekaj časa.',
         'importing'         => 'Obnavljanje podjetja…',
         'import_completed'  => 'Podjetje je bilo uspešno obnovljeno.',
+        'import_disabled'   => 'Podjetje je za zdaj onemogočeno: njegove ponavljajoče se predloge ne ustvarjajo ničesar in opomniki se ne pošiljajo. Ko ga omogočite, se predloge nadaljujejo od tistega dne. Če je prvotno podjetje še v uporabi, bosta nato obe ustvarjali in pošiljali iste račune.',
         'failed'            => 'Nekaj je šlo narobe.',
     ],
 

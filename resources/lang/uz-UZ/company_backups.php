@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Tiklash boshlandi. Katta zaxira nusxalar uchun bu biroz vaqt olishi mumkin.',
         'importing'         => 'Kompaniya tiklanmoqda…',
         'import_completed'  => 'Kompaniya muvaffaqiyatli tiklandi.',
+        'import_disabled'   => 'Kompaniya hozircha o\'chirilgan: uning takrorlanuvchi shablonlari hech narsa yaratmaydi va eslatmalar yuborilmaydi. Uni yoqqaningizdan so\'ng shablonlar o\'sha kundan davom etadi. Agar asl kompaniya hali ham ishlatilayotgan bo\'lsa, ikkalasi ham bir xil hisob-fakturalarni yaratib yuboradi.',
         'failed'            => 'Nimadir xato ketdi.',
     ],
 

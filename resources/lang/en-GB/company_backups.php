@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Restore started. This may take a while for large backups.',
         'importing'         => 'Restoring the company…',
         'import_completed'  => 'The company was restored successfully.',
+        'import_disabled'   => 'The company is disabled for now: its recurring templates create nothing and no reminders are sent. Once you enable it, the templates go on from that day. If the original company is still in use, both will then create and send the same invoices.',
         'failed'            => 'Something went wrong.',
     ],
 

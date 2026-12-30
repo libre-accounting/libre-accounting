@@ -18,6 +18,7 @@ return [
         'import_started'    => 'La restauración ha comenzado. Esto puede tardar un rato en copias de seguridad grandes.',
         'importing'         => 'Restaurando la empresa…',
         'import_completed'  => 'La empresa se restauró correctamente.',
+        'import_disabled'   => 'La empresa está deshabilitada por ahora: sus plantillas recurrentes no crean nada y no se envían recordatorios. Cuando la habilites, las plantillas continuarán a partir de ese día. Si la empresa original todavía está en uso, ambas crearán y enviarán las mismas facturas.',
         'failed'            => 'Algo salió mal.',
     ],
 

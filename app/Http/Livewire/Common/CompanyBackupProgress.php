@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Common;
 
+use App\Jobs\Common\UpdateCompany;
 use App\Models\Common\CompanyBackup;
 use Livewire\Component;
 
@@ -21,6 +22,17 @@ class CompanyBackupProgress extends Component
     public function refreshStatus(): void
     {
         $this->backup->refresh();
+    }
+
+    public function enable()
+    {
+        abort_unless(user()->can('update-common-companies'), 403);
+
+        dispatch_sync(new UpdateCompany($this->backup->company, ['enabled' => 1]));
+
+        flash(trans('messages.success.enabled', ['type' => trans_choice('general.companies', 1)]))->success();
+
+        return redirect()->route('company-backups.show', $this->backup->id);
     }
 
     public function getDownloadUrlProperty(): ?string

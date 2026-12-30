@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Atkūrimas pradėtas. Didelėms atsarginėms kopijoms tai gali užtrukti.',
         'importing'         => 'Atkuriama įmonė…',
         'import_completed'  => 'Įmonė sėkmingai atkurta.',
+        'import_disabled'   => 'Įmonė kol kas išjungta: jos pasikartojantys šablonai nieko nekuria, o priminimai nesiunčiami. Kai ją įjungsite, šablonai tęs darbą nuo tos dienos. Jei pradinė įmonė vis dar naudojama, abi kurs ir siųs tas pačias sąskaitas.',
         'failed'            => 'Kažkas nepavyko.',
     ],
 

@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Vraćanje je započelo. To može potrajati kod velikih sigurnosnih kopija.',
         'importing'         => 'Vraćanje tvrtke…',
         'import_completed'  => 'Tvrtka je uspješno vraćena.',
+        'import_disabled'   => 'Tvrtka je zasad onemogućena: njezini ponavljajući predlošci ne stvaraju ništa i podsjetnici se ne šalju. Kad je omogućite, predlošci nastavljaju od tog dana. Ako se izvorna tvrtka još koristi, obje će tada stvarati i slati iste fakture.',
         'failed'            => 'Nešto je pošlo po zlu.',
     ],
 

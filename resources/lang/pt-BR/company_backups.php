@@ -18,6 +18,7 @@ return [
         'import_started'    => 'Restauração iniciada. Isso pode levar um tempo para backups grandes.',
         'importing'         => 'Restaurando a empresa…',
         'import_completed'  => 'A empresa foi restaurada com sucesso.',
+        'import_disabled'   => 'A empresa está desativada por enquanto: os modelos recorrentes dela não criam nada e nenhum lembrete é enviado. Quando você a habilitar, os modelos continuarão a partir desse dia. Se a empresa original ainda estiver em uso, ambas passarão a criar e enviar as mesmas faturas.',
         'failed'            => 'Algo deu errado.',
     ],
 
