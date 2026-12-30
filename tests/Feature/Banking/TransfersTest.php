@@ -3,10 +3,13 @@
 namespace Tests\Feature\Banking;
 
 use App\Exports\Banking\Transfers as Export;
+use App\Imports\Banking\Transfers as Import;
 use App\Jobs\Banking\CreateTransfer;
+use App\Jobs\Banking\DeleteTransfer;
 use App\Models\Banking\Transfer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\Feature\FeatureTestCase;
 
@@ -144,6 +147,37 @@ class TransfersTest extends FeatureTestCase
         Excel::assertImported('transfers.xlsx');
 
         $this->assertFlashLevel('success');
+    }
+
+    public function testItShouldImportTheSampleAndItsOwnExports()
+    {
+        Storage::fake('uploads');
+
+        $this->loginAs()
+            ->post(route('transfers.import'), [
+                'import' => UploadedFile::fake()->createWithContent('transfers.xlsx', File::get(public_path('files/import/transfers.xlsx'))),
+            ])
+            ->assertJson(['success' => true]);
+
+        $transfers = fn () => Transfer::orderBy('id')->get()->map(fn ($transfer) => array_map(fn ($transaction) => $transaction->only([
+            'type', 'account_id', 'paid_at', 'amount', 'currency_code', 'currency_rate', 'description', 'payment_method', 'reference', 'created_by',
+        ]), [$transfer->expense_transaction, $transfer->income_transaction]))->all();
+
+        $imported = $transfers();
+
+        $this->assertSame([10.0, 20.0], array_column(array_column($imported, 0), 'amount'));
+        $this->assertSame([[$this->user->id, $this->user->id], [$this->user->id, $this->user->id]], array_map(fn ($transfer) => array_column($transfer, 'created_by'), $imported));
+        $this->assertSame([$this->user->id, $this->user->id], Transfer::pluck('created_by')->all());
+
+        Excel::store(new Export(Transfer::pluck('id')->all()), 'transfers.xlsx');
+
+        Transfer::all()->each(fn ($transfer) => $this->dispatch(new DeleteTransfer($transfer)));
+
+        $this->assertSame([], $transfers());
+
+        (new Import())->import('transfers.xlsx');
+
+        $this->assertEquals($imported, $transfers());
     }
 
     public function getRequest()

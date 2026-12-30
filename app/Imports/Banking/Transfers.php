@@ -25,6 +25,7 @@ class Transfers extends Import
     {
         $row = parent::map($row);
 
+        $row['created_by'] ??= $this->user->id;
         $row['transferred_at'] = Date::parse($row['transferred_at'])->format('Y-m-d');
         $row['from_currency_code'] = $this->getFromCurrencyCode($row);
         $row['to_currency_code'] = $this->getToCurrencyCode($row);
