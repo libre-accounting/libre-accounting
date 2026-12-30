@@ -327,7 +327,7 @@ export default {
             } else {
                 this.limit = 'never';
             }
-        } else {
+        } else if (this.limit == 'date') {
             this.limit = 'on';
         }
 

@@ -202,7 +202,7 @@ class Recurring extends Component
             return $limitDateValue;
         }
 
-        return Date::now()->toDateString();
+        return Date::now()->addYear()->toDateString();
     }
 
     protected function getSendEmailShow($sendEmailShow)
