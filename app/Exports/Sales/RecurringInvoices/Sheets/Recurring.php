@@ -9,7 +9,7 @@ class Recurring extends Export
 {
     public function collection()
     {
-        return Model::invoice()->cursor();
+        return Model::invoice()->collectForExport($this->ids, null, 'recurable_id');
     }
 
     public function map($model): array

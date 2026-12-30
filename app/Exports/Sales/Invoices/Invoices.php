@@ -24,6 +24,9 @@ class Invoices implements WithMultipleSheets
 
     public function sheets(): array
     {
+        // The other sheets belong to the invoices on the page
+        $this->ids ??= (new Base())->collection()->pluck('id')->all();
+
         return [
             new Base($this->ids),
             new InvoiceItems($this->ids),

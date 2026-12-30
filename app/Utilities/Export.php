@@ -19,6 +19,9 @@ class Export
      */
     public static function toExcel($class, $translation, $extension = 'xlsx')
     {
+        // The model cache keeps the result of every query in memory, which is too much for thousands of lines
+        config(['laravel-model-caching.enabled' => false]);
+
         try {
             $file_name = Str::filename($translation) . '-' . time() . '.' . $extension;
 

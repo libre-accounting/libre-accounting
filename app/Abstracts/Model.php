@@ -135,7 +135,7 @@ abstract class Model extends Eloquent
     }
 
     /**
-     * Scope to export the rows of the current page filtered and sorted.
+     * Scope to export the given rows, or those on the current page of the list, filtered and sorted.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query
      * @param $ids
@@ -144,26 +144,30 @@ abstract class Model extends Eloquent
      *
      * @return \Illuminate\Support\LazyCollection
      */
-    public function scopeCollectForExport($query, $ids = [], $sort = 'name', $id_field = 'id')
+    public function scopeCollectForExport($query, $ids = null, $sort = 'name', $id_field = 'id')
     {
-        $request = request();
+        if (is_null($ids)) {
+            $request = request();
 
-        if (!empty($ids)) {
-            $query->whereIn($id_field, (array) $ids);
+            $page = (int) $request->get('page');
+            $limit = (int) $request->get('limit', setting('default.list_limit', '25'));
+            $offset = $page ? ($page - 1) * $limit : 0;
+
+            $query->usingSearchString($request->get('search'))->offset($offset)->limit($limit);
+        } else {
+            $query->whereIn($this->qualifyColumn($id_field), (array) $ids);
         }
 
-        $search = $request->get('search');
+        // The column that the list is sorted by can also exist on the lines of its documents
+        if ($sort) {
+            $query->sortable($sort);
+        }
 
         // The import needs the lines of a document in their order, and PostgreSQL returns them in any
-        $query->usingSearchString($search)->sortable($sort)->orderBy($this->qualifyColumn('id'));
+        $query->orderBy($this->qualifyColumn('id'));
 
-        $page = (int) $request->get('page');
-        $limit = (int) $request->get('limit', setting('default.list_limit', '25'));
-        $offset = $page ? ($page - 1) * $limit : 0;
-
-        $query->offset($offset)->limit($limit);
-
-        return $query->cursor();
+        // A cursor would load the document and the item of every line one by one
+        return $query->get()->lazy();
     }
 
     /**

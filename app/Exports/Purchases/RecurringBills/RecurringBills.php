@@ -24,6 +24,9 @@ class RecurringBills implements WithMultipleSheets
 
     public function sheets(): array
     {
+        // The other sheets belong to the bills on the page
+        $this->ids ??= (new Base())->collection()->pluck('id')->all();
+
         return [
             new Recurring($this->ids),
             new Base($this->ids),

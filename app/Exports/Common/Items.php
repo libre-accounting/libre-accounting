@@ -20,6 +20,9 @@ class Items implements WithMultipleSheets
 
     public function sheets(): array
     {
+        // The taxes belong to the items on the page
+        $this->ids ??= (new Base())->collection()->pluck('id')->all();
+
         return [
             new Base($this->ids),
             new ItemTaxes($this->ids),

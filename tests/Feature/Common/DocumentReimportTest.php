@@ -18,7 +18,9 @@ use App\Models\Setting\Tax;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Feature\FeatureTestCase;
 
 class DocumentReimportTest extends FeatureTestCase
@@ -52,6 +54,8 @@ class DocumentReimportTest extends FeatureTestCase
             // One item on several lines, with different taxes and with none
             [[$alpha, 1, 10.03, [$vat, $withholding]], [$alpha, -1, 30, []], [$alpha, 5, 40, [$reduced, $withholding]]],
             [[$beta, 1, 100, []], [$alpha, 1, 100, []], [$alpha, 1, 100, [$exempt]]],
+            // More lines than a page of a list has rows
+            array_fill(0, 30, [$alpha, 1, 100, [$vat, $withholding]]),
         ];
 
         foreach ([
@@ -86,6 +90,67 @@ class DocumentReimportTest extends FeatureTestCase
 
             $this->assertCount(count($documents) + 1, $before, $type);
             $this->assertEquals($before, $this->storedDocuments($type), $type);
+        }
+    }
+
+    public function testExportedPagesShouldHaveAllThatBelongsToTheirDocumentsAndNothingElse()
+    {
+        $this->loginAs();
+
+        $vat = $this->createTax('VAT', 21);
+        $item = Item::factory()->enabled()->create();
+
+        foreach ([
+            'invoice'           => ['invoices', 'invoice_number'],
+            'bill'              => ['bills', 'bill_number'],
+            'invoice-recurring' => ['recurring-invoices', 'invoice_number'],
+            'bill-recurring'    => ['recurring-bills', 'bill_number'],
+        ] as $type => [$route, $number]) {
+            $documents = array_map(fn ($price) => $this->createDocument($type, [[$item, 1, $price, [$vat]], [$item, 1, 5, [$vat]]]), [10, 20, 30]);
+
+            // Totals and taxes have an amount too, but have to stay in their order
+            $sheets = $this->exportPage($route, ['limit' => 1, 'page' => 2, 'sort' => 'amount', 'direction' => 'desc']);
+
+            $prefix = str_replace('-', '_', $route);
+            $singular = Str::singular($prefix);
+
+            foreach ([$prefix => 1, $singular . '_items' => 2, $singular . '_item_taxes' => 2, $singular . '_histories' => 1, $singular . '_totals' => 3] as $sheet => $count) {
+                $this->assertSame(array_fill(0, $count, $documents[1]->document_number), array_column($sheets[$sheet], $number), $sheet);
+            }
+
+            $this->assertSame(['sub_total', 'tax', 'total'], array_column($sheets[$singular . '_totals'], 'code'), $type);
+
+            if (str_ends_with($type, '-recurring')) {
+                $this->assertSame([$documents[1]->document_number], array_column($sheets['recurring'], $number), $type);
+            }
+
+            // Not even the first page of the others
+            $sheets = $this->exportPage($route, ['page' => 2]);
+
+            $this->assertSame([], array_merge(...array_values($sheets)), $type);
+        }
+    }
+
+    public function testExportedPagesOfItemsShouldHaveTheirTaxesAndNoOthers()
+    {
+        $this->loginAs();
+
+        $taxes = Tax::factory()->normal()->enabled()->count(3)->create();
+
+        [$alpha, $beta] = array_map(function ($name) use ($taxes) {
+            $item = Item::factory()->enabled()->create(['name' => $name]);
+
+            $taxes->each(fn ($tax) => $item->taxes()->create(['company_id' => $this->company->id, 'tax_id' => $tax->id]));
+
+            return $item;
+        }, ['Alpha', 'Beta']);
+
+        // The sort joins the categories, which have an id too
+        foreach ([1 => $alpha, 2 => $beta] as $page => $item) {
+            $sheets = $this->exportPage('items', ['limit' => 1, 'page' => $page, 'sort' => 'category.name', 'direction' => 'asc']);
+
+            $this->assertSame([$item->name], array_column($sheets['items'], 'name'));
+            $this->assertSame(array_fill(0, 3, $item->name), array_column($sheets['item_taxes'], 'item_name'));
         }
     }
 
@@ -216,6 +281,21 @@ class DocumentReimportTest extends FeatureTestCase
         foreach ([null, '', 'text', "'-121"] as $amount) {
             $this->assertTrue(Validator::make(['amount' => $amount], $rules)->fails(), var_export($amount, true));
         }
+    }
+
+    /**
+     * Get the rows of every sheet in the file that the "Export" link of a list downloads.
+     */
+    protected function exportPage(string $route, array $page): array
+    {
+        $file = $this->get(route($route . '.export', $page))->assertOk()->baseResponse->getFile();
+
+        return collect(IOFactory::load($file->getPathname())->getAllSheets())->mapWithKeys(function ($sheet) {
+            $rows = $sheet->toArray(null, false, false);
+            $headings = array_shift($rows);
+
+            return [$sheet->getTitle() => array_map(fn ($row) => array_combine($headings, $row), $rows)];
+        })->all();
     }
 
     protected function createTax(string $name, float $rate, string $type = 'normal'): int
