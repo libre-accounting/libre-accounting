@@ -1,0 +1,6 @@
+# The app doesn't need its history
+.git
+
+# Passwords, which "docker compose build" would put into the image
+.env
+docker/env/*.env
