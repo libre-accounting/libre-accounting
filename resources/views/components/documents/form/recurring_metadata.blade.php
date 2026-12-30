@@ -47,11 +47,7 @@
             (string) $payment_term = setting($type . '.payment_terms', 0);
 
             if (($document)) {
-                $payment_term = \Date::parse($document->due_at)->diffInDays(\Date::parse($document->issued_at));
-
-                if ($payment_term > 0) {
-                    $payment_term++;
-                }
+                $payment_term = $document->payment_term;
             }
             @endphp
             <x-form.group.select

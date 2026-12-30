@@ -279,6 +279,17 @@ class Document extends Model implements MediableInterface
     }
 
     /**
+     * Get the days between the issue date and the due date, whatever the time of day.
+     *
+     * @return int
+     */
+    public function getPaymentTermAttribute()
+    {
+        // From noon to noon, because a clock change can skip midnight
+        return (int) $this->issued_at->midDay()->diffInDays($this->due_at->midDay(), true);
+    }
+
+    /**
      * Get the current balance.
      *
      * @return string

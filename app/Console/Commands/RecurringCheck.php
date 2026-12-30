@@ -208,13 +208,10 @@ class RecurringCheck extends Command
 
         $model = $template->duplicate();
 
-        // Days between issued and due date
-        $diff_days = (int) Date::parse($template->due_at)->diffInDays(Date::parse($template->issued_at), true);
-
         $model->type = $this->getRealType($template->type);
         $model->parent_id = $template->id;
         $model->issued_at = $schedule_date->format('Y-m-d');
-        $model->due_at = $schedule_date->copy()->addDays($diff_days)->format('Y-m-d');
+        $model->due_at = $schedule_date->copy()->addDays($template->payment_term)->format('Y-m-d');
         $model->created_from = 'core::recurring';
         $model->save();
 

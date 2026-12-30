@@ -36,10 +36,7 @@ class Recurring
                 $clone = clone $item;
 
                 if ($clone instanceof Document) {
-                    // Days between invoiced/billed and due date
-                    $diff_days = (int) Date::parse($clone->due_at)->diffInDays(Date::parse($clone->$issued_date_field), true);
-
-                    $clone->due_at = $start_date->copy()->addDays($diff_days)->format('Y-m-d');
+                    $clone->due_at = $start_date->copy()->addDays($clone->payment_term)->format('Y-m-d');
                 }
 
                 $clone->parent_id = $item->id;

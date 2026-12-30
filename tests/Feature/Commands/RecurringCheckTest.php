@@ -14,6 +14,7 @@ use App\Utilities\Date;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
 
 class RecurringCheckTest extends FeatureTestCase
@@ -116,6 +117,52 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertDatabaseCount('documents', $this->recurring_count + 2);
 
         Notification::assertSentToTimes($this->user, InvoiceNotification::class, $this->recurring_count);
+    }
+
+    #[DataProvider('documentTypes')]
+    public function testItShouldKeepThePaymentTermOfTheTemplate(string $type): void
+    {
+        Notification::fake();
+
+        $this->createTemplateDueAtNight($type);
+
+        $this->artisan('recurring:check');
+
+        company($this->company->id)->makeCurrent();
+
+        $this->assertSame([15, 15, 15], Document::$type()->get()->map(function ($document) {
+            return (int) round($document->issued_at->diffInDays($document->due_at));
+        })->all());
+    }
+
+    #[DataProvider('documentTypes')]
+    public function testTheEditFormShouldShowThePaymentTermOfTheTemplate(string $type): void
+    {
+        $template = $this->createTemplateDueAtNight($type);
+
+        $form = $this->loginAs()->get(route('recurring-' . $type . 's.edit', $template->id))->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match('/name="payment_terms".*? value="(.*?)"/s', $form, $payment_terms));
+        $this->assertSame('15', $payment_terms[1]);
+    }
+
+    /**
+     * Issued in the afternoon and due 15 days later, but at the time of day that the form used to send.
+     */
+    protected function createTemplateDueAtNight(string $type): Document
+    {
+        $started_at = Date::today()->subDays(2)->setTime(14, 29, 5);
+
+        return $this->dispatch(new CreateDocument(array_merge(Document::factory()->$type()->items()->recurring()->raw(), [
+            'issued_at' => $started_at->toDateTimeString(),
+            'due_at' => $started_at->copy()->addDays(15)->setTime(2, 29, 5)->toDateTimeString(),
+            'recurring_started_at' => $started_at->toDateTimeString(),
+        ])));
+    }
+
+    public static function documentTypes(): array
+    {
+        return ['invoice' => ['invoice'], 'bill' => ['bill']];
     }
 
     public function testItShouldCreateCorrectNumberOfRecurringExpensesByCount(): void
