@@ -148,7 +148,7 @@ class PaymentTestCase extends FeatureTestCase
     public function getInvoiceRequest()
     {
         if ($this->is_portal) {
-            return Document::factory()->invoice()->draft()->items()->raw([
+            return Document::factory()->invoice()->sent()->items()->raw([
                 'contact_id' => $this->customer->id,
                 'contact_name' => $this->customer->name,
             ]);

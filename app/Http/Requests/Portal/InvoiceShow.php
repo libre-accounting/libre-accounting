@@ -22,7 +22,14 @@ class InvoiceShow extends FormRequest
             return true;
         }
 
-        return $this->invoice->contact_id == user()->contact->id;
+        $invoice = $this->route('invoice');
+
+        // The portal doesn't list drafts, only a shared link opens them
+        if ($invoice->status == 'draft' && $this->isPortal($invoice->company_id)) {
+            return false;
+        }
+
+        return $invoice->contact_id == user()->contact->id;
     }
 
     /**

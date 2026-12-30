@@ -82,11 +82,6 @@ class UploadsTest extends FeatureTestCase
         $this->assertOpens($reader, $this->attach(Document::factory()->invoice()->create(), 'attachment'));
     }
 
-    protected function customer(): User
-    {
-        return User::where('email', 'customer@company.com')->sole();
-    }
-
     protected function attach($model, string $tag): Media
     {
         $this->company->makeCurrent();

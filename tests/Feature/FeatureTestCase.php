@@ -69,6 +69,11 @@ abstract class FeatureTestCase extends TestCase
         $this->assertEquals($excepted, $flash['level'], json_encode($flash));
     }
 
+    protected function customer(): User
+    {
+        return User::where('email', 'customer@company.com')->sole();
+    }
+
     protected function createColleague(string $role = 'admin'): User
     {
         $colleague = $this->user->replicate();

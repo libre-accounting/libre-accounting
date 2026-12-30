@@ -45,6 +45,6 @@ class InvoiceHistory extends Component
             return $invoices;
         }
 
-        return $this->contact->invoices()->orderBy('created_at', 'desc')->limit(3)->get();
+        return $this->contact->invoices()->accrued()->orderBy('created_at', 'desc')->limit(3)->get();
     }
 }
