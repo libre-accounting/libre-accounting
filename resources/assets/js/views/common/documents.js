@@ -606,6 +606,9 @@ const app = new Vue({
             this.show_discount_text = true;
             this.discount = false;
             this.delete_discount = false;
+            this.form.discount = '';
+
+            this.onCalculateTotal();
         },
 
         onDeleteTax(item_index, tax_index) {
