@@ -45,7 +45,7 @@ class Users extends BulkAction
 
         foreach ($users as $user) {
             try {
-                $this->dispatch(new UpdateUser($user, $request->merge(['enabled' => 0])));
+                $this->dispatch(new UpdateUser($user, ['enabled' => 0]));
             } catch (\Exception $e) {
                 flash($e->getMessage())->error()->important();
             }

@@ -184,6 +184,33 @@ class UsersTest extends FeatureTestCase
         }
     }
 
+    public function testSwitchingAUserOffAndOnShouldChangeNothingElse()
+    {
+        $user = $this->createColleague('accountant');
+        $user->update(['password' => 'current']);
+
+        $changes = [
+            'name' => 'Changed',
+            'email' => 'changed@example.com',
+            'password' => 'new',
+            'roles' => (string) Role::where('name', 'admin')->value('id'),
+        ];
+
+        $this->checkPermissions();
+        $this->loginAs();
+
+        foreach (['disable' => false, 'enable' => true, 'bulk' => false] as $action => $enabled) {
+            $action == 'bulk'
+                ? $this->post(route('bulk-actions.action', ['auth', 'users']), $changes + ['handle' => 'disable', 'selected' => [$user->id]])->assertOk()
+                : $this->get(route('users.' . $action, [$user->id] + $changes))->assertJson(['success' => true]);
+
+            $this->assertSame($enabled, $user->fresh()->enabled);
+            $this->assertSame($user->only('name', 'email'), $user->fresh()->only('name', 'email'));
+            $this->assertSame(['accountant'], $user->roles()->pluck('name')->all());
+            $this->assertPassword('current', $user);
+        }
+    }
+
     public function testItShouldDeleteUser()
     {
         $request = $this->getRequest();

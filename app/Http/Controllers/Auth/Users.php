@@ -241,7 +241,7 @@ class Users extends Controller
      */
     public function enable(User $user)
     {
-        $response = $this->ajaxDispatch(new UpdateUser($user, request()->merge(['enabled' => 1])));
+        $response = $this->ajaxDispatch(new UpdateUser($user, ['enabled' => 1]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.enabled', ['type' => $user->name]);
@@ -259,7 +259,7 @@ class Users extends Controller
      */
     public function disable(User $user)
     {
-        $response = $this->ajaxDispatch(new UpdateUser($user, request()->merge(['enabled' => 0])));
+        $response = $this->ajaxDispatch(new UpdateUser($user, ['enabled' => 0]));
 
         if ($response['success']) {
             $response['message'] = trans('messages.success.disabled', ['type' => $user->name]);
