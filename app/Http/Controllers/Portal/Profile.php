@@ -45,15 +45,16 @@ class Profile extends Controller
     {
         $user = user();
 
+        // Both models accept more than the form shows
+        $fields = ['name', 'email', 'locale'];
+
         // Do not reset password if not entered/changed
-        if (empty($request['password'])) {
-            unset($request['current_password']);
-            unset($request['password']);
-            unset($request['password_confirmation']);
+        if ($request->boolean('change_password')) {
+            $fields[] = 'password';
         }
 
         // Update user
-        $user->update($request->input());
+        $user->update($request->only($fields));
 
         // Upload picture
         if ($request->file('picture')) {
@@ -63,7 +64,9 @@ class Profile extends Controller
         }
 
         // Update customer
-        $user->contact->update($request->input());
+        $user->contact->update($request->only([
+            'name', 'email', 'phone', 'tax_number', 'address', 'city', 'zip_code', 'state', 'country',
+        ]));
 
         $message = trans('messages.success.updated', ['type' => trans('auth.profile')]);
 
