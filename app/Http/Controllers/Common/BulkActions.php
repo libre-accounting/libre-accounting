@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Common;
 
 use App\Abstracts\Http\Controller;
+use App\Events\Common\BulkActionsAdding;
 use App\Http\Requests\Common\BulkAction as Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -47,7 +48,13 @@ class BulkActions extends Controller
             $bulk_actions = app('App\BulkActions\\' .  ucfirst($group) . '\\' . ucfirst($type));
         }
 
-        if (isset($bulk_actions->actions[$handle]['permission']) && !user()->can($bulk_actions->actions[$handle]['permission'])) {
+        // Modules add their own actions to a list this way
+        event(new BulkActionsAdding($bulk_actions));
+
+        $action = $bulk_actions->actions[$handle] ?? null;
+
+        // Any other method, such as duplicate, would run without a check
+        if (! $action || (isset($action['permission']) && ! user()->can($action['permission']))) {
             flash(trans('errors.message.403'))->error()->important();
 
             return response()->json([

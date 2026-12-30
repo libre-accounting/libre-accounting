@@ -2,18 +2,23 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Events\Common\BulkActionsAdding;
 use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Banking\CreateTransfer;
 use App\Jobs\Document\CreateDocument;
 use App\Models\Auth\Role;
+use App\Models\Auth\User;
 use App\Models\Banking\Account;
 use App\Models\Banking\Transaction;
 use App\Models\Banking\Transfer;
 use App\Models\Document\Document;
 use App\Widgets\CashFlow;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
 
@@ -182,9 +187,7 @@ class PermissionsTest extends FeatureTestCase
         $invoice = $this->createDocument('invoice', 'sent');
         $bill = $this->createDocument('bill', 'received');
 
-        Role::create(['name' => 'visitor', 'display_name' => 'Visitor'])->givePermission('read-admin-panel');
-
-        $visitor = $this->createColleague('visitor');
+        $visitor = $this->createVisitor();
 
         $this->checkPermissions();
 
@@ -206,6 +209,77 @@ class PermissionsTest extends FeatureTestCase
         $this->get(route('users.read.bills', $visitor->id))->assertRedirect(route('bills.index'));
     }
 
+    public function testEveryBulkActionShouldAskForAPermission(): void
+    {
+        foreach (File::allFiles(app_path('BulkActions')) as $file) {
+            $class = 'App\BulkActions\\' . strtr($file->getRelativePathname(), ['/' => '\\', '.php' => '']);
+
+            foreach (app($class)->actions as $handle => $action) {
+                $this->assertArrayHasKey('permission', $action, "$class $handle");
+            }
+        }
+    }
+
+    public function testBulkActionsShouldDoOnlyWhatTheListOffers(): void
+    {
+        Notification::fake();
+
+        $invoice = $this->createDocument('invoice', 'sent');
+        $bill = $this->createDocument('bill', 'received');
+        $income = $this->createTransaction('income');
+
+        $reader = $this->createColleague('accountant');
+        $before = $this->state();
+
+        foreach ([$reader, $this->user] as $user) {
+            foreach ([
+                ['sales', 'invoices', 'duplicate', $invoice],
+                ['sales', 'invoices', 'destroy', $invoice],
+                ['purchases', 'bills', 'duplicate', $bill],
+                ['purchases', 'bills', 'destroy', $bill],
+                ['banking', 'transactions', 'destroy', $income],
+                ['banking', 'transactions', 'deleteTransactions', $income],
+            ] as [$group, $type, $handle, $record]) {
+                $this->bulkAction($user, $group, $type, $handle, $record->id)
+                    ->assertJson(['success' => false, 'message' => trans('errors.message.403')]);
+
+                $this->assertSame($before, $this->state(), "$type $handle");
+            }
+        }
+
+        $this->bulkAction($reader, 'sales', 'invoices', 'delete', $invoice->id)->assertJson(['success' => false]);
+        $this->assertSame($before, $this->state());
+
+        $this->bulkAction($this->user, 'sales', 'invoices', 'delete', $invoice->id)->assertJson(['success' => true]);
+        $this->assertSoftDeleted($invoice);
+    }
+
+    public function testModulesShouldKeepTheBulkActionsTheyAdd(): void
+    {
+        Event::listen(BulkActionsAdding::class, function ($event) {
+            $event->bulk_action->actions['duplicate'] = ['name' => 'general.duplicate', 'permission' => 'create-sales-invoices'];
+        });
+
+        $invoice = $this->createDocument('invoice', 'sent');
+        $reader = $this->createColleague('accountant');
+
+        $this->bulkAction($reader, 'sales', 'invoices', 'duplicate', $invoice->id)->assertJson(['success' => false]);
+        $this->assertSame(1, Document::invoice()->count());
+
+        $this->bulkAction($this->user, 'sales', 'invoices', 'duplicate', $invoice->id)->assertJson(['success' => true]);
+        $this->assertSame(2, Document::invoice()->count());
+    }
+
+    public function testExportsShouldAskForWhatTheyContain(): void
+    {
+        $invoice = $this->createDocument('invoice', 'sent');
+        $visitor = $this->createVisitor();
+
+        $this->bulkAction($visitor, 'sales', 'invoices', 'export', $invoice->id)->assertJson(['success' => false]);
+
+        $this->bulkAction($this->createColleague('accountant'), 'sales', 'invoices', 'export', $invoice->id)->assertDownload();
+    }
+
     public function testLookingUpAnEmailShouldNotTellWhoseItIs(): void
     {
         $manager = $this->createColleague('manager');
@@ -215,6 +289,21 @@ class PermissionsTest extends FeatureTestCase
         $this->loginAs($manager)
             ->getJson(route('users.autocomplete', ['column' => 'email', 'value' => $this->user->email]))
             ->assertExactJson(['errors' => false, 'success' => true, 'data' => false]);
+    }
+
+    /**
+     * Somebody with access to the panel and nothing in it.
+     */
+    protected function createVisitor(): User
+    {
+        Role::create(['name' => 'visitor', 'display_name' => 'Visitor'])->givePermission('read-admin-panel');
+
+        return $this->createColleague('visitor');
+    }
+
+    protected function bulkAction(User $user, string $group, string $type, string $handle, int $id): TestResponse
+    {
+        return $this->loginAs($user)->postJson(route('bulk-actions.action', [$group, $type]), ['handle' => $handle, 'selected' => [$id]]);
     }
 
     protected function links(): array

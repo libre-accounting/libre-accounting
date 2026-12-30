@@ -46,6 +46,7 @@ class Bills extends BulkAction
             'name'          => 'general.export',
             'message'       => 'bulk_actions.message.export',
             'type'          => 'download',
+            'permission'    => 'read-purchases-bills',
         ],
     ];
 
