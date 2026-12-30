@@ -93,7 +93,7 @@ class RecurringCheck extends Command
             $this->info('Template ID: ' . $template->id);
 
             // Get the remaining schedules, including the previously failed ones
-            $schedules = $this->getRemainingSchedules($template, $recur);
+            $schedules = $this->getRemainingSchedules($recur);
 
             // Check if all schedules created
             if ($schedules->count() == 0) {
@@ -202,35 +202,18 @@ class RecurringCheck extends Command
         return $model;
     }
 
-    protected function getRemainingSchedules(Document|Transaction $template, Recurring $recur): RecurrenceCollection
+    protected function getRemainingSchedules(Recurring $recur): RecurrenceCollection
     {
-        $date_field = $this->getDateField($template);
+        $created_dates = $recur->getCreatedDates();
 
-        $created_schedules = DB::table($template->getTable())
-                                ->where('type', $this->getRealType($template->type))
-                                ->where('parent_id', $template->id)
-                                ->get($date_field)
-                                ->transform(function ($item, $key) use ($date_field) {
-                                    return Date::parse($item->$date_field)->format('Y-m-d');
-                                })
-                                ->toArray();
+        // An import and a restart skip the days before them
+        $first_day = max($recur->getImportDate(), $recur->resumed_at?->toDateString());
 
-        // Skip already created schedules
-        $schedules = $recur->getRecurringSchedule()->filter(function ($recurrence) use ($created_schedules) {
-            return ! in_array($recurrence->getStart()->format('Y-m-d'), $created_schedules);
+        return $recur->getRecurringSchedule()->filter(function ($recurrence) use ($created_dates, $first_day) {
+            $date = $recurrence->getStart()->format('Y-m-d');
+
+            return ($date >= $first_day) && ! in_array($date, $created_dates);
         });
-
-        // An imported template isn't linked to what it created before, so skip the days before the import
-        if (Str::endsWith($recur->created_from, '::import')) {
-            $schedules = $schedules->startsAfter($recur->created_at->startOfDay(), true);
-        }
-
-        return $schedules;
-    }
-
-    protected function getDateField(Document|Transaction $template): string
-    {
-        return ($template instanceof Transaction) ? 'paid_at' : 'issued_at';
     }
 
     public function getRealType(string $recurring_type): string

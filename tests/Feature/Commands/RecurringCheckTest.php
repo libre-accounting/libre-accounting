@@ -5,8 +5,10 @@ namespace Tests\Feature\Commands;
 use App\Exports\Sales\RecurringInvoices\RecurringInvoices as Export;
 use App\Imports\Sales\RecurringInvoices\RecurringInvoices as Import;
 use App\Jobs\Banking\CreateTransaction;
+use App\Jobs\Banking\UpdateTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
+use App\Jobs\Document\UpdateDocument;
 use App\Models\Auth\User;
 use App\Models\Banking\Transaction;
 use App\Models\Common\Recurring;
@@ -17,6 +19,7 @@ use App\Utilities\Date;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
@@ -27,11 +30,14 @@ class RecurringCheckTest extends FeatureTestCase
 
     public $recurring_count;
 
+    protected $today;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->recurring_count = 7;
+        $this->today = Date::today();
     }
 
     public function testItShouldCreateCorrectNumberOfRecurringInvoicesByCount(): void
@@ -255,7 +261,7 @@ class RecurringCheckTest extends FeatureTestCase
         $template->attachMedia($this->getMedia(UploadedFile::fake()->create('contract.pdf'), 'contracts'), 'attachment');
 
         $schedule = $template->recurring->only(['started_at', 'limit_by', 'limit_date', 'auto_send']);
-        $route = 'recurring-' . ($template instanceof Transaction ? 'transactions' : $type . 's');
+        $route = $this->getTemplateRoute($template);
 
         $this->loginAs()->get(route($route . '.end', $template->id))->assertRedirect(route($route . '.index'));
 
@@ -266,12 +272,146 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertCount(1, $template->attachment);
     }
 
+    #[DataProvider('templateTypes')]
+    public function testACopyOfAFinishedTemplateShouldCreateTheNextOne(string $type): void
+    {
+        $this->assertCopyCreatesTheNextOne($this->createFinishedTemplate($type));
+    }
+
+    public function testACopyOfAnEndedTemplateShouldCreateTheNextOne(): void
+    {
+        $template = $this->createTemplate('invoice');
+
+        $this->loginAs()->get(route('recurring-invoices.end', $template->id));
+
+        $this->assertCopyCreatesTheNextOne($template);
+    }
+
+    public function testACopyOfARunningTemplateShouldNotRepeatWhatItCreated(): void
+    {
+        $template = $this->createTemplate('invoice');
+
+        $this->check();
+
+        $this->assertCopyCreatesTheNextOne($template);
+    }
+
+    protected function assertCopyCreatesTheNextOne(Document|Transaction $template): void
+    {
+        $this->loginAs()->get(route($this->getTemplateRoute($template) . '.duplicate', $template->id))->assertRedirect();
+
+        $copy = $template->newQuery()->isRecurring()->latest('id')->first();
+
+        $this->check();
+
+        $this->assertSame([Date::today()->toDateString()], $this->getCreatedDates($copy));
+        $this->assertSame(Recurring::ACTIVE_STATUS, $copy->recurring->status);
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testAFinishedTemplateShouldGoOnFromTheDayItsEndIsChanged(string $type): void
+    {
+        $template = $this->createFinishedTemplate($type);
+        $created = $this->getCreatedDates($template);
+
+        $this->updateTemplate($template, ['recurring_limit_count' => 0]);
+
+        $this->check();
+
+        $this->assertSame([...$created, Date::today()->toDateString()], $this->getCreatedDates($template));
+        $this->assertSame(Recurring::ACTIVE_STATUS, $template->refresh()->recurring->status);
+    }
+
+    public function testAFinishedTemplateShouldStayFinishedWithoutDatesToCome(): void
+    {
+        $template = $this->createFinishedTemplate('invoice');
+
+        $this->updateTemplate($template, ['recurring_limit_count' => 3]);
+
+        $this->assertSame(Recurring::COMPLETE_STATUS, $template->refresh()->recurring->status);
+    }
+
+    public function testARestartedTemplateShouldCreateAsManyAsItSays(): void
+    {
+        $template = $this->createFinishedTemplate('invoice');
+
+        $this->updateTemplate($template, ['recurring_limit_count' => 5]);
+
+        $this->checkForAWeek();
+
+        $this->assertSame([-6, -5, -4, 0, 1], $this->getCreatedDays($template));
+        $this->assertSame(Recurring::COMPLETE_STATUS, $template->refresh()->recurring->status);
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testAnEndedTemplateShouldStayEnded(string $type): void
+    {
+        $template = $this->createTemplate($type);
+
+        $this->loginAs()->get(route($this->getTemplateRoute($template) . '.end', $template->id));
+
+        $this->updateTemplate($template, ['recurring_limit_count' => 0]);
+
+        $this->check();
+
+        $this->assertSame([], $this->getCreatedDates($template));
+        $this->assertSame(Recurring::END_STATUS, $template->refresh()->recurring->status);
+    }
+
+    /**
+     * Created three, the last one four days ago.
+     */
+    protected function createFinishedTemplate(string $type): Document|Transaction
+    {
+        $template = $this->createTemplate($type, ['recurring_limit_count' => 3]);
+
+        $this->check();
+        $this->check();
+
+        $this->assertSame(Recurring::COMPLETE_STATUS, $template->recurring()->value('status'));
+
+        return $template;
+    }
+
+    protected function updateTemplate(Document|Transaction $template, array $recurring): void
+    {
+        $job = $template instanceof Transaction ? UpdateTransaction::class : UpdateDocument::class;
+
+        $this->dispatch(new $job($template->refresh(), $recurring + ['recurring_frequency' => 'daily'] + $this->getRecurringData('count')));
+    }
+
     protected function check(): void
     {
         $this->artisan('recurring:check');
 
         // The command forgets it
         $this->company->makeCurrent();
+    }
+
+    protected function checkForAWeek(): void
+    {
+        foreach (range(0, 7) as $day) {
+            $this->travelTo($this->today->copy()->addDays($day));
+
+            $this->check();
+        }
+    }
+
+    protected function getCreatedDays(Document|Transaction $template): array
+    {
+        return array_map(fn ($date) => (int) $this->today->diffInDays($date), $this->getCreatedDates($template));
+    }
+
+    protected function getCreatedDates(Document|Transaction $template): array
+    {
+        $date_field = $template instanceof Transaction ? 'paid_at' : 'issued_at';
+
+        return $template->children()->orderBy($date_field)->get()->map(fn ($child) => $child->$date_field->toDateString())->all();
+    }
+
+    protected function getTemplateRoute(Document|Transaction $template): string
+    {
+        return $template instanceof Transaction ? 'recurring-transactions' : 'recurring-' . Str::before($template->type, '-') . 's';
     }
 
     protected function createTemplate(string $type, array $recurring = []): Document|Transaction

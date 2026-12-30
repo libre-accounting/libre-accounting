@@ -58,9 +58,6 @@ trait Recurring
         $limit_date = !empty($request['recurring_limit_date']) ? $request['recurring_limit_date'] : null;
         $auto_send = !empty($request['recurring_send_email']) ? $request['recurring_send_email'] : 0;
 
-        $recurring = $this->recurring();
-        $model_exists = $recurring->count();
-
         $data = [
             'company_id'    => $this->company_id,
             'frequency'     => $frequency,
@@ -76,13 +73,25 @@ trait Recurring
             $data['status'] = $request['recurring_status'];
         }
 
-        if ($model_exists) {
-            $recurring->update($data);
+        if ($recurring = $this->recurring()->first()) {
+            $recurring->fill($data);
+
+            // From today, or the daily check would create everything it missed at once
+            if ($recurring->isDirty('status') || ($recurring->status == Model::COMPLETE_STATUS)) {
+                $recurring->resumed_at = Date::now();
+            }
+
+            // A finished template goes on when its new end leaves dates to come
+            if (empty($data['status']) && ($recurring->status == Model::COMPLETE_STATUS) && $recurring->getUpcomingRecurring()->count()) {
+                $recurring->status = Model::ACTIVE_STATUS;
+            }
+
+            $recurring->save();
         } else {
             $source = !empty($request['created_from']) ? $request['created_from'] : source_name();
             $owner = !empty($request['created_by']) ? $request['created_by'] : user_id();
 
-            $recurring->create(array_merge($data, [
+            $this->recurring()->create(array_merge($data, [
                 'status'        => Model::ACTIVE_STATUS,
                 'created_from'  => $source,
                 'created_by'    => $owner,
@@ -100,6 +109,16 @@ trait Recurring
         $transformer->setConfig($config);
 
         return $transformer->transform($this->getRecurringRule());
+    }
+
+    public function getEndlessRecurring()
+    {
+        return $this->replicate()->fill(['limit_by' => 'count', 'limit_count' => 0])->getRecurringSchedule();
+    }
+
+    public function getUpcomingRecurring()
+    {
+        return $this->getRecurringSchedule()->startsAfter($this->getRecurringRuleTodayDate(), true);
     }
 
     public function getRecurringRule()
@@ -150,9 +169,24 @@ trait Recurring
         return setting('localisation.timezone');
     }
 
+    /**
+     * "Ends after 5 times" means five created ones, so the dates that a restart skipped come on top.
+     */
     public function getRecurringRuleCount()
     {
-        return $this->limit_count;
+        if (! $this->resumed_at) {
+            return $this->limit_count;
+        }
+
+        $first_day = max(Date::parse($this->started_at)->toDateString(), $this->getImportDate());
+
+        $dates = array_map(fn ($date) => $date->getStart()->format('Y-m-d'), $this->getEndlessRecurring()->toArray());
+        $created = array_filter($this->getCreatedDates(), fn ($date) => $date >= $first_day);
+
+        $skipped = array_filter(array_diff($dates, $created), fn ($date) => ($date >= $first_day) && ($date < $this->resumed_at->toDateString()));
+        $created_on_other_dates = array_diff($created, $dates);
+
+        return max(1, $this->limit_count + count($skipped) - count($created_on_other_dates));
     }
 
     public function getRecurringRuleFrequency()

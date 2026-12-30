@@ -5,6 +5,7 @@ namespace App\Models\Common;
 use App\Abstracts\Model;
 use App\Traits\Recurring as RecurringTrait;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class Recurring extends Model
 {
@@ -32,6 +33,7 @@ class Recurring extends Model
         'frequency',
         'interval',
         'started_at',
+        'resumed_at',
         'status',
         'limit_by',
         'limit_count',
@@ -48,8 +50,23 @@ class Recurring extends Model
      */
     protected $casts = [
         'auto_send'     => 'boolean',
+        'resumed_at'    => 'datetime',
         'deleted_at'    => 'datetime',
     ];
+
+    /**
+     * A copy starts on the next date, or the daily check would create everything since the start of the original.
+     */
+    public function onCloning($src, $child = null)
+    {
+        $next = $src->getEndlessRecurring()->startsAfter($src->getRecurringRuleTodayDate(), true)->first();
+
+        $this->fill([
+            'started_at'    => $next->getStart()->format('Y-m-d H:i:s'),
+            'resumed_at'    => null,
+            'status'        => self::ACTIVE_STATUS,
+        ]);
+    }
 
     /**
      * Get all of the owning recurable models.
@@ -159,6 +176,27 @@ class Recurring extends Model
             ->whereHas('recurable', function (Builder $query) {
                 $query->where('type', self::INCOME_RECURRING_TYPE);
             });
+    }
+
+    /**
+     * Get the days something was created for, even if it was deleted later.
+     */
+    public function getCreatedDates(): array
+    {
+        return $this->recurable_type::withTrashed()
+            ->where('parent_id', $this->recurable_id)
+            ->pluck($this->isTransaction() ? 'paid_at' : 'issued_at')
+            ->map(fn ($date) => $date->toDateString())
+            ->unique()
+            ->all();
+    }
+
+    /**
+     * Get the day of the import. An imported template isn't linked to what it created before.
+     */
+    public function getImportDate(): ?string
+    {
+        return Str::endsWith($this->created_from, '::import') ? $this->created_at->toDateString() : null;
     }
 
     /**
