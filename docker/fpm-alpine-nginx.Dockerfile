@@ -43,7 +43,7 @@ RUN composer dump-autoload --optimize
 # Copy node dependencies
 COPY --from=node /app/public/js /var/www/html/public/js
 
-COPY docker/files/libre-accounting-php-fpm-nginx.sh /usr/local/bin/libre-accounting-php-fpm-nginx.sh
+COPY docker/files/libre-accounting-php-fpm-nginx.sh docker/files/libre-accounting-settings.sh /usr/local/bin/
 COPY docker/files/php-fpm-tuning.conf /usr/local/etc/php-fpm.d/zz-tuning.conf
 COPY docker/files/php.ini /usr/local/etc/php/php.ini
 # Ship our nginx config: it runs the worker as www-data and buffers request

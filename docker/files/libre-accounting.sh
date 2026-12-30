@@ -26,6 +26,8 @@ done
 mkdir -p storage/framework/{sessions,views,cache}
 mkdir -p storage/app/uploads
 
+. /usr/local/bin/libre-accounting-settings.sh
+
 if [ "$do_setup" -o "$LIBRE_ACCOUNTING_SETUP" == "true" ]; then
     retry_for=30
     retry_interval=5
@@ -66,6 +68,9 @@ for f in .env robots.txt; do
         chown www-data:root "$f"
     fi
 done
+
+# It has passwords in it, and the uploads may be in a folder of the host
+[ ! -e .env ] || chmod o= .env
 
 if [ "$do_start" ]; then
     exec docker-php-entrypoint apache2-foreground

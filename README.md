@@ -93,6 +93,22 @@ LIBRE_ACCOUNTING_SETUP=true docker compose -f docker/fpm-docker-compose.yml up -
 
 The other Compose files are named after the images in the table above: `docker/fpm-alpine-docker-compose.yml`, `docker/fpm-alpine-nginx-docker-compose.yml`, and so on. Each builds its matching Dockerfile from your local checkout, so add `--build` if you've made local changes you want reflected in the image.
 
+### Updating
+
+Back up the database and the volume with the uploads first. The settings from the setup are on that volume too, in `storage/app/uploads/.env`.
+
+If you use `docker-compose.yml`:
+
+```shell
+# Only when you update from 3.7.3 or older, which kept the settings inside the container.
+# Without this, links in emails you have already sent stop working.
+docker compose exec libre-accounting cp .env storage/app/uploads/.env
+
+docker compose pull libre-accounting
+docker compose up -d
+docker compose exec -u www-data libre-accounting php artisan migrate --force
+```
+
 ### Database cluster
 
 If you have a database cluster, point reads and writes at different hosts:

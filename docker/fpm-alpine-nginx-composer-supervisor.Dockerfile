@@ -55,7 +55,7 @@ RUN composer prod
 RUN npm install
 RUN npm run prod
 
-COPY docker/files/libre-accounting-php-fpm-nginx-supervisord.sh /usr/local/bin/libre-accounting-php-fpm-nginx-supervisord.sh
+COPY docker/files/libre-accounting-php-fpm-nginx-supervisord.sh docker/files/libre-accounting-settings.sh /usr/local/bin/
 COPY docker/files/php-fpm-tuning.conf /usr/local/etc/php-fpm.d/zz-tuning.conf
 COPY docker/files/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/files/html /var/www/html

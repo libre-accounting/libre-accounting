@@ -71,7 +71,7 @@ RUN composer dump-autoload --optimize
 # Copy node dependencies
 COPY --from=node /app/public/js /var/www/html/public/js
 
-COPY docker/files/libre-accounting.sh /usr/local/bin/libre-accounting.sh
+COPY docker/files/libre-accounting.sh docker/files/libre-accounting-settings.sh /usr/local/bin/
 COPY docker/files/php.ini /usr/local/etc/php/php.ini
 COPY docker/files/html /var/www/html
 
