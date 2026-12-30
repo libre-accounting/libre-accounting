@@ -24,13 +24,13 @@ class UpdateContact extends Job implements ShouldUpdate
                 $this->model->user->update($this->request->only(['name', 'email', 'enabled']));
             }
 
+            $this->deleteMediaModel($this->model, 'logo', $this->request);
+
             // Upload logo
             if ($this->request->file('logo')) {
                 $media = $this->getMedia($this->request->file('logo'), Str::plural($this->model->type));
 
                 $this->model->attachMedia($media, 'logo');
-            } elseif (! $this->request->file('logo') && $this->model->logo) {
-                $this->deleteMediaModel($this->model, 'logo', $this->request);
             }
 
             $this->updateRecurringDocument();

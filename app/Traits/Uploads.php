@@ -59,26 +59,19 @@ trait Uploads
             return;
         }
 
-        $medias = $model->$parameter;
+        $medias = $model->getMedia($parameter)->all();
 
         if (! $medias) {
             return;
         }
 
-        $multiple = true;
-
-        if ($medias instanceof \App\Models\Common\Media) {
-            $multiple = false;
-
-            $medias = [$medias];
-        }
-
         $already_uploaded = [];
 
         if ($request && isset($request['uploaded_' . $parameter])) {
-            $uploaded = ($multiple) ? $request['uploaded_' . $parameter] : [$request['uploaded_' . $parameter]];
+            $uploaded = $request['uploaded_' . $parameter];
 
-            if (count($medias) == count($uploaded)) {
+            // Nothing was removed: the only picture a model shows is there, or as many files as it has
+            if (! is_array($model->$parameter) || count($medias) == count($uploaded)) {
                 return;
             }
 
@@ -87,7 +80,8 @@ trait Uploads
             }
         }
 
-        foreach ((array) $medias as $media) {
+        // A picture goes with all that it has replaced, or the last of them would show up again
+        foreach ($medias as $media) {
             if (in_array($media->id, $already_uploaded)) {
                 continue;
             }

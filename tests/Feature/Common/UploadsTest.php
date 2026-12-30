@@ -13,6 +13,7 @@ use App\Traits\Uploads;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Feature\FeatureTestCase;
 
 class UploadsTest extends FeatureTestCase
@@ -184,6 +185,53 @@ class UploadsTest extends FeatureTestCase
 
         // Shown under the field
         $this->assertStringContainsString(e("form.errors.get('setting.company_logo')"), $this->get(route('invoices.create'))->getContent());
+    }
+
+    #[DataProvider('pictures')]
+    public function testReplacedPicturesShouldNotComeBack(string $route, string $field): void
+    {
+        $model = match ($route) {
+            'vendors.update' => Contact::factory()->vendor()->enabled()->create(),
+            'users.update' => $this->createColleague('accountant'),
+            'portal.profile.update' => $this->customer(),
+        };
+
+        $request = $model->only(['name', 'type', 'currency_code']) + [
+            'email' => 'someone@company.com',
+            'landing_page' => 'dashboard',
+            'companies' => [$this->company->id],
+            'roles' => $model->roles?->first()->id,
+        ];
+
+        if ($route == 'portal.profile.update') {
+            $this->loginAs($model);
+        }
+
+        $save = fn ($picture) => $this->patch(route($route, $model->id), [$field => $picture] + $request)->assertJson(['success' => true]);
+        $shown = fn () => $model->fresh()->$field ? $model->fresh()->$field->filename : null;
+
+        // Up to version 3.7.1 the one behind stayed when a picture was replaced
+        $this->attach($model, $field);
+        $picture = $this->attach($model, $field);
+
+        // The form sends the details of a picture that stays, and an empty field without one
+        $save(['id' => $picture->id, 'dropzone' => 'edit']);
+        $this->assertSame($picture->filename, $shown());
+
+        $save(UploadedFile::fake()->image('new.png'));
+        $this->assertSame('new', $shown());
+
+        $save('');
+        $this->assertNull($shown());
+    }
+
+    public static function pictures(): array
+    {
+        return [
+            'a vendor' => ['vendors.update', 'logo'],
+            'a user' => ['users.update', 'picture'],
+            'a customer in the portal' => ['portal.profile.update', 'picture'],
+        ];
     }
 
     protected function attach($model, string $tag): Media

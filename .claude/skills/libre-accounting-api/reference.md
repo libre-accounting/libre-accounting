@@ -379,5 +379,6 @@ Up to 3.7.1 (the login page's HTML has the version, as in `?v=3.7.1`), also:
 |---|---|
 | An update that doesn't list a record's files deletes them, except an item's picture | list them in `uploaded_attachment` or a contact's `uploaded_logo` (`la-update` does) |
 | `enable` and `disable` delete a contact's logo and a user's picture | for contacts, `la-update` with `{"enabled": 1}` or `{"enabled": 0}` |
+| Removing a contact's logo (`logo: ""`) brings back the one it replaced | send it again until `logo` is `false` |
 | `disable` and `enable` of a contact with a recurring template return 500 | the same |
 | `create_user` in a JSON body returns 500 | send it as multipart (`la-api -S create_user=true ...`) |

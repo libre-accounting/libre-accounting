@@ -56,6 +56,8 @@ class Profile extends Controller
         // Update user
         $user->update($request->only($fields));
 
+        $this->deleteMediaModel($user, 'picture', $request);
+
         // Upload picture
         if ($request->file('picture')) {
             $media = $this->getMedia($request->file('picture'), 'users');
