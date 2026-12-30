@@ -7,6 +7,7 @@ use App\Imports\Sales\RecurringInvoices\RecurringInvoices as Import;
 use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
+use App\Models\Auth\User;
 use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
 use App\Notifications\Sale\Invoice as InvoiceNotification;
@@ -163,6 +164,48 @@ class RecurringCheckTest extends FeatureTestCase
     public static function documentTypes(): array
     {
         return ['invoice' => ['invoice'], 'bill' => ['bill']];
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testItShouldKeepTheTemplatesOfADisabledCompany(string $type): void
+    {
+        $template = $this->createTemplate($type);
+        $recurring = $template->recurring;
+
+        $this->company->update(['enabled' => 0]);
+
+        $this->artisan('recurring:check');
+
+        $this->assertNotSoftDeleted($template);
+        $this->assertNotSoftDeleted($recurring);
+        $this->assertDatabaseCount($template->getTable(), 1);
+    }
+
+    #[DataProvider('templateTypes')]
+    public function testItShouldRunForACompanyWhereNobodyLogsIn(string $type): void
+    {
+        $template = $this->createTemplate($type);
+        $recurring = $template->recurring;
+
+        User::query()->update(['last_logged_in_at' => Date::now()->subYear()]);
+
+        $this->artisan('recurring:check');
+
+        $this->assertNotSoftDeleted($template);
+        $this->assertNotSoftDeleted($recurring);
+        $this->assertDatabaseCount($template->getTable(), $this->recurring_count + 1);
+    }
+
+    protected function createTemplate(string $type): Document|Transaction
+    {
+        return in_array($type, ['invoice', 'bill'])
+            ? $this->dispatch(new CreateDocument(array_merge(Document::factory()->$type()->items()->recurring()->raw(), $this->getRecurringData('count'))))
+            : $this->dispatch(new CreateTransaction(array_merge(Transaction::factory()->$type()->recurring()->raw(), $this->getRecurringData('count'))));
+    }
+
+    public static function templateTypes(): array
+    {
+        return ['invoice' => ['invoice'], 'bill' => ['bill'], 'income' => ['income'], 'expense' => ['expense']];
     }
 
     public function testItShouldCreateCorrectNumberOfRecurringExpensesByCount(): void

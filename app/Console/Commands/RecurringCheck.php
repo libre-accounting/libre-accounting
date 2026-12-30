@@ -77,37 +77,6 @@ class RecurringCheck extends Command
             if (! $recur->company->enabled) {
                 $this->info($company_name . ' company is disabled. Skipping...');
 
-                if (Date::parse($recur->company->updated_at)->format('Y-m-d') > Date::now()->subMonth(3)->format('Y-m-d')) {
-                    $recur->delete();
-
-                    if ($template) {
-                        $template->delete();
-                    }
-                }
-
-                continue;
-            }
-
-            // Check if company has any active user
-            $has_active_users = false;
-
-            foreach ($recur->company->users as $company_user) {
-                if (Date::parse($company_user->last_logged_in_at)->format('Y-m-d') > Date::now()->subMonth(3)->format('Y-m-d')) {
-                    $has_active_users = true;
-
-                    break;
-                }
-            }
-
-            if (! $has_active_users) {
-                $this->info('No active users for ' . $company_name . ' company. Skipping...');
-
-                $recur->delete();
-
-                if ($template) {
-                    $template->delete();
-                }
-
                 continue;
             }
 
