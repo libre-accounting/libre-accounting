@@ -13,7 +13,7 @@ class Versions
         $output = '';
 
         foreach (static::getReleases() as $release) {
-            if (version_compare($release->tag_name, version('short'), '<=')) {
+            if (version_compare(ltrim($release->tag_name, 'v'), version('short'), '<=')) {
                 continue;
             }
 
