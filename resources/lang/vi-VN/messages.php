@@ -20,6 +20,7 @@ return [
         'invalid_apikey'     => 'Lỗi: Chữ ký số nhập vào không hợp lệ!',
         'import_column'     => 'Error: :message Sheet name: :sheet. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
+        'import_rows'       => 'Lỗi: Trang tính ":sheet" có :rows dòng, nhưng mỗi lần chỉ nhập được tối đa :limit dòng. Vui lòng chia nhỏ tệp.',
     ],
     'warning' => [
         'deleted'           => 'Chú ý: Bạn không được phép xoá <b>:name</b> này bởi vì nó có :text liên quan.',

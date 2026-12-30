@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'Xəta: Daxil etdiyiniz API açar qüvvədə deyil!',
         'import_column'     => 'Xəta: :message Səhifə adı: :sheet. Sətir nömrəsi: :line.',
         'import_sheet'      => 'Xəta: Səyfə adı qüvvədə deyil. Zəhmət olmazsa, nümunə sənədinə baxın.',
+        'import_rows'       => 'Xəta: ":sheet" səyfəsində :rows sətir var, bir dəfəyə isə ən çoxu :limit sətir idxal edilə bilər. Zəhmət olmazsa, sənədi bölün.',
     ],
 
     'warning' => [

@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'Ralat: Kunci API yang dimasukkan tidak sah!',
         'import_column'     => 'Ralat: :message Nama helaian: :sheet. Baris bernombor: :line.',
         'import_sheet'      => 'Ralat: Nama helaian tidak sah. Sila periksa fail contoh.',
+        'import_rows'       => 'Ralat: Helaian ":sheet" mempunyai :rows baris, tetapi hanya :limit boleh diimport pada satu masa. Sila bahagikan fail.',
     ],
 
     'warning' => [

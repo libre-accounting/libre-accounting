@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'Error: ¡La clave de API introducida no es válida!',
         'import_column'     => 'Error: :message Nombre de la hoja: :sheet. Número de línea: :line.',
         'import_sheet'      => 'Error: El nombre de la hoja no es válido. Por favor, verifique el archivo de ejemplo.',
+        'import_rows'       => 'Error: La hoja ":sheet" tiene :rows filas, pero solo se pueden importar :limit a la vez. Por favor, divida el archivo.',
     ],
 
     'warning' => [

@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'Errore: La chiave API inserita non è valida!',
         'import_column'     => 'Errore: :message Foglio nome: :sheet. Riga numero: :line.',
         'import_sheet'      => 'Errore: Il nome del foglio non è valido. Vi preghiamo di controllare il file di esempio.',
+        'import_rows'       => 'Errore: Il foglio ":sheet" contiene :rows righe, ma se ne possono importare solo :limit alla volta. Vi preghiamo di dividere il file.',
     ],
 
     'warning' => [

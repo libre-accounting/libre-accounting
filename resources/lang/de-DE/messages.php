@@ -30,6 +30,7 @@ return [
         'invalid_apikey'    => 'Fehler: Der eingegebene API-Schlüssel ist ungültig!',
         'import_column'     => 'Fehler: :message. Name des Blattes: :sheet. Zeilennummer: :line.',
         'import_sheet'      => 'Fehler: Name des Blattes ist nicht gültig. Bitte die Beispieldatei überprüfen.',
+        'import_rows'       => 'Fehler: Das Blatt ":sheet" hat :rows Zeilen, es können aber höchstens :limit auf einmal importiert werden. Bitte die Datei aufteilen.',
         'same_amount'       => 'Fehler: Der Gesamtbetrag der Aufteilung muss genau der gleiche sein wie :transaction total: :amount',
         'over_match'        => 'Fehler: :type nicht verbunden! Der eingegebene Betrag darf die Summe der Zahlung nicht überschreiten: :amount',
     ],

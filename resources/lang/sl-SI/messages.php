@@ -27,6 +27,7 @@ return [
         'invalid_apikey'    => 'Napaka: API ključ, ki ste ga vnesli ni veljaven!',
         'import_column'     => 'Napaka: :sporočilo Ime lista: :sheet. Številka vrstice: :line.',
         'import_sheet'      => 'Napaka: Ime lista ni veljaven. Prosimo preverite vzorčno datoteko.',
+        'import_rows'       => 'Napaka: List ":sheet" ima :rows vrstic, naenkrat pa jih je mogoče uvoziti največ :limit. Prosimo, razdelite datoteko.',
     ],
 
     'warning' => [

@@ -25,6 +25,7 @@ return [
         'invalid_apikey'    => 'Hata: Girdiğiniz API Anahtarı geçersiz!',
         'import_column'     => 'Hata: :message Sayfa ismi: :sheet. Satır numarası: :line.',
         'import_sheet'      => 'Hata: Sayfa ismi geçersiz. Lütfen, örnek dosyaya bakın.',
+        'import_rows'       => 'Hata: ":sheet" sayfasında :rows satır var, ancak tek seferde en fazla :limit satır içe aktarılabilir. Lütfen, dosyayı bölün.',
     ],
 
     'warning' => [

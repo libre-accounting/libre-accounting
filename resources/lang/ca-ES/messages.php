@@ -31,6 +31,7 @@ return [
         'invalid_apikey'    => 'Error: La clau API proporcionada no és vàlida!',
         'import_column'     => 'Error: :message Nom de la pàgina: :sheet. Número de línia: :line.',
         'import_sheet'      => 'Error: Nom de pàgina no vàlid. Si us plau, comprova el fitxer de mostra.',
+        'import_rows'       => 'Error: La pàgina ":sheet" té :rows files, però només se\'n poden importar :limit alhora. Si us plau, divideix el fitxer.',
         'same_amount'       => 'Error: l\'import total de la divisió ha de ser exactament el mateix que el total de :transaction: :amount',
         'over_match'        => 'Error: :type no connectat! L\'import que heu introduït no pot superar el total del pagament: :amount',
     ],

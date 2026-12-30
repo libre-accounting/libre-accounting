@@ -21,6 +21,7 @@ return [
         'invalid_apikey'     => 'Грешка: Upisani token nije valjan!',
         'import_column'     => 'Грешка: :message Назив табле: :sheet. Број линије: :line.',
         'import_sheet'      => 'Грешка: Назив табле није валидан. Молимо Вас, проверите фајл узорак.',
+        'import_rows'       => 'Грешка: Табла ":sheet" има :rows редова, а одједном може да се увезе највише :limit. Молимо Вас, поделите фајл.',
     ],
 
     'warning' => [

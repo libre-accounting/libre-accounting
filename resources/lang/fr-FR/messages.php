@@ -31,6 +31,7 @@ return [
         'invalid_apikey'    => 'Erreur : La clé API saisie n\'est pas valide !',
         'import_column'     => 'Erreur : :message Nom de la feuille : :sheet. Numéro de ligne : :line.',
         'import_sheet'      => 'Erreur : Le nom de la feuille n\'est pas valide. Veuillez télécharger le modèle de fichier.',
+        'import_rows'       => 'Erreur : La feuille ":sheet" contient :rows lignes, mais seules :limit peuvent être importées à la fois. Veuillez diviser le fichier.',
         'same_amount'       => 'Erreur : Le montant total de la scission doit être exactement le même que le montant total de :transaction : :amount',
         'over_match'        => 'Erreur : :type non connecté ! Le montant que vous avez entré ne peut pas dépasser le montant total du paiement : :amount',
     ],

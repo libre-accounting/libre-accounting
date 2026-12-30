@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'エラー: 入力されたAPIキーは無効です!',
         'import_column'     => 'エラー: : メッセージ シート名: :sheet. Line number: :line.',
         'import_sheet'      => 'エラー: シート名が無効です。サンプル ファイルを下さい。',
+        'import_rows'       => 'エラー: シート「:sheet」には :rows 行ありますが、一度にインポートできるのは :limit 行までです。ファイルを分割してください。',
     ],
 
     'warning' => [

@@ -22,6 +22,7 @@ return [
         'invalid_apikey'    => 'Error: The API Key entered is invalid!',
         'import_column'     => 'Xato: xabar varaq nomi:: varaq. Chiziq raqami:: satr.',
         'import_sheet'      => 'Xato: varaq nomi noto‘g‘ri. Iltimos, fayl namunasini tekshiring.',
+        'import_rows'       => 'Xato: ":sheet" varag‘ida :rows ta qator bor, lekin bir martada ko‘pi bilan :limit ta qatorni import qilish mumkin. Iltimos, faylni bo‘ling.',
     ],
 
     'warning' => [

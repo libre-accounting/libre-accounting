@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'Klaida: Neteisingas raktas!',
         'import_column'     => 'Klaida: :message :sheet lape. Eilutė: :line.',
         'import_sheet'      => 'Klaida: Lapo pavadinimas neteisingas Peržiūrėkite pavyzdį.',
+        'import_rows'       => 'Klaida: Lape ":sheet" yra :rows eilučių, o vienu metu galima importuoti ne daugiau kaip :limit. Padalinkite failą.',
     ],
 
     'warning' => [

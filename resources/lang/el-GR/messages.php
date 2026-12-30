@@ -22,6 +22,7 @@ return [
         'invalid_apikey'    => 'Error: The API Key entered is invalid!',
         'import_column'     => 'Σφάλμα: :message Φύλλο: :sheet. Γραμμή: :line.',
         'import_sheet'      => 'Σφάλμα: Το όνομα του φύλλου δεν είναι έγκυρο. Παρακαλώ συμβουλευτείτε το διαθέσιμο παράδειγμα.',
+        'import_rows'       => 'Σφάλμα: Το φύλλο ":sheet" έχει :rows γραμμές, αλλά μπορούν να εισαχθούν έως :limit κάθε φορά. Παρακαλώ χωρίστε το αρχείο.',
     ],
 
     'warning' => [

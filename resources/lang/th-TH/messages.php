@@ -21,6 +21,7 @@ return [
         'invalid_apikey'     => 'ข้อผิดพลาด: โทเค็นที่ป้อนไม่ถูกต้อง!',
         'import_column'     => 'Error: :message Sheet name: :sheet. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
+        'import_rows'       => 'ข้อผิดพลาด: ชีต ":sheet" มี :rows แถว แต่นำเข้าได้ครั้งละไม่เกิน :limit แถว กรุณาแบ่งไฟล์',
     ],
 
     'warning' => [

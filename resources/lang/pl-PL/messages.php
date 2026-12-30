@@ -27,6 +27,7 @@ return [
         'invalid_apikey'    => 'Błąd: Wprowadzony klucz API jest nieprawidłowy!',
         'import_column'     => 'Błąd: :message Nazwa kolumny: :column. Numer linii: :line.',
         'import_sheet'      => 'Błąd: Nazwa arkusza jest nieprawidłowa. Proszę sprawdzić plik próbny.',
+        'import_rows'       => 'Błąd: Arkusz ":sheet" ma :rows wierszy, a jednorazowo można zaimportować najwyżej :limit. Proszę podzielić plik.',
     ],
 
     'warning' => [

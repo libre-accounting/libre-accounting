@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => 'Virhe: Syötetty API-avain on virheellinen!',
         'import_column'     => 'Virhe: :message Taulukon nimi: :arkki. Rivinumero: :line.',
         'import_sheet'      => 'Virhe: Taulukon nimi ei kelpaa. Tarkista tiedosto.',
+        'import_rows'       => 'Virhe: Taulukossa ":sheet" on :rows riviä, mutta kerralla voi tuoda enintään :limit riviä. Jaa tiedosto osiin.',
     ],
 
     'warning' => [

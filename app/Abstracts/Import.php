@@ -140,7 +140,8 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
 
     public function limit(): int
     {
-        return config('excel.imports.row_limit');
+        // It's the last row that the library reads, so the headings count too
+        return config('excel.imports.row_limit') + 1;
     }
 
     public function isNotValid($row)

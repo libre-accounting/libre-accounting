@@ -27,6 +27,7 @@ return [
         'invalid_apikey'    => 'Feil: API nøkkelen du har skrevet er feil!',
         'import_column'     => 'Feil: :message kolonnenavn: :column. Linjenummer: :line.',
         'import_sheet'      => 'Feil: Arknavn er ikke gyldig. Vennligst sjekk malfilen.',
+        'import_rows'       => 'Feil: Arket ":sheet" har :rows rader, men det kan bare importeres :limit om gangen. Vennligst del opp filen.',
     ],
 
     'warning' => [

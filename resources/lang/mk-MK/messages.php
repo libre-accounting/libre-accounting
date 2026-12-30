@@ -30,6 +30,7 @@ return [
         'invalid_apikey'    => 'Error: Внесениот токен е невалиден!',
         'import_column'     => 'Error: :message Sheet name: :sheet. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
+        'import_rows'       => 'Грешка: Листот ":sheet" има :rows редови, а одеднаш може да се увезат најмногу :limit. Ве молиме, поделете ја датотеката.',
         'same_amount'       => 'Error: Вкупниот износ на поделба мора да биде потполно ист како :transaction total: :amount',
         'over_match'        => 'Error: :type не е поврзан! Износот што го внесовте не може да го надмине вкупниот износ на уплатата: :amount',
     ],

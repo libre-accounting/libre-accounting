@@ -25,6 +25,7 @@ return [
         'invalid_apikey'    => 'Gabim: Çelësi API i futur është i pavlefshëm!',
         'import_column'     => 'Gabim: :message Fleta name: :sheet. Rreshti number: :line.',
         'import_sheet'      => 'Gabim: Emri i fletës nuk është i vlefshëm. Ju lutem, kontrolloni skedarin e mostrës.',
+        'import_rows'       => 'Gabim: Fleta ":sheet" ka :rows rreshta, por mund të importohen vetëm :limit njëherësh. Ju lutem, ndani skedarin.',
     ],
 
     'warning' => [

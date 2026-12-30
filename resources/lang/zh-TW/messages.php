@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => '\'錯誤：輸入的 API 密鑰無效！',
         'import_column'     => '錯誤： :message工作表 name: :sheet，第 number: :line 行',
         'import_sheet'      => '錯誤：工作表名稱不正確，請檢查範例檔案。',
+        'import_rows'       => '錯誤：工作表「:sheet」有 :rows 列，但一次最多只能匯入 :limit 列，請分割檔案。',
     ],
 
     'warning' => [

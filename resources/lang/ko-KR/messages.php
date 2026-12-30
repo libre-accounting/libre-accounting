@@ -21,6 +21,7 @@ return [
         'invalid_apikey'     => '오류: 입력된 토큰은 유효하지 않습니다!',
         'import_column'     => '오류: :message 시트 이름: :sheet. 줄 번호: :line.',
         'import_sheet'      => '오류: 시트명이 유효하지 않습니다. 샘플 파일을 확인하세요.',
+        'import_rows'       => '오류: ":sheet" 시트에 :rows개의 행이 있지만 한 번에 :limit개까지만 가져올 수 있습니다. 파일을 나누어 주세요.',
     ],
 
     'warning' => [

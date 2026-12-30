@@ -23,6 +23,7 @@ return [
         'invalid_apikey'    => '错误：输入的 API 密钥无效！',
         'import_column'     => '错误: :message Sheet name: :sheet. Line number: :line.',
         'import_sheet'      => '错误: Sheet name 无效. 请检查示例文件.',
+        'import_rows'       => '错误: 工作表 ":sheet" 有 :rows 行, 但每次最多只能导入 :limit 行. 请拆分文件.',
     ],
 
     'warning' => [
