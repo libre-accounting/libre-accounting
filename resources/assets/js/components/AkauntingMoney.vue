@@ -14,7 +14,7 @@
                 </span>
             </div> -->
 
-            <money :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
+            <money :key="money.precision" :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="number" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
         </div>
 
         <div class="text-red text-sm mt-1 block" v-if="error" v-html="error"></div>
@@ -34,10 +34,10 @@
                 </span>
             </div>
 
-            <money :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
+            <money :key="money.precision" :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="number" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
         </div>
 
-        <money v-else :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="model" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
+        <money v-else :key="money.precision" :name="name" @input="input" :placeholder="placeholder" v-bind="money" :value="number" :disabled="disabled" :masked="masked" class="input-money" :class="moneyClass"></money>
 
         <div class="text-red text-sm mt-1 block" v-if="error" v-html="error"></div>
     </div>
@@ -159,6 +159,7 @@ export default {
     data() {
         return {
             model: this.value,
+            amount: this.value,
             money: {
                 decimal: this.currency.decimal_mark,
                 thousands: this.currency.thousands_separator,
@@ -191,6 +192,13 @@ export default {
         }
 
         this.$emit('interface', this.model);
+    },
+
+    computed: {
+        // The library reads only the digits of a text, so it takes "1234.00" for 123400 yen
+        number() {
+            return isNaN(this.amount) ? this.amount : Number(this.amount);
+        }
     },
 
     methods: {
@@ -232,6 +240,11 @@ export default {
         },
 
         model: function (model) {
+            // The field rounds to the decimals of the currency. Keep the whole amount, as the currency can still change
+            if (model != Number(this.amount).toFixed(this.money.precision)) {
+                this.amount = model;
+            }
+
             this.$emit('change', this.model);
             this.$emit('interface', this.model);
         }

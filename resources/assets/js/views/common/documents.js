@@ -147,10 +147,10 @@ const app = new Vue({
             let items_amount = this.calculateTotalBeforeDiscountAndTax();
 
             if (global_discount && this.form.discount_type !== 'percentage') {
-                if (Number(items_amount['total'].toFixed(2)) === 0) {
+                if (Number(items_amount['total'].toFixed(this.currency.precision)) === 0) {
                     // Lines that cancel each other out leave nothing to discount
                     global_discount = 0;
-                } else if (Number(items_amount['sub_total'].toFixed(2)) < 0) {
+                } else if (Number(items_amount['sub_total'].toFixed(this.currency.precision)) < 0) {
                     // The discount has the sign of the subtotal, so that it brings a negative one closer to zero too
                     global_discount = -global_discount;
                 }
@@ -743,11 +743,11 @@ const app = new Vue({
                     name: item.name,
                     description: item.description === null ? "" : item.description,
                     quantity: item.quantity,
-                    price: (item.price).toFixed(2),
+                    price: item.price,
                     tax_ids: item.tax_ids,
                     discount: item.discount_rate,
                     discount_type: item.discount_type,
-                    total: (item.total).toFixed(2)
+                    total: item.total
                 });
 
                 if (item.tax_ids) {
@@ -770,7 +770,7 @@ const app = new Vue({
                     item_taxes.push({
                         id: item_tax.tax_id,
                         name: item_tax.name,
-                        price: (item_tax.amount).toFixed(2),
+                        price: item_tax.amount,
                     });
                 });
 
@@ -779,13 +779,13 @@ const app = new Vue({
                     name: item.name,
                     description: item.description === null ? "" : item.description,
                     quantity: item.quantity,
-                    price: (item.price).toFixed(2),
+                    price: item.price,
                     add_tax: false,
                     tax_ids: item_taxes,
                     add_discount: (item.discount_rate) ? true : false,
                     discount: item.discount_rate,
                     discount_type: item.discount_type,
-                    total: (item.total).toFixed(2),
+                    total: item.total,
                     // @todo
                     // invoice_item_checkbox_sample: [],
                 });
@@ -841,6 +841,10 @@ const app = new Vue({
             let email_route = document.getElementById('senddocument_route').value;
 
             this.onSendEmail(email_route);
+        }
+
+        if (this.edit.status) {
+            this.onCalculateTotal();
         }
 
         this.page_loaded = true;

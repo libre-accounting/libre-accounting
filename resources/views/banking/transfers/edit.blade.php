@@ -81,6 +81,7 @@
     @push('scripts_start')
         <script type="text/javascript">
             var transfer_edit = {{ $transfer->id }};
+            var aka_currency = {!! $currency !!};
         </script>
     @endpush
 
