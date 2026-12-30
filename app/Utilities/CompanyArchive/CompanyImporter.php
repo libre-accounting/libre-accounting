@@ -3,6 +3,7 @@
 namespace App\Utilities\CompanyArchive;
 
 use App\Traits\Uploads;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -102,8 +103,7 @@ class CompanyImporter
                 continue;
             }
 
-            $folder = $this->folderLeaf($row['directory'] ?? 'settings');
-            $newDir = $this->getMediaFolder($folder, $this->companyId);
+            $newDir = $this->newDirectory($oldId, $row['directory']);
             $disk = config('mediable.default_disk', 'uploads');
 
             Storage::disk($disk)->writeStream("{$newDir}/{$entry}", $stream);
@@ -172,6 +172,11 @@ class CompanyImporter
                     ->where('key', $row['key'])
                     ->whereNull('deleted_at')
                     ->delete();
+            }
+
+            // The original may be on this instance too, and no two files can have the same place.
+            if ($table === 'media' && DB::table('media')->where(Arr::only($row, ['disk', 'directory', 'filename', 'extension']))->exists()) {
+                $row['directory'] = $this->newDirectory($oldId, $row['directory']);
             }
 
             if ($isPivot) {
@@ -409,13 +414,11 @@ class CompanyImporter
     }
 
     /**
-     * Extract the trailing folder name from a stored media directory
-     * ("2021/04/09/34235/invoices" -> "invoices").
+     * A directory for this file alone, as files from different days can share a name
+     * ("2021/04/09/34235/invoices" -> "2026/12/27/34236/17/invoices").
      */
-    protected function folderLeaf(string $directory): string
+    protected function newDirectory(int $oldId, string $directory): string
     {
-        $parts = explode('/', trim($directory, '/'));
-
-        return end($parts) ?: 'settings';
+        return $this->getMediaFolder($oldId . '/' . (basename($directory) ?: 'settings'), $this->companyId);
     }
 }

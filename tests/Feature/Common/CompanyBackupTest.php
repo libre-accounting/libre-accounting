@@ -12,12 +12,15 @@ use App\Models\Common\ItemComponent;
 use App\Models\Common\ItemStockMovement;
 use App\Models\Document\Document;
 use App\Models\Setting\Category;
+use App\Traits\Uploads;
 use App\Utilities\CompanyArchive\ArchiveReader;
 use App\Utilities\CompanyArchive\ArchiveWriter;
 use App\Utilities\CompanyArchive\CompanyExporter;
 use App\Utilities\CompanyArchive\CompanyImporter;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\FeatureTestCase;
 
 /**
@@ -27,6 +30,8 @@ use Tests\Feature\FeatureTestCase;
  */
 class CompanyBackupTest extends FeatureTestCase
 {
+    use Uploads;
+
     protected function archivePath(): string
     {
         $dir = storage_path('app/temp');
@@ -300,6 +305,37 @@ class CompanyBackupTest extends FeatureTestCase
             $restored[$parent->name],
             Category::withoutGlobalScopes()->find($restored[$child->name])->parent_id
         );
+
+        File::delete($path);
+    }
+
+    public function testRestoreKeepsFilesOfTheSameNameNextToTheOriginals()
+    {
+        Storage::fake('uploads');
+
+        $invoice = $this->seedSourceData()['invoice'];
+
+        foreach (['Monday', 'Tuesday'] as $content) {
+            $file = UploadedFile::fake()->createWithContent('receipt.txt', $content);
+
+            $invoice->attachMedia($this->getMedia($file, 'invoices'), 'attachment');
+
+            $this->travel(1)->days();
+        }
+
+        $path = $this->archivePath();
+
+        $this->artisan('company:export', ['company' => $this->company->id, '--path' => $path])->assertSuccessful();
+        $this->artisan('company:import', ['file' => $path])->assertSuccessful();
+
+        $restored = Document::invoice()->sole();
+
+        $this->assertNotEquals($invoice->id, $restored->id);
+        $this->assertSame(['Monday', 'Tuesday'], $restored->getMedia('attachment')->map->contents()->all());
+
+        $this->company->makeCurrent();
+
+        $this->assertSame(['Monday', 'Tuesday'], $invoice->fresh()->getMedia('attachment')->map->contents()->all());
 
         File::delete($path);
     }
