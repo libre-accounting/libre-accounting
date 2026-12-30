@@ -29,7 +29,7 @@ return [
         'transfer_category' => 'Fout: Kan de overdracht niet verwijderen <b>:type</b> categorie!',
         'change_type'       => 'Fout: Kan het type niet wijzigen omdat :text gerelateerd is!',
         'invalid_apikey'    => 'Fout: De ingevoerde API-sleutel is ongeldig!',
-        'import_column'     => 'Fout: :message Blad naam: :sheet. Lijnnummer: :line.',
+        'import_column'     => 'Fout: :message Kolomnaam: :column. Lijnnummer: :line.',
         'import_sheet'      => 'Fout: Bladnaam is niet geldig. Vergelijk het met het voorbeeldbestand.',
         'import_rows'       => 'Fout: Blad ":sheet" heeft :rows rijen, maar er kunnen maximaal :limit tegelijk worden geïmporteerd. Splits het bestand op.',
         'same_amount'       => 'Fout: Het totale bedrag van de splitsing moet precies hetzelfde zijn als het :transaction total: :bedrag',

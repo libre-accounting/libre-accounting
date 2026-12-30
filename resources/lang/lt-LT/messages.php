@@ -21,7 +21,7 @@ return [
         'last_category'     => 'Klaida: Negalite ištrinti paskutinės :type kategorijos!',
         'change_type'       => 'Klaida: Negalima pakeisti tipo, nes jis yra susijęs su :text!',
         'invalid_apikey'    => 'Klaida: Neteisingas raktas!',
-        'import_column'     => 'Klaida: :message :sheet lape. Eilutė: :line.',
+        'import_column'     => 'Klaida: :message Stulpelis: :column. Eilutė: :line.',
         'import_sheet'      => 'Klaida: Lapo pavadinimas neteisingas Peržiūrėkite pavyzdį.',
         'import_rows'       => 'Klaida: Lape ":sheet" yra :rows eilučių, o vienu metu galima importuoti ne daugiau kaip :limit. Padalinkite failą.',
     ],

@@ -18,7 +18,7 @@ return [
         'no_file'           => 'Chyba: Žiadny súbor nebol vybratý!',
         'last_category'     => 'Chyba: Nemožno zmazať poslednú kategóriu :type!',
         'invalid_apikey'     => 'Chyba: Token je neplatný!',
-        'import_column'     => 'Error: :message Názov hárka: :sheet. Číslo riadku: :line.',
+        'import_column'     => 'Error: :message Názov stĺpca: :column. Číslo riadku: :line.',
         'import_sheet'      => 'Chyba: Názov hárka nie je platný. Prosím, skontrolujte podľa vzorového súboru.',
         'import_rows'       => 'Chyba: Hárok ":sheet" má :rows riadkov, ale naraz ich možno importovať najviac :limit. Prosím, rozdeľte súbor.',
     ],

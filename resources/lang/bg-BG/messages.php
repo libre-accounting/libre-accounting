@@ -28,7 +28,7 @@ return [
         'last_category'     => 'Грешка: Не може да изтриете последния :type категория!',
         'change_type'       => 'Грешка: Не може да променяте типа, защото има свързани :text!',
         'invalid_apikey'    => 'Грешка: Невалиден код!',
-        'import_column'     => 'Грешк: :message Sheet name: :sheet. Line number: :line.',
+        'import_column'     => 'Грешка: :message Колона: :column. Ред: :line.',
         'import_sheet'      => 'Грешка: Невалидно име. Моля, прегледайте примерния файл.',
         'import_rows'       => 'Грешка: Листът ":sheet" има :rows реда, а наведнъж могат да се импортират най-много :limit. Моля, разделете файла.',
         'same_amount'       => 'Грешка: Общата сума на разделянето трябва да е точно същата като :transaction: :amount',

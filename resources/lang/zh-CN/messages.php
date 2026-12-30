@@ -21,7 +21,7 @@ return [
         'last_category'     => '错误：无法刪除最后一个 :type 分类！',
         'change_type'       => '错误：无法更改类型，因为它和 :text 相关！',
         'invalid_apikey'    => '错误：输入的 API 密钥无效！',
-        'import_column'     => '错误: :message Sheet name: :sheet. Line number: :line.',
+        'import_column'     => '错误: :message 列名: :column. 行号: :line.',
         'import_sheet'      => '错误: Sheet name 无效. 请检查示例文件.',
         'import_rows'       => '错误: 工作表 ":sheet" 有 :rows 行, 但每次最多只能导入 :limit 行. 请拆分文件.',
     ],

@@ -18,7 +18,7 @@ return [
         'no_file'           => 'Lỗi: Không có tập tin nào được chọn!',
         'last_category'     => 'Lỗi: Không thể xóa mục :type cuối!',
         'invalid_apikey'     => 'Lỗi: Chữ ký số nhập vào không hợp lệ!',
-        'import_column'     => 'Error: :message Sheet name: :sheet. Line number: :line.',
+        'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'Lỗi: Trang tính ":sheet" có :rows dòng, nhưng mỗi lần chỉ nhập được tối đa :limit dòng. Vui lòng chia nhỏ tệp.',
     ],

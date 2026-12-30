@@ -28,7 +28,7 @@ return [
         'last_category'     => 'Fejl: Kan ikke slette sidste :type kategori!',
         'change_type'       => 'Fejl: Kan ikke ændre type fordi den har :text relateret!',
         'invalid_apikey'    => 'Fejl: API nøglen er ikke gyldig!',
-        'import_column'     => 'Error: :message arkets navn: :sheet. Linje nummer: :line.',
+        'import_column'     => 'Error: :message Kolonnens navn: :column. Linje nummer: :line.',
         'import_sheet'      => 'Error: Ark navn er ikke valid. Kontroller venligst eksempel filen.',
         'import_rows'       => 'Error: Ark ":sheet" har :rows rækker, men der kan højst importeres :limit ad gangen. Opdel venligst filen.',
         'same_amount'       => 'Fejl: Det samlede opdelingsbeløb skal være nøjagtigt det samme som :transaktion total: :amount',

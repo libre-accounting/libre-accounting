@@ -23,7 +23,7 @@ Hiba: A fizetés nincs hozzáadva! A megadott összeg meghaladja a következő �
         'change_type'       => '
 Hiba: Nem lehet megváltoztatni a típust, mert: szöveggel kapcsolatos!',
         'invalid_apikey'    => 'Hiba: A megadott token érvénytelen!',
-        'import_column'     => 'Hiba:: üzenet lap neve:: lapot. Sorszám:: vonal.',
+        'import_column'     => 'Hiba: :message Oszlop neve: :column. Sorszám: :line.',
         'import_sheet'      => 'Hiba: Oldal neve érvénytelen. Kérjük ellenőrizze a mintafájlt.',
         'import_rows'       => 'Hiba: A(z) ":sheet" oldalon :rows sor van, de egyszerre legfeljebb :limit importálható. Kérjük, ossza fel a fájlt.',
     ],

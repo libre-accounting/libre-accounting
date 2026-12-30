@@ -21,7 +21,7 @@ return [
         'last_category'     => 'エラー: 削除できません最後 :type category!',
         'change_type'       => 'エラー: タイプを変更できません 持っているから :text related!',
         'invalid_apikey'    => 'エラー: 入力されたAPIキーは無効です!',
-        'import_column'     => 'エラー: : メッセージ シート名: :sheet. Line number: :line.',
+        'import_column'     => 'エラー: :message 列名: :column. 行番号: :line.',
         'import_sheet'      => 'エラー: シート名が無効です。サンプル ファイルを下さい。',
         'import_rows'       => 'エラー: シート「:sheet」には :rows 行ありますが、一度にインポートできるのは :limit 行までです。ファイルを分割してください。',
     ],

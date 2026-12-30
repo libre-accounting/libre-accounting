@@ -29,7 +29,7 @@ return [
         'transfer_category' => 'Error: No es pot esborrar l\'última categoria de :type!',
         'change_type'       => 'Error: No es pot canviar el tipus perquè té :text relacionat!',
         'invalid_apikey'    => 'Error: La clau API proporcionada no és vàlida!',
-        'import_column'     => 'Error: :message Nom de la pàgina: :sheet. Número de línia: :line.',
+        'import_column'     => 'Error: :message Nom de la columna: :column. Número de línia: :line.',
         'import_sheet'      => 'Error: Nom de pàgina no vàlid. Si us plau, comprova el fitxer de mostra.',
         'import_rows'       => 'Error: La pàgina ":sheet" té :rows files, però només se\'n poden importar :limit alhora. Si us plau, divideix el fitxer.',
         'same_amount'       => 'Error: l\'import total de la divisió ha de ser exactament el mateix que el total de :transaction: :amount',

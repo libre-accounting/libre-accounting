@@ -28,7 +28,7 @@ return [
         'last_category'     => 'Fel: Kan inte ta bort sista :type kategorin!',
         'change_type'       => 'Fel: Kan inte ändra typen eftersom den har :text relaterad!',
         'invalid_apikey'    => 'Fel: API-nyckeln som angetts är ogiltig!',
-        'import_column'     => 'Fel: :message bladnamn: :sheet. Radnummer: :line.',
+        'import_column'     => 'Fel: :message Kolumnnamn: :column. Radnummer: :line.',
         'import_sheet'      => 'Fel: Bladets namn är inte giltigt. Vänligen kontrollera exempelfilen.',
         'import_rows'       => 'Fel: Bladet ":sheet" har :rows rader, men högst :limit kan importeras åt gången. Vänligen dela upp filen.',
         'same_amount'       => 'Fel: Det totala beloppet av delarna måste vara exakt samma som :transaction total: :amount',

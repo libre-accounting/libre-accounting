@@ -19,7 +19,7 @@ return [
         'no_file'           => 'نقص: کوئی فائل منتخب نہیں!',
         'last_category'     => 'نقص: پچھلے کو ہٹا نہیں کر سکتے ہیں: قسم !',
         'invalid_apikey'     => 'نقص: داخل شدہ ٹوکن غلط ہے!',
-        'import_column'     => 'Error: :message Sheet name: :sheet. Line number: :line.',
+        'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'خرابی: شیٹ کا نام درست نہیں ہے. براہ مہربانی نمونہ فائل چیک کریں.',
         'import_rows'       => 'خرابی: شیٹ ":sheet" میں :rows قطاریں ہیں، لیکن ایک وقت میں صرف :limit درآمد کی جا سکتی ہیں۔ براہ مہربانی فائل کو تقسیم کریں.',
     ],

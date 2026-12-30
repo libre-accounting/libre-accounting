@@ -29,7 +29,7 @@ return [
         'transfer_category' => 'Erreur: Impossible de supprimer la catégorie de transfert <b>:type</b>!',
         'change_type'       => 'Erreur : Impossible de changer le type car il est lié à :text !',
         'invalid_apikey'    => 'Erreur : La clé API saisie n\'est pas valide !',
-        'import_column'     => 'Erreur : :message Nom de la feuille : :sheet. Numéro de ligne : :line.',
+        'import_column'     => 'Erreur : :message Nom de la colonne : :column. Numéro de ligne : :line.',
         'import_sheet'      => 'Erreur : Le nom de la feuille n\'est pas valide. Veuillez télécharger le modèle de fichier.',
         'import_rows'       => 'Erreur : La feuille ":sheet" contient :rows lignes, mais seules :limit peuvent être importées à la fois. Veuillez diviser le fichier.',
         'same_amount'       => 'Erreur : Le montant total de la scission doit être exactement le même que le montant total de :transaction : :amount',

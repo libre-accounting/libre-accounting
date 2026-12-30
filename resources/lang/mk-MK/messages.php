@@ -28,7 +28,7 @@ return [
         'last_category'     => 'Error: Неможе да се избрише последната :type категорија!',
         'change_type'       => 'Грешка: Не можам да го сменам типот затоа што има',
         'invalid_apikey'    => 'Error: Внесениот токен е невалиден!',
-        'import_column'     => 'Error: :message Sheet name: :sheet. Line number: :line.',
+        'import_column'     => 'Error: :message Column name: :column. Line number: :line.',
         'import_sheet'      => 'Error: Sheet name is not valid. Please, check the sample file.',
         'import_rows'       => 'Грешка: Листот ":sheet" има :rows редови, а одеднаш може да се увезат најмногу :limit. Ве молиме, поделете ја датотеката.',
         'same_amount'       => 'Error: Вкупниот износ на поделба мора да биде потполно ист како :transaction total: :amount',

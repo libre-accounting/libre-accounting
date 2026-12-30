@@ -21,7 +21,7 @@ return [
         'last_category'     => 'Error: Get ekki eytt :type flokki!',
         'change_type'       => 'Error: Can not change the type because it has :text related!',
         'invalid_apikey'    => 'Villa: Innritaður API lykill er ógildur!',
-        'import_column'     => 'Villa:: skilaboð Heiti skjals:: blað. Lína númer:: lína.',
+        'import_column'     => 'Villa: :message Heiti dálks: :column. Línunúmer: :line.',
         'import_sheet'      => 'Villa: Nafn skjals er ógilt. Vinsamlegast skoðaðu sýnishorn skjal.',
         'import_rows'       => 'Villa: Skjalið ":sheet" er með :rows raðir en aðeins er hægt að flytja inn :limit í einu. Vinsamlegast skiptu skránni.',
     ],

@@ -25,7 +25,7 @@ return [
         'last_category'     => 'Napaka: Ne morem izbrisati zadnje :type kategorije!',
         'change_type'       => 'Napaka: vrste ni mogoče spremeniti, ker je povezana s :text!',
         'invalid_apikey'    => 'Napaka: API ključ, ki ste ga vnesli ni veljaven!',
-        'import_column'     => 'Napaka: :sporočilo Ime lista: :sheet. Številka vrstice: :line.',
+        'import_column'     => 'Napaka: :message Ime stolpca: :column. Številka vrstice: :line.',
         'import_sheet'      => 'Napaka: Ime lista ni veljaven. Prosimo preverite vzorčno datoteko.',
         'import_rows'       => 'Napaka: List ":sheet" ima :rows vrstic, naenkrat pa jih je mogoče uvoziti največ :limit. Prosimo, razdelite datoteko.',
     ],
