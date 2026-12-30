@@ -32,6 +32,7 @@ class InvoiceHistories extends Export
             'status',
             'notify',
             'description',
+            'created_at',
         ];
     }
 }

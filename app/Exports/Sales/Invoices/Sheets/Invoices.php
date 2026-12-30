@@ -11,7 +11,7 @@ class Invoices extends Export implements WithColumnFormatting
 {
     public function collection()
     {
-        return Model::with('category')->invoice()->collectForExport($this->ids, ['document_number' => 'desc']);
+        return Model::with('category', 'totals')->invoice()->collectForExport($this->ids, ['document_number' => 'desc']);
     }
 
     public function map($model): array
@@ -27,6 +27,9 @@ class Invoices extends Export implements WithColumnFormatting
         $model->invoiced_at = $model->issued_at;
         $model->contact_country = $country;
         $model->parent_number = Model::invoiceRecurring()->find($model->parent_id)?->document_number;
+
+        // Older documents only have the amount that the discount came to
+        $model->discount_rate = $model->discount ?: null;
 
         return parent::map($model);
     }
@@ -56,6 +59,10 @@ class Invoices extends Export implements WithColumnFormatting
             'notes',
             'footer',
             'parent_number',
+            'title',
+            'subheading',
+            'discount_type',
+            'discount_rate',
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Imports\Purchases\Bills\Sheets;
 use App\Abstracts\Import;
 use App\Http\Requests\Document\Document as Request;
 use App\Models\Document\Document as Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class Bills extends Import
@@ -13,7 +14,8 @@ class Bills extends Import
 
     public function model(array $row)
     {
-        return new Model($row);
+        // Not fillable, as the form sends a discount_type of its own
+        return (new Model($row))->forceFill(Arr::only($row, ['discount_type', 'discount_rate']));
     }
 
     public function map($row): array
@@ -45,6 +47,8 @@ class Bills extends Import
         $rules['bill_number'] = Str::replaceFirst('unique:documents,NULL', 'unique:documents,document_number', $rules['document_number']);
         $rules['billed_at'] = $rules['issued_at'];
         $rules['currency_rate'] = 'required|gt:0';
+        $rules['discount_type'] = 'nullable|required_with:discount_rate|in:percentage,fixed';
+        $rules['discount_rate'] = 'nullable|numeric';
 
         unset($rules['document_number'], $rules['issued_at'], $rules['type']);
 

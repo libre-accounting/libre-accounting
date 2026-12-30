@@ -32,6 +32,7 @@ class RecurringInvoiceHistories extends Export
             'status',
             'notify',
             'description',
+            'created_at',
         ];
     }
 }

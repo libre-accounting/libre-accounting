@@ -5,9 +5,17 @@ namespace Tests\Feature\Common;
 use App\Abstracts\Export;
 use App\Abstracts\Import;
 use App\Exports\Common\Items as ItemsExport;
+use App\Http\Requests\Document\Document as DocumentRequest;
+use App\Http\Requests\Document\DocumentItem as LineRequest;
 use App\Http\Requests\Document\DocumentTotal as TotalRequest;
 use App\Imports\Common\Items as ItemsImport;
+use App\Imports\Purchases\Bills\Sheets\Bills;
+use App\Imports\Purchases\RecurringBills\Sheets\RecurringBills;
+use App\Imports\Sales\Invoices\Sheets\InvoiceItems;
 use App\Imports\Sales\Invoices\Sheets\InvoiceItemTaxes;
+use App\Imports\Sales\Invoices\Sheets\Invoices;
+use App\Imports\Sales\RecurringInvoices\Sheets\RecurringInvoices;
+use App\Jobs\Banking\CreateBankingDocumentTransaction;
 use App\Jobs\Common\DeleteItem;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
@@ -15,6 +23,7 @@ use App\Models\Common\Contact;
 use App\Models\Common\Item;
 use App\Models\Document\Document;
 use App\Models\Setting\Tax;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -42,7 +51,7 @@ class DocumentReimportTest extends FeatureTestCase
         $this->createTax('Surcharge', 15);
         $withholding = $this->createTax('Income tax', 15, 'withholding');
 
-        $alpha = Item::factory()->enabled()->create(['name' => 'Alpha']);
+        $alpha = Item::factory()->enabled()->create(['name' => 'Alpha', 'description' => 'From the catalogue']);
         $beta = Item::factory()->enabled()->create(['name' => 'Beta']);
 
         // Quantity, price and taxes of the lines
@@ -54,8 +63,13 @@ class DocumentReimportTest extends FeatureTestCase
             // One item on several lines, with different taxes and with none
             [[$alpha, 1, 10.03, [$vat, $withholding]], [$alpha, -1, 30, []], [$alpha, 5, 40, [$reduced, $withholding]]],
             [[$beta, 1, 100, []], [$alpha, 1, 100, []], [$alpha, 1, 100, [$exempt]]],
-            // More lines than a page of a list has rows
-            array_fill(0, 30, [$alpha, 1, 100, [$vat, $withholding]]),
+            // More lines than a page of a list has rows, with a name, a description and a discount of their own
+            array_map(fn ($i) => [$alpha, 1, 100, [$vat, $withholding], [
+                'name'          => 'Line ' . $i,
+                'description'   => ($i % 3) ? 'Description ' . $i : '',
+                'discount'      => $i % 4,
+                'discount_type' => ($i < 15) ? 'percentage' : 'fixed',
+            ]], range(1, 30)),
         ];
 
         foreach ([
@@ -64,7 +78,26 @@ class DocumentReimportTest extends FeatureTestCase
             'invoice-recurring' => 'Sales\RecurringInvoices\RecurringInvoices',
             'bill-recurring'    => 'Purchases\RecurringBills\RecurringBills',
         ] as $type => $class) {
-            $ids = array_map(fn ($lines) => $this->createDocument($type, $lines)->id, $documents);
+            $ids = array_map(fn ($lines) => $this->createDocument($type, $lines, [
+                'title'         => 'Title',
+                'subheading'    => 'Subheading',
+                'footer'        => 'Footer',
+                'language'      => str_starts_with($type, 'invoice') ? 'es-ES' : null,
+                'discount'      => 12.5,
+                'discount_type' => (count($lines) > 1) ? 'percentage' : 'fixed',
+            ])->id, $documents);
+
+            if (! str_ends_with($type, '-recurring')) {
+                $this->dispatch(new CreateBankingDocumentTransaction(Document::find(end($ids)), [
+                    'type'      => ($type == 'bill') ? 'expense' : 'income',
+                    'number'    => uniqid('TRA-'),
+                    'paid_at'   => '2026-12-27 00:00:00',
+                    'amount'    => 100,
+                ]));
+            }
+
+            // When it was sent or received is taken from here
+            DB::table('document_histories')->whereIn('document_id', $ids)->update(['created_at' => '2026-12-27 10:11:12']);
 
             // Neither in the file nor deleted
             $this->createDocument($type, $documents[0]);
@@ -166,7 +199,7 @@ class DocumentReimportTest extends FeatureTestCase
         [$alpha, $beta] = Item::factory()->enabled()->forEachSequence(['name' => 'Alpha'], ['name' => 'Beta'])->create();
 
         $reimport_taxes = function (array $lines, string $currency) {
-            $invoice = $this->createDocument('invoice', $lines, $currency);
+            $invoice = $this->createDocument('invoice', $lines, ['currency_code' => $currency]);
 
             $before = $this->storedDocuments('invoice');
 
@@ -270,6 +303,75 @@ class DocumentReimportTest extends FeatureTestCase
         $this->assertNull($import->getTaxId([]));
     }
 
+    public function testLinesShouldGoByTheItemOnlyWhereTheFileHasNothingOfTheirOwn()
+    {
+        $this->loginAs();
+
+        $invoice = $this->createDocument('invoice', [[Item::factory()->enabled()->create(), 1, 100, []]]);
+
+        $import = new InvoiceItems();
+
+        $older = [
+            'invoice_number'    => $invoice->document_number,
+            'item_name'         => 'Item',
+            'item_description'  => 'From the catalogue',
+            'item_type'         => 'product',
+            'quantity'          => 1,
+            'price'             => 100,
+            'total'             => 100,
+            'tax'               => 0,
+        ];
+
+        foreach ([
+            [['Item', 'From the catalogue', 0.0], []],
+            [['Item', '', 0.0], ['name' => null, 'description' => null, 'discount_type' => null, 'discount_rate' => null]],
+            // Texts like these are numbers in the file
+            [['2026', '100', 5.0], ['name' => 2026, 'description' => 100, 'discount_type' => 'fixed', 'discount_rate' => 5]],
+        ] as [$expected, $columns]) {
+            $line = $import->model($import->map($older + $columns));
+            $line->save();
+
+            $this->assertSame($expected, [$line->fresh()->name, $line->fresh()->description, $line->fresh()->discount_rate]);
+        }
+    }
+
+    public function testOlderDocumentsShouldBeExportedWithTheDiscountThatTheyShow()
+    {
+        $this->loginAs();
+
+        $item = Item::factory()->enabled()->create();
+
+        foreach (['invoice' => 'invoices', 'bill' => 'bills', 'invoice-recurring' => 'recurring-invoices', 'bill-recurring' => 'recurring-bills'] as $type => $route) {
+            foreach ([['percentage', 12.5], ['fixed', 7.77], [null, null]] as [$discount_type, $discount]) {
+                $document = $this->createDocument($type, [[$item, 1, 100, []]], ['discount_type' => $discount_type, 'discount' => $discount]);
+
+                // It wasn't stored, only what it came to
+                DB::table('documents')->where('id', $document->id)->update(['discount_type' => null, 'discount_rate' => null]);
+
+                $row = $this->exportPage($route, ['search' => $document->document_number])[str_replace('-', '_', $route)][0];
+
+                $this->assertEquals([$discount_type, $discount], [$row['discount_type'], $row['discount_rate']], $type);
+            }
+        }
+    }
+
+    public function testADiscountShouldBeANumberWithAKnownType()
+    {
+        $documents = array_map(fn ($class) => (new $class())->prepareRules((new DocumentRequest())->rules()), [Invoices::class, Bills::class, RecurringInvoices::class, RecurringBills::class]);
+
+        foreach ([(new LineRequest())->rules(), ...$documents] as $rules) {
+            $rules = Arr::only($rules, ['discount_type', 'discount_rate']);
+
+            foreach ([[], ['discount_type' => 'percentage', 'discount_rate' => 10], ['discount_type' => 'fixed', 'discount_rate' => 2.5]] as $discount) {
+                $this->assertTrue(Validator::make($discount, $rules)->passes(), json_encode($discount));
+            }
+
+            foreach ([['discount_rate' => 10], ['discount_type' => 'percent', 'discount_rate' => 10], ['discount_type' => 'fixed', 'discount_rate' => 'text']] as $discount) {
+                $this->assertTrue(Validator::make($discount, $rules)->fails(), json_encode($discount));
+            }
+        }
+    }
+
     public function testATotalShouldBeANumber()
     {
         $rules = ['amount' => (new TotalRequest())->rules()['amount']];
@@ -303,13 +405,14 @@ class DocumentReimportTest extends FeatureTestCase
         return Tax::factory()->enabled()->create(['name' => $name, 'rate' => $rate, 'type' => $type])->id;
     }
 
-    protected function createDocument(string $type, array $lines, string $currency = 'USD'): Document
+    protected function createDocument(string $type, array $lines, array $attributes = []): Document
     {
         $is_bill = str_starts_with($type, 'bill');
 
-        $contact = Contact::factory()->{$is_bill ? 'vendor' : 'customer'}()->enabled()->create();
+        // Not everybody has an email
+        $contact = Contact::factory()->{$is_bill ? 'vendor' : 'customer'}()->enabled()->create((count($lines) > 1) ? ['email' => null] : []);
 
-        $request = [
+        $request = $attributes + [
             'company_id'        => $this->company->id,
             'type'              => $type,
             'document_number'   => uniqid('RE-'),
@@ -317,7 +420,7 @@ class DocumentReimportTest extends FeatureTestCase
             'status'            => 'draft',
             'issued_at'         => '2026-12-27 00:00:00',
             'due_at'            => '2026-12-27 00:00:00',
-            'currency_code'     => $currency,
+            'currency_code'     => 'USD',
             'currency_rate'     => 1,
             'category_id'       => setting('default.' . ($is_bill ? 'expense' : 'income') . '_category'),
             'contact_id'        => $contact->id,
@@ -325,7 +428,7 @@ class DocumentReimportTest extends FeatureTestCase
             'contact_email'     => $contact->email,
             'contact_phone'     => '+34600100200',
             'notes'             => '- first line',
-            'items'             => array_map(fn ($line) => [
+            'items'             => array_map(fn ($line) => ($line[4] ?? []) + [
                 'item_id'   => $line[0]->id,
                 'name'      => $line[0]->name,
                 'quantity'  => $line[1],
@@ -358,12 +461,18 @@ class DocumentReimportTest extends FeatureTestCase
         $values = fn ($row) => collect($row)->except('id')->all();
 
         return DB::table('documents')->where('type', $type)->whereNull('deleted_at')->orderBy('document_number')->get()->map(fn ($document) => [
-            'document'  => collect($document)->only(['document_number', 'order_number', 'amount', 'contact_id', 'contact_phone', 'notes'])->all(),
-            'lines'     => $rows('document_items', 'document_id', $document->id, ['item_id', 'name', 'quantity', 'price', 'tax', 'total'])->map(fn ($line) => $values($line) + [
+            'document'  => collect($document)->only([
+                'document_number', 'order_number', 'status', 'amount', 'language', 'contact_id', 'contact_phone', 'title', 'subheading', 'notes', 'footer', 'discount_type', 'discount_rate',
+            ])->all(),
+            'lines'     => $rows('document_items', 'document_id', $document->id, ['item_id', 'name', 'description', 'quantity', 'price', 'tax', 'total', 'discount_rate'])->map(fn ($line) => $values($line) + [
+                // Without a discount it doesn't matter
+                'discount_type' => ($line->discount_rate != 0) ? DB::table('document_items')->where('id', $line->id)->value('discount_type') : null,
                 'taxes' => $rows('document_item_taxes', 'document_item_id', $line->id, ['document_id', 'tax_id', 'name', 'amount'])
                     ->map(fn ($tax) => ['document_id' => $tax->document_id == $document->id] + $values($tax))->all(),
             ])->all(),
             'totals'    => $rows('document_totals', 'document_id', $document->id, ['code', 'name', 'amount', 'sort_order'])->map($values)->all(),
+            'histories' => $rows('document_histories', 'document_id', $document->id, ['status', 'notify', 'description', 'created_at'])->map($values)->all(),
+            'payments'  => $rows('transactions', 'document_id', $document->id, ['type', 'number', 'paid_at', 'amount', 'account_id', 'contact_id', 'category_id', 'payment_method'])->map($values)->all(),
             'schedule'  => $rows('recurring', 'recurable_id', $document->id, ['recurable_type', 'frequency', 'interval', 'started_at', 'limit_by', 'limit_date'])
                 ->where('recurable_type', Document::class)->map($values)->values()->all(),
         ])->all();

@@ -18,6 +18,7 @@ class DocumentHistory extends FormRequest
             'document_id' => 'required|integer',
             'status' => 'required|string',
             'notify' => 'required|integer',
+            'created_at' => 'nullable|date_format:Y-m-d H:i:s',
         ];
     }
 }

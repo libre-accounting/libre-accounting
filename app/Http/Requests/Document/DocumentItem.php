@@ -29,6 +29,8 @@ class DocumentItem extends FormRequest
             'total' => 'required',
             'tax' => 'required',
             'tax_id' => 'required',
+            'discount_type' => 'required_with:discount_rate|in:percentage,fixed',
+            'discount_rate' => 'numeric',
         ];
     }
 

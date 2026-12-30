@@ -39,6 +39,10 @@ class BillItems extends Export
             'price',
             'total',
             'tax',
+            'name',
+            'description',
+            'discount_type',
+            'discount_rate',
         ];
     }
 }

@@ -31,10 +31,16 @@ class InvoiceItems extends Import
         if (empty($row['item_id']) && ! empty($row['item_name'])) {
             $row['item_id'] = $this->getItemIdFromName($row);
 
-            $row['name'] = $row['item_name'];
+            $row['name'] = (string) ($row['name'] ?? $row['item_name']);
         }
 
-        $row['description'] = !empty($row['item_description']) ? $row['item_description'] : '';
+        // Older files and those made by hand only have the description of the item
+        $row['description'] = $row[array_key_exists('description', $row) ? 'description' : 'item_description'] ?? '';
+
+        // The columns can't be empty, their defaults are for lines without a discount
+        if (empty($row['discount_rate'])) {
+            unset($row['discount_type'], $row['discount_rate']);
+        }
 
         $row['tax'] = (double) $row['tax'];
         $row['tax_id'] = 0;

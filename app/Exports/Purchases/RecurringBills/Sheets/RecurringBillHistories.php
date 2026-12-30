@@ -32,6 +32,7 @@ class RecurringBillHistories extends Export
             'status',
             'notify',
             'description',
+            'created_at',
         ];
     }
 }

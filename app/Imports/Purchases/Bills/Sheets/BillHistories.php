@@ -6,6 +6,7 @@ use App\Abstracts\Import;
 use App\Http\Requests\Document\DocumentHistory as Request;
 use App\Models\Document\Document;
 use App\Models\Document\DocumentHistory as Model;
+use Illuminate\Support\Arr;
 
 class BillHistories extends Import
 {
@@ -13,7 +14,8 @@ class BillHistories extends Import
 
     public function model(array $row)
     {
-        return new Model($row);
+        // Older files and those made by hand don't have the date
+        return (new Model($row))->forceFill(array_filter(Arr::only($row, 'created_at')));
     }
 
     public function map($row): array
